@@ -19,7 +19,7 @@ public class ListCustomModelData implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String @NotNull [] strings) {
         if(strings.length < 1){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Usage: /addcmd <custom_model_data_id> <value>"));
+            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Usage: /si cmd list <strings|floats|flags|colors>"));
             return true;
         }
         Player player = (Player) commandSender;

@@ -24,7 +24,7 @@ public class RemoveCustomModelData implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String @NotNull [] strings) {
         if(strings.length < 2){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Usage: /addcmd <custom_model_data_id> <value> <optional: true/false/t/f> (only needed if you want to delete the position instead of just setting it to an empty value)"));
+            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Usage: /si cmd remove <strings|floats|flags|colors> <position> [true|false] (true removes the position instead of blanking its value)"));
             return true;
         }
         Player player = (Player) commandSender;

@@ -112,7 +112,7 @@ class RemoveCustomModelDataTest extends CustomModelDataTestBase {
 
         runCmd("remove", "strings");
 
-        assertEquals("[SkysongItems] Usage: /addcmd <custom_model_data_id> <value> <optional: true/false/t/f>"
-                + " (only needed if you want to delete the position instead of just setting it to an empty value)", nextPlainMessage());
+        assertEquals("[SkysongItems] Usage: /si cmd remove <strings|floats|flags|colors> <position> [true|false]"
+                + " (true removes the position instead of blanking its value)", nextPlainMessage());
     }
 }

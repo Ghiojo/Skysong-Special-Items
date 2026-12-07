@@ -18,6 +18,7 @@ class SetCustomModelDataTest extends CustomModelDataTestBase {
         runCmd("set", "strings", "2", "guard");
 
         assertEquals(List.of("blade", "guard"), heldComponent().getStrings());
+        assertEquals("[SkysongItems] Successfully set strings custom model data with index 2 to guard!", nextPlainMessage());
     }
 
     @Test
@@ -100,6 +101,6 @@ class SetCustomModelDataTest extends CustomModelDataTestBase {
 
         runCmd("set", "strings", "1");
 
-        assertEquals("[SkysongItems] Usage: /addcmd <custom_model_data_id> <value>", nextPlainMessage());
+        assertEquals("[SkysongItems] Usage: /si cmd set <strings|floats|flags|colors> <position> <value>", nextPlainMessage());
     }
 }
