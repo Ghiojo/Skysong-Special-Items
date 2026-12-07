@@ -61,6 +61,7 @@ class SetCustomModelDataTest extends CustomModelDataTestBase {
             "strings | one   | x     | [SkysongItems] Invalid value provided. Please enter a numeric value.",
             "strings | 0     | x     | [SkysongItems] Invalid value provided. Custom model data index must be 1 or higher.",
             "floats  | 1     | heavy | [SkysongItems] Invalid value provided. Please enter a numeric value.",
+            "flags   | 1     | yes   | [SkysongItems] Invalid value provided. Please enter a boolean value (true/false).",
             "colors  | 1     | 255,0 | [SkysongItems] Invalid value provided. Please enter a color in the format R,G,B (e.g. 255,0,0 for red).",
             "colors  | 1     | a,b,c | [SkysongItems] Invalid value provided. Please enter a color in the format R,G,B (e.g. 255,0,0 for red).",
             "size    | 1     | 3     | [SkysongItems] Invalid custom model data type. Valid types are: strings, floats, flags, colors."})
@@ -72,6 +73,7 @@ class SetCustomModelDataTest extends CustomModelDataTestBase {
         assertEquals(message, nextPlainMessage());
         assertEquals(List.of("blade"), heldComponent().getStrings());
         assertEquals(List.of(), heldComponent().getFloats());
+        assertEquals(List.of(), heldComponent().getFlags());
         assertEquals(List.of(), heldComponent().getColors());
     }
 
