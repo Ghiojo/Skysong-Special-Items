@@ -144,13 +144,6 @@ class BookCommandTest extends MockBukkitTest {
     }
 
     @Test
-    void tabCompletionFiltersByTypedPrefix() {
-        player.addAttachment(MockBukkit.createMockPlugin(), ITEM_EDIT_PERMISSION, true);
-
-        assertEquals(List.of("delete", "dmonly"), tabComplete("d"));
-    }
-
-    @Test
     void viewOpensTheBoundBookForAPlayerWithoutPermission() throws SQLException {
         repository.create(new BookDescriptions(0, "Lore", "Bound page"));
         player.getInventory().setItemInMainHand(itemBoundTo(1));

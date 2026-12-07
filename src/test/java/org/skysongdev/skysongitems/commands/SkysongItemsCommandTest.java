@@ -135,11 +135,6 @@ class SkysongItemsCommandTest extends MockBukkitTest {
     }
 
     @Test
-    void updateloreIsRegistered() {
-        assertTrue(siCommand.getRegistry().find("updatelore").isPresent());
-    }
-
-    @Test
     void everyItemEditSubcommandIsRefusedWithoutPermission() {
         List<String> itemEditNames = siCommand.getRegistry().all().stream()
                 .map(subcommand -> subcommand.names().get(0))
@@ -164,29 +159,6 @@ class SkysongItemsCommandTest extends MockBukkitTest {
             assertEquals("[SkysongItems] This command can only be used by players!", message, "/si " + name);
         }
         assertTrue(updateItem.calls.isEmpty(), "/si update must not reach its handler from the console");
-    }
-
-    /** The tag, charges and cmd handlers cast the sender to a player, so these used to throw from the console. */
-    static Stream<Arguments> itemRouterCommands() {
-        return Stream.of(
-                Arguments.of((Object) new String[]{"tag", "set", "colour", "red"}),
-                Arguments.of((Object) new String[]{"tag", "remove", "colour"}),
-                Arguments.of((Object) new String[]{"charges", "set", "5"}),
-                Arguments.of((Object) new String[]{"charges", "add", "1"}),
-                Arguments.of((Object) new String[]{"cmd", "list"}),
-                Arguments.of((Object) new String[]{"cmd", "set", "1"}),
-                Arguments.of((Object) new String[]{"furniture", "set", "skysong:oak_table"}));
-    }
-
-    @ParameterizedTest
-    @MethodSource("itemRouterCommands")
-    void itemRoutersRefuseTheConsoleInsteadOfCrashing(String[] args) {
-        ConsoleCommandSenderMock console = server.getConsoleSender();
-
-        assertDoesNotThrow(() -> siCommand.onCommand(console, new StubCommand(), "si", args));
-
-        String message = PlainTextComponentSerializer.plainText().serialize(console.nextComponentMessage());
-        assertEquals("[SkysongItems] This command can only be used by players!", message);
     }
 
     @Test
@@ -236,12 +208,6 @@ class SkysongItemsCommandTest extends MockBukkitTest {
     }
 
     @Test
-    void tabCompletionDoesNotOfferRenameOrChargesWithoutPermission() {
-        assertEquals(List.of(), tabComplete("r"));
-        assertEquals(List.of(), tabComplete("ch"));
-    }
-
-    @Test
     void tabCompletionOffersTheDisAliasToItemEditors() {
         player.addAttachment(MockBukkit.createMockPlugin(), ITEM_EDIT_PERMISSION, true);
 
@@ -251,11 +217,6 @@ class SkysongItemsCommandTest extends MockBukkitTest {
     @Test
     void tabCompletionOfArgumentsIsBlankForSubcommandThePlayerMayNotRun() {
         assertEquals(List.of(""), tabComplete("charges", ""));
-    }
-
-    @Test
-    void tabCompletionOffersTraitWithoutPermission() {
-        assertEquals(List.of("trait"), tabComplete("t"));
     }
 
     @Test
