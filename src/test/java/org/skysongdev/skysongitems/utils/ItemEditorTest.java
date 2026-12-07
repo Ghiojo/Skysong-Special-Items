@@ -348,6 +348,20 @@ class ItemEditorTest extends MockBukkitTest {
     }
 
     @Test
+    void addTraitGivesEmptyValuesToTheTagsABaseTraitReferencesWithoutPrintingThem() {
+        Trait lethal = new Trait("lethal", "Weapon", "IRON_SWORD", "Lethal", "");
+        lethal.setValueTags(List.of("arcrot"));
+        SkysongItems.getPlugin().getTraitRegistry().register(lethal, "SkysongCombat");
+        ItemStack item = item("test");
+        List<String> loreBefore = lore(ItemLoreRenderer.refresh(item));
+
+        assertEquals(ItemEditor.Result.DONE, editor.addTrait(item, "lethal"));
+
+        assertEquals(0, data(item).get(ARCROT, PersistentDataType.INTEGER));
+        assertEquals(loreBefore, lore(item));
+    }
+
+    @Test
     void addTraitRefusesATraitTheItemHas() {
         assertEquals(ItemEditor.Result.ALREADY_PRESENT, editor.addTrait(item("test"), "test"));
     }

@@ -451,8 +451,8 @@ public final class ItemEditor {
             return Result.ALREADY_PRESENT;
         }
         data.addTrait(traitId);
-        if (effects.initialiseValueTags() && traits.get(traitId) instanceof PrintableTrait printable) {
-            for (String valueTag : printable.getValuetags()) {
+        if (effects.initialiseValueTags()) {
+            for (String valueTag : traits.get(traitId).getValueTags()) {
                 NamespacedKey key = ItemKeys.named(valueTag);
                 TagValues.writeEmpty(container, key, tags.getType(key));
             }

@@ -48,7 +48,7 @@ class TraitTest extends MockBukkitTest {
         PrintableTrait trait = new PrintableTrait("a", "t", "STONE", "n", "d", "$1/$2", valueTags, 3);
 
         assertEquals(3, trait.getWeight());
-        assertEquals(List.of("charges", "max_charges"), trait.getValuetags());
+        assertEquals(List.of("charges", "max_charges"), trait.getValueTags());
     }
 
     @Test

@@ -196,6 +196,7 @@ public class TraitRegistry {
             default -> new Trait(id, traitType, item, name, description);
         };
         trait.setKeptOnTransform(config.getBoolean(KEEP_ON_TRANSFORM_KEY));
+        trait.setValueTags(valueTags);
         return trait;
     }
 

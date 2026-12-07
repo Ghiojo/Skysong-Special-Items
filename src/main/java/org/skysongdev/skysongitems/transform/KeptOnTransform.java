@@ -1,7 +1,6 @@
 package org.skysongdev.skysongitems.transform;
 
 import org.bukkit.NamespacedKey;
-import org.skysongdev.skysongitems.utils.PrintableTrait;
 import org.skysongdev.skysongitems.utils.TagRegistry;
 import org.skysongdev.skysongitems.utils.Trait;
 import org.skysongdev.skysongitems.utils.TraitRegistry;
@@ -35,8 +34,9 @@ final class KeptOnTransform {
             }
         }
         for (String traitId : keptTraits) {
-            if (traits.get(traitId) instanceof PrintableTrait printable) {
-                printable.getValuetags().stream().map(tags::getKey).filter(Objects::nonNull).forEach(keptTags::add);
+            Trait trait = traits.get(traitId);
+            if (trait != null) {
+                trait.getValueTags().stream().map(tags::getKey).filter(Objects::nonNull).forEach(keptTags::add);
             }
         }
         keptTags.removeIf(tags::isBuiltIn);

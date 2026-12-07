@@ -29,7 +29,7 @@ import org.skysongdev.skysongitems.utils.ItemEditor;
 import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemData;
 import org.skysongdev.skysongitems.utils.ItemKeys;
-import org.skysongdev.skysongitems.utils.PrintableTrait;
+import org.skysongdev.skysongitems.utils.Trait;
 import org.skysongdev.skysongitems.utils.SkysongItem;
 
 import java.util.ArrayList;
@@ -277,10 +277,10 @@ class ItemTransformerTest extends MockBukkitTest {
     }
 
     @Test
-    void aKeptTraitStaysWithTheTagsItPrints() {
+    void aKeptTraitStaysWithTheTagsItReferences() {
         plugin.getTagRegistry().register(RUST, TagType.INT, "SkysongNPCs");
-        PrintableTrait rusty = new PrintableTrait("rusty", "Other", "PAPER", "Rusty", "", "Rust $1",
-                new ArrayList<>(List.of("rust")), 0);
+        Trait rusty = new Trait("rusty", "Other", "PAPER", "Rusty", "");
+        rusty.setValueTags(List.of("rust"));
         rusty.setKeptOnTransform(true);
         plugin.getTraitRegistry().register(rusty, "SkysongNPCs");
         ItemStack rusted = edited(dayBlade(), meta -> {
