@@ -12,7 +12,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.commands.misc.FurnitureIdCommand;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
@@ -38,7 +37,7 @@ class WithoutSoftDependenciesTest extends MockBukkitTest {
 
     @BeforeEach
     void loadPlugin() {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
     }
 
     @Test

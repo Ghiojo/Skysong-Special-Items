@@ -9,7 +9,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.SkysongItemsApi;
@@ -46,7 +45,7 @@ class ItemTransformationsApiTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        SkysongItems plugin = MockBukkit.load(SkysongItems.class);
+        SkysongItems plugin = loadTestPlugin();
         api = SkysongItemsApi.get();
         player = server.addPlayer();
         deleteSavedItems();

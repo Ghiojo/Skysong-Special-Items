@@ -10,7 +10,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ExtraLorePosition;
 import org.skysongdev.skysongitems.api.LoreSection;
@@ -35,7 +34,7 @@ class TraitListTraitTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
         config = plugin.getConfig();
         config.set("tags.lethal_dice.namespace", "lethal_dice");
         config.set("tags.lethal_dice.type", "string");

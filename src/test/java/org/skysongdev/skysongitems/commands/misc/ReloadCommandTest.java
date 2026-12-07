@@ -5,7 +5,6 @@ import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
@@ -25,7 +24,7 @@ class ReloadCommandTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
         player = server.addPlayer();
     }
 

@@ -3,6 +3,7 @@ package org.skysongdev.skysongitems.database;
 import com.zaxxer.hikari.HikariConfig;
 import org.junit.jupiter.api.Test;
 
+import java.sql.Connection;
 import java.sql.SQLException;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
@@ -39,6 +40,16 @@ class DatabaseTest {
             assertThrows(SQLException.class, database::getConnection);
             // The failed attempt leaves no broken pool behind, so the next request tries again.
             assertThrows(SQLException.class, database::getConnection);
+        }
+    }
+
+    @Test
+    void databaseBuiltFromAPoolConfigConnectsWithIt() throws SQLException {
+        HikariConfig config = new HikariConfig();
+        config.setJdbcUrl("jdbc:h2:mem:pool-config-test;MODE=MySQL");
+
+        try (Database database = new Database(config); Connection connection = database.getConnection()) {
+            assertEquals("jdbc:h2:mem:pool-config-test", connection.getMetaData().getURL());
         }
     }
 

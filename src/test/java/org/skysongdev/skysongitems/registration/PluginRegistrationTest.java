@@ -59,7 +59,7 @@ class PluginRegistrationTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
         stats = MockBukkit.createMockPlugin("SkysongStats");
     }
 

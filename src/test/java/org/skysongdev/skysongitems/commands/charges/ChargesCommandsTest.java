@@ -44,7 +44,7 @@ class ChargesCommandsTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         player = server.addPlayer();
     }
 

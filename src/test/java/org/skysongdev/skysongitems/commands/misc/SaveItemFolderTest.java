@@ -12,7 +12,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
@@ -44,7 +43,7 @@ class SaveItemFolderTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
         deleteSavedItems();
         player = server.addPlayer();
         player.addAttachment(plugin, "skysongitems.save", true);

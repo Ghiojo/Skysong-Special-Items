@@ -32,7 +32,7 @@ class TraitsCommandTest extends MockBukkitTest {
     @BeforeEach
     void setUp() {
         // The usage message is built with the plugin's MiniMessage instance.
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         traitsCommand = new TraitsCommand(addTrait, removeTrait, new ViewTraits());
         player = server.addPlayer();
         player.addAttachment(MockBukkit.createMockPlugin(), TraitsCommand.EDIT_PERMISSION, true);

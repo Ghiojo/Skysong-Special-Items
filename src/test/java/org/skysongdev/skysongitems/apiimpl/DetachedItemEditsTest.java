@@ -6,7 +6,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ItemAccess;
 import org.skysongdev.skysongitems.api.SkysongItemsApi;
@@ -37,7 +36,7 @@ class DetachedItemEditsTest extends MockBukkitTest {
 
     @BeforeEach
     void enablePlugin() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         api = SkysongItemsApi.get();
         detached = api.detached();
         events = RecordedItemEvents.listenOn(server);

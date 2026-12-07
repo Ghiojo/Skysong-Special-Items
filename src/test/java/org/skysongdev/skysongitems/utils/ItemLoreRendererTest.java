@@ -9,7 +9,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 
@@ -30,7 +29,7 @@ class ItemLoreRendererTest extends MockBukkitTest {
 
     @BeforeEach
     void loadPlugin() {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
     }
 
     private void addPrintableTrait(String id, int weight) {

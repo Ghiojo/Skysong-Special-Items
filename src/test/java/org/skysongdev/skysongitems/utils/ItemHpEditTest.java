@@ -10,7 +10,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.event.ItemTagChangeEvent;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
@@ -35,7 +34,7 @@ class ItemHpEditTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         editor = SkysongItems.getPlugin().getItemEditor();
     }
 

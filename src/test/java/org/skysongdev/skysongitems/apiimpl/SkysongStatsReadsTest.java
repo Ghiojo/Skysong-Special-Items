@@ -5,8 +5,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
-import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.SkysongItemsApi;
 import org.skysongdev.skysongitems.api.TagType;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
@@ -31,7 +29,7 @@ class SkysongStatsReadsTest extends MockBukkitTest {
 
     @BeforeEach
     void enablePlugin() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         api = SkysongItemsApi.get();
     }
 

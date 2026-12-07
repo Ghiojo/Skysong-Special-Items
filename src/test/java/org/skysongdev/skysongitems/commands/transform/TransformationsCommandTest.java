@@ -8,7 +8,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
@@ -39,7 +38,7 @@ class TransformationsCommandTest extends MockBukkitTest {
     @BeforeEach
     void setUp() {
         // The messages are built with the plugin's MiniMessage instance.
-        command = MockBukkit.load(SkysongItems.class).getCommand("skysongitems");
+        command = loadTestPlugin().getCommand("skysongitems");
         player = server.addPlayer();
     }
 

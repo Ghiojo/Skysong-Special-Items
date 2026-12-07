@@ -310,13 +310,21 @@ public class SkysongItems extends JavaPlugin {
     }
 
     /**
+     * The book database described by the {@code database} section of config.yml. Tests
+     * override this so they never wait on a MySQL server that is not there.
+     */
+    protected Database openDatabase(DatabaseSettings settings) {
+        return new Database(settings);
+    }
+
+    /**
      * Replaces the database connection pool with one built from config.yml and creates the
      * books table, then runs {@code whenDone} on the main thread. Queries submitted before
      * this call still run on the old pool; it is closed once they have finished.
      */
     public void InitializeDatabase(Runnable whenDone){
         Database previous = database;
-        database = new Database(DatabaseSettings.fromConfig(getConfig()));
+        database = openDatabase(DatabaseSettings.fromConfig(getConfig()));
         bookQueries.submit(books -> {
                     if (previous != null) {
                         previous.close();

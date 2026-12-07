@@ -7,7 +7,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.commands.misc.SaveItem;
@@ -36,7 +35,7 @@ class TransformationReloadTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() throws IOException {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
         rulesFile = new File(plugin.getDataFolder(), TransformationLoader.FILE_NAME);
         Files.deleteIfExists(rulesFile.toPath());
         deleteSavedItems();

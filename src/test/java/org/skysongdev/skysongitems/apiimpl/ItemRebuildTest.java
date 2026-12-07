@@ -44,7 +44,7 @@ class ItemRebuildTest extends MockBukkitTest {
 
     @BeforeEach
     void enablePlugin() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         templates = SkysongItemsApi.get().templates();
     }
 

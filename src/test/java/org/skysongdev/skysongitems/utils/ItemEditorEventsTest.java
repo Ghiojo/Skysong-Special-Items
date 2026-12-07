@@ -6,7 +6,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.TagType;
@@ -36,7 +35,7 @@ class ItemEditorEventsTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         editor = SkysongItems.getPlugin().getItemEditor();
         player = server.addPlayer();
         events = RecordedItemEvents.listenOn(server);

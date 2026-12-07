@@ -36,7 +36,7 @@ class SkysongItemsApiImplTest extends MockBukkitTest {
 
     @Test
     void enablingThePluginRegistersTheApiAsAService() {
-        SkysongItems plugin = MockBukkit.load(SkysongItems.class);
+        SkysongItems plugin = loadTestPlugin();
 
         RegisteredServiceProvider<SkysongItemsApi> registration =
                 server.getServicesManager().getRegistration(SkysongItemsApi.class);
@@ -48,7 +48,7 @@ class SkysongItemsApiImplTest extends MockBukkitTest {
 
     @Test
     void apiVersionIsTheImplementedVersion() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
 
         String version = SkysongItemsApi.get().apiVersion();
 
@@ -58,7 +58,7 @@ class SkysongItemsApiImplTest extends MockBukkitTest {
 
     @Test
     void disablingThePluginUnregistersTheApi() {
-        SkysongItems plugin = MockBukkit.load(SkysongItems.class);
+        SkysongItems plugin = loadTestPlugin();
 
         server.getPluginManager().disablePlugin(plugin);
 

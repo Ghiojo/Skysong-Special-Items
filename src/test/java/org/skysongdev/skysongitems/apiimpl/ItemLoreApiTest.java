@@ -10,7 +10,6 @@ import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
-import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ExtraLorePosition;
 import org.skysongdev.skysongitems.api.LoreSection;
 import org.skysongdev.skysongitems.api.SkysongItemsApi;
@@ -41,7 +40,7 @@ class ItemLoreApiTest extends MockBukkitTest {
 
     @BeforeEach
     void enablePlugin() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         api = SkysongItemsApi.get();
         npcs = MockBukkit.createMockPlugin("SkysongNPCs");
     }

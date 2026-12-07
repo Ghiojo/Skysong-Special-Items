@@ -5,7 +5,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ItemTags;
 import org.skysongdev.skysongitems.api.SkysongItemsApi;
@@ -33,7 +32,7 @@ class ItemTagReaderTest extends MockBukkitTest {
 
     @BeforeEach
     void enablePluginWithATagOfEachType() {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
         FileConfiguration config = plugin.getConfig();
         configureTag(config, "weight", "float");
         configureTag(config, "cursed", "bool");

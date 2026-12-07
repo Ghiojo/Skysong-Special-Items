@@ -9,7 +9,6 @@ import org.bukkit.inventory.meta.BookMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.database.BookDescriptionRepository;
 import org.skysongdev.skysongitems.database.BookDescriptions;
@@ -42,7 +41,7 @@ class BookCommandsTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() throws SQLException {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
         repository = InMemoryBooks.emptyRepository();
         bookQueries = InMemoryBooks.runningInline(plugin, repository);
         player = new BookReadingPlayer(server, "Reader");
