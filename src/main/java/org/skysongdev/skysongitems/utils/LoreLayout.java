@@ -9,8 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lays an item's lore out in paragraphs: its shown lore sections, and other plugins'
- * lines above or below them or after the traits, with a blank line between paragraphs.
+ * Lays an item's lore out in paragraphs: its shown lore sections, and the trait lists and
+ * other plugins' lines above or below them or after the traits, with a blank line between
+ * paragraphs. A joined block has no blank line between it and its section.
  */
 final class LoreLayout {
     private static final char SHOWN = '0';
@@ -20,31 +21,50 @@ final class LoreLayout {
     private LoreLayout() {
     }
 
+    /** Lines that follow the previous ones straight away, or after a blank line. */
+    private record Paragraph(List<Component> lines, boolean joinsPrevious) {
+    }
+
     /**
-     * The lines of these lore sections, the hidden ones left out, with the extra lines
-     * placed above or below a section where their plugin put them. A section's extra
-     * lines show even when the item hides the section.
+     * The lines of these lore sections, the hidden ones left out, with the inserted blocks
+     * placed above or below a section where they belong. A section's blocks show even when
+     * the item hides the section, but then join nothing.
      */
-    static List<Component> sections(List<String> sections, String deletedLines, ExtraLore extras) {
-        if (extras.isEmpty()) {
+    static List<Component> sections(List<String> sections, String deletedLines, LoreInserts inserts) {
+        if (inserts.isEmpty()) {
             return TextParser.TranslateToLore(sections, deletedLines);
         }
         String hidden = deletedLines == null || deletedLines.isEmpty() ? NO_HIDDEN_SECTIONS : deletedLines;
-        List<List<Component>> paragraphs = new ArrayList<>();
+        List<Paragraph> paragraphs = new ArrayList<>();
         for (int index = 0; index < Math.max(sections.size(), SECTIONS.length); index++) {
-            addExtras(paragraphs, extras, index, true);
-            if (index < sections.size() && isShown(hidden, index)) {
-                paragraphs.add(TextParser.TranslateToLore(List.of(sections.get(index)), String.valueOf(SHOWN)));
+            boolean shown = index < sections.size() && isShown(hidden, index);
+            boolean joinsNext = addAbove(paragraphs, inserts, index, shown);
+            if (shown) {
+                List<Component> lines = TextParser.TranslateToLore(List.of(sections.get(index)), String.valueOf(SHOWN));
+                paragraphs.add(new Paragraph(lines, joinsNext));
             }
-            addExtras(paragraphs, extras, index, false);
+            addBelow(paragraphs, inserts, index, shown);
         }
         return joined(paragraphs);
     }
 
-    private static void addExtras(List<List<Component>> paragraphs, ExtraLore extras, int index, boolean above) {
+    /** Adds the blocks above the section; returns whether the last one joins the section. */
+    private static boolean addAbove(List<Paragraph> paragraphs, LoreInserts inserts, int index, boolean shown) {
+        boolean joinsNext = false;
         if (index < SECTIONS.length) {
-            LoreSection section = SECTIONS[index];
-            paragraphs.addAll(extras.at(above ? ExtraLorePosition.above(section) : ExtraLorePosition.below(section)));
+            for (LoreBlock block : inserts.at(ExtraLorePosition.above(SECTIONS[index]))) {
+                paragraphs.add(new Paragraph(block.lines(), joinsNext));
+                joinsNext = shown && block.joined();
+            }
+        }
+        return joinsNext;
+    }
+
+    private static void addBelow(List<Paragraph> paragraphs, LoreInserts inserts, int index, boolean shown) {
+        if (index < SECTIONS.length) {
+            for (LoreBlock block : inserts.at(ExtraLorePosition.below(SECTIONS[index]))) {
+                paragraphs.add(new Paragraph(block.lines(), shown && block.joined()));
+            }
         }
     }
 
@@ -52,24 +72,27 @@ final class LoreLayout {
         return index >= hidden.length() || hidden.charAt(index) == SHOWN;
     }
 
-    private static List<Component> joined(List<List<Component>> paragraphs) {
+    private static List<Component> joined(List<Paragraph> paragraphs) {
         List<Component> lines = new ArrayList<>();
-        for (List<Component> paragraph : paragraphs) {
-            if (!lines.isEmpty()) {
+        for (Paragraph paragraph : paragraphs) {
+            if (!lines.isEmpty() && !paragraph.joinsPrevious()) {
                 lines.add(Component.empty());
             }
-            lines.addAll(paragraph);
+            lines.addAll(paragraph.lines());
         }
         return lines;
     }
 
-    /** Adds the lines plugins put after the traits at the end, each a paragraph of its own. */
-    static void appendAfterTraits(List<Component> lore, ExtraLore extras) {
-        for (List<Component> paragraph : extras.at(ExtraLorePosition.afterTraits())) {
-            if (!lore.isEmpty() && !isBlank(lore.getLast())) {
+    /**
+     * Adds the blocks that go after the traits at the end, each a paragraph of its own
+     * unless it is joined to the lines before it.
+     */
+    static void appendAfterTraits(List<Component> lore, LoreInserts inserts) {
+        for (LoreBlock block : inserts.at(ExtraLorePosition.afterTraits())) {
+            if (!block.joined() && !lore.isEmpty() && !isBlank(lore.getLast())) {
                 lore.add(Component.empty());
             }
-            lore.addAll(paragraph);
+            lore.addAll(block.lines());
         }
     }
 

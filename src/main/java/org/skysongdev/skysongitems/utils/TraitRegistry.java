@@ -193,6 +193,7 @@ public class TraitRegistry {
             case "rename" -> new RenameTrait(id, traitType, item, name, description, config.getString("tag"));
             case "printable" -> new PrintableTrait(id, traitType, item, name, description, printable, valueTags, weight);
             case "breweryprintable" -> new BreweryPrintableTrait(id, traitType, item, name, description, printable, valueTags, weight);
+            case "traitlist" -> new TraitListTrait(id, traitType, item, name, description, TraitListConfig.spec(config, id));
             default -> new Trait(id, traitType, item, name, description);
         };
         trait.setKeptOnTransform(config.getBoolean(KEEP_ON_TRANSFORM_KEY));

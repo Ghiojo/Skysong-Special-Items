@@ -51,6 +51,23 @@ traits:
     valuetags:
       - item_hp
       - max_item_hp
+  # A trait list (type "traitlist") lists the item's other traits of some categories in its
+  # lore, in the colour of the lore section it sits next to. Example, kept commented out:
+  # weapon_traits:
+  #   type: "traitlist"
+  #   traittype: "Display"
+  #   item: IRON_SWORD
+  #   name: "Weapon traits"
+  #   description: "Lists the item's weapon traits in its lore"
+  #   categories:            # traittype values to list, case ignored
+  #     - Weapon
+  #   position: "above functional"   # above/below physical|functional|skill, or after traits
+  #   spacing: "paragraph"           # paragraph (blank lines around it) or joined (part of the section)
+  #   weight: 0                      # several trait lists at one position: highest first
+  #   header: "Weapon traits:"       # optional
+  #   entry: "$name $ref1"           # $name, $description, $ref1..$ref9 (the trait's valuetags)
+  #   layout: "inline"               # lines (one per trait) or inline (joined, wrapped at 45 letters)
+  #   separator: ", "                # inline only
   spell:
     type: "rename"
     traittype: "Magic"
