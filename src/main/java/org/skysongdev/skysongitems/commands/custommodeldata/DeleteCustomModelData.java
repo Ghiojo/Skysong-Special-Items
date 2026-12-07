@@ -19,7 +19,7 @@ public class DeleteCustomModelData implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String @NotNull [] strings) {
         if(strings.length != 1){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Usage: /addcmd <custom_model_data_id> <value>"));
+            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Usage: /si cmd delete <strings|floats|flags|colors|all>"));
             return true;
         }
         Player player = (Player) commandSender;
@@ -79,7 +79,7 @@ public class DeleteCustomModelData implements TabExecutor {
                 commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully deleted all custom model data from the item!"));
                 break;
             default:
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid custom model data type! Valid types are: floats, strings, flags, colors"));
+                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid custom model data type! Valid types are: floats, strings, flags, colors, all"));
         }
         return true;
     }

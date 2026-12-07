@@ -21,7 +21,7 @@ public class SetCustomModelData implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String @NotNull [] strings) {
         if(strings.length != 3){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Usage: /addcmd <custom_model_data_id> <value>"));
+            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Usage: /si cmd set <strings|floats|flags|colors> <position> <value>"));
             return true;
         }
         Player player = (Player) commandSender;
@@ -134,6 +134,8 @@ public class SetCustomModelData implements TabExecutor {
                 return true;
         }
 
+        commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully set " + strings[0].toLowerCase()
+                + " custom model data with index <yellow>" + customModelDataIndex + " <green>to <yellow>" + strings[2] + "<green>!"));
         return true;
     }
 

@@ -56,7 +56,7 @@ class DeleteCustomModelDataTest extends CustomModelDataTestBase {
 
         runCmd("delete", "size");
 
-        assertEquals("[SkysongItems] Invalid custom model data type! Valid types are: floats, strings, flags, colors", nextPlainMessage());
+        assertEquals("[SkysongItems] Invalid custom model data type! Valid types are: floats, strings, flags, colors, all", nextPlainMessage());
         assertEquals(List.of("blade"), heldComponent().getStrings());
     }
 
@@ -66,7 +66,7 @@ class DeleteCustomModelDataTest extends CustomModelDataTestBase {
 
         assertDoesNotThrow(() -> runCmd("delete"));
 
-        assertEquals("[SkysongItems] Usage: /addcmd <custom_model_data_id> <value>", nextPlainMessage());
+        assertEquals("[SkysongItems] Usage: /si cmd delete <strings|floats|flags|colors|all>", nextPlainMessage());
         assertEquals(List.of("blade"), heldComponent().getStrings());
     }
 

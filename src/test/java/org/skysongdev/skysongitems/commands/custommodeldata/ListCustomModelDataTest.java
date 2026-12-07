@@ -50,6 +50,15 @@ class ListCustomModelDataTest extends CustomModelDataTestBase {
     }
 
     @Test
+    void missingTypeShowsTheUsage() {
+        holdItemWith(component -> component.setStrings(List.of("blade")));
+
+        runCmd("list");
+
+        assertEquals("[SkysongItems] Usage: /si cmd list <strings|floats|flags|colors>", nextPlainMessage());
+    }
+
+    @Test
     void itemWithoutCustomModelDataIsRefused() {
         holdPlainItem();
 

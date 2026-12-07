@@ -79,6 +79,6 @@ class AddCustomModelDataTest extends CustomModelDataTestBase {
 
         runCmd("add", "string");
 
-        assertEquals("[SkysongItems] Usage: /addcmd <custom_model_data_id> <value>", nextPlainMessage());
+        assertEquals("[SkysongItems] Usage: /si cmd add <string|float|flag|color> <value>", nextPlainMessage());
     }
 }
