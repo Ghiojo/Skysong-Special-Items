@@ -102,6 +102,33 @@ class ItemLoreApiTest extends MockBukkitTest {
     }
 
     @Test
+    void joinedLinesSitAgainstTheirSectionUntilSetAgainWithoutJoining() {
+        ItemStack item = skysongItem();
+        ExtraLorePosition aboveFunctional = ExtraLorePosition.above(LoreSection.FUNCTIONAL);
+
+        api.lore().setExtra(npcs, item, aboveFunctional, NPC_LINES, true);
+
+        assertEquals(List.of("physical", "", "Holds Mira", "Owner: Alex", "functional", "", "skill"), plainLore(item));
+        assertTrue(api.lore().isExtraJoined(npcs, item));
+
+        api.lore().setExtra(npcs, item, aboveFunctional, NPC_LINES);
+
+        assertEquals(List.of("physical", "", "Holds Mira", "Owner: Alex", "", "functional", "", "skill"), plainLore(item));
+        assertFalse(api.lore().isExtraJoined(npcs, item));
+    }
+
+    @Test
+    void joinedLinesAfterTheTraitsFollowTheLastTraitLine() {
+        ItemStack item = skysongItem();
+        api.charges().setMax(item, 5);
+
+        api.lore().setExtra(npcs, item, ExtraLorePosition.afterTraits(), NPC_LINES, true);
+
+        List<String> lore = plainLore(item);
+        assertEquals(List.of("[Charges: 5/5]", "Holds Mira", "Owner: Alex"), lore.subList(lore.size() - 3, lore.size()));
+    }
+
+    @Test
     void linesNextToAHiddenSectionStillShow() {
         ItemStack item = skysongItem();
         ItemMeta meta = item.getItemMeta();

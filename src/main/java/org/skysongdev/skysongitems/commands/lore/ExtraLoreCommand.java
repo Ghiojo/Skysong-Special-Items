@@ -61,7 +61,8 @@ public class ExtraLoreCommand implements TabExecutor {
             return;
         }
         for (ExtraLore.Entry entry : extras.entries()) {
-            send(player, "<gold>" + entry.owner() + "<gray> (" + entry.position() + "):");
+            String spacing = entry.joined() ? ", joined" : "";
+            send(player, "<gold>" + entry.owner() + "<gray> (" + entry.position() + spacing + "):");
             entry.lines().forEach(line -> player.sendMessage(Component.text("  ").append(line)));
         }
     }
