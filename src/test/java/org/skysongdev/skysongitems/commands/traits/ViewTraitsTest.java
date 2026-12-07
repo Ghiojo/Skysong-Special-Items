@@ -24,12 +24,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /** /si trait view, with the bundled "test" trait (category Weapon) and a trait list of weapons. */
 class ViewTraitsTest extends MockBukkitTest {
-    private SkysongItems plugin;
     private PlayerMock player;
 
     @BeforeEach
     void setUp() {
-        plugin = MockBukkit.load(SkysongItems.class);
+        SkysongItems plugin = MockBukkit.load(SkysongItems.class);
         FileConfiguration config = plugin.getConfig();
         config.set("traits.weapon_traits.type", "traitlist");
         config.set("traits.weapon_traits.traittype", "Weapon");
