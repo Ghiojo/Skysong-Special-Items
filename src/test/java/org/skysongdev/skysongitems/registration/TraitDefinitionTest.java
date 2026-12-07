@@ -31,6 +31,7 @@ class TraitDefinitionTest extends MockBukkitTest {
         assertNull(definition.template());
         assertEquals(List.of(), definition.valueTags());
         assertFalse(definition.isHidden());
+        assertEquals("", definition.listEntry());
     }
 
     @Test
@@ -62,6 +63,7 @@ class TraitDefinitionTest extends MockBukkitTest {
         assertEquals(List.of("Weapon"), definition.categories());
         assertEquals(ExtraLorePosition.below(LoreSection.SKILL), definition.position());
         assertEquals("", definition.header());
+        assertEquals("", definition.prefix());
         assertEquals(TraitDefinition.DEFAULT_ENTRY, definition.entry());
         assertFalse(definition.isInline());
         assertFalse(definition.isJoined());

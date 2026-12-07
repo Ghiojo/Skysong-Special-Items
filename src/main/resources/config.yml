@@ -66,7 +66,12 @@ traits:
   #   spacing: "paragraph"           # paragraph (blank lines around it) or joined (part of the section)
   #   weight: 0                      # several trait lists at one position: highest first
   #   header: "Weapon traits:"       # optional
+  #   prefix: "- "                   # optional, before every entry
   #   entry: "$name $ref1"           # $name, $description, $ref1..$ref9 (the trait's valuetags)
+  #   # Any trait can set its own entry for every list, with { } around text that only
+  #   # prints when all its $refs have values. On a "charging" trait with two valuetags:
+  #   #   listentry: "$name $ref1{, $ref2}"   ->  "Charging 30, 2d6", or "Charging 30" with no dice
+  #   # Entries with commas read better inline with separator: "; "
   #   layout: "inline"               # lines (one per trait) or inline (joined, wrapped at 45 letters)
   #   separator: ", "                # inline only
   spell:

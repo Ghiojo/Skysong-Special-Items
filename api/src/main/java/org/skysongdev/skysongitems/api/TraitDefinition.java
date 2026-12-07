@@ -50,6 +50,8 @@ public final class TraitDefinition {
     private List<String> categories = List.of();
     private ExtraLorePosition position = ExtraLorePosition.afterTraits();
     private String header = "";
+    private String prefix = "";
+    private String listEntry = "";
     private String entry = DEFAULT_ENTRY;
     private String separator = DEFAULT_SEPARATOR;
     private boolean inline;
@@ -127,10 +129,36 @@ public final class TraitDefinition {
     }
 
     /**
+     * For trait lists, what goes before every entry, MiniMessage, such as {@code "- "};
+     * nothing when not set.
+     *
+     * @since 1.22.0
+     */
+    public @NotNull TraitDefinition prefix(@NotNull String prefix) {
+        this.prefix = Objects.requireNonNull(prefix, "prefix");
+        return this;
+    }
+
+    /**
+     * For any kind, how a trait list prints this trait, in place of the list's
+     * {@link #entry(String) entry}, like {@code listentry} in config.yml. It takes the same
+     * placeholders, so a trait with two value tags can be {@code "$name $ref1{, $ref2}"}.
+     * Not set, the list's entry is used.
+     *
+     * @since 1.22.0
+     */
+    public @NotNull TraitDefinition listEntry(@NotNull String listEntry) {
+        this.listEntry = Objects.requireNonNull(listEntry, "listEntry");
+        return this;
+    }
+
+    /**
      * For trait lists, the text of each listed trait, MiniMessage: {@code $name} and
      * {@code $description} are the trait's, {@code $ref1}, {@code $ref2}... the item's values of
-     * its {@link #valueTags(List) value tags}; a {@code $ref} without a value is left out with
-     * the spaces before it. {@link #DEFAULT_ENTRY} when not set.
+     * its {@link #valueTags(List) value tags}. Text in braces that holds a {@code $ref}, such as
+     * {@code "{, $ref2}"}, is left out whole when any of its {@code $ref}s has no value; any
+     * other {@code $ref} without a value is left out with the spaces before it. A trait's own
+     * {@link #listEntry(String) list entry} wins over this. {@link #DEFAULT_ENTRY} when not set.
      *
      * @since 1.19.0
      */
@@ -291,6 +319,24 @@ public final class TraitDefinition {
      */
     public @NotNull String header() {
         return header;
+    }
+
+    /**
+     * What goes before every entry of a trait list; empty when nothing does.
+     *
+     * @since 1.22.0
+     */
+    public @NotNull String prefix() {
+        return prefix;
+    }
+
+    /**
+     * How trait lists print this trait; empty when they use their own entry.
+     *
+     * @since 1.22.0
+     */
+    public @NotNull String listEntry() {
+        return listEntry;
     }
 
     /**

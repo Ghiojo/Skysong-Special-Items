@@ -149,6 +149,28 @@ class TraitListTraitTest extends MockBukkitTest {
     }
 
     @Test
+    void aTraitsOwnListEntryReplacesTheListsAndDropsABraceGroupMissingAValue() {
+        config.set("tags.charging_distance.namespace", "charging_distance");
+        config.set("tags.charging_distance.type", "string");
+        config.set("tags.charging_dice.namespace", "charging_dice");
+        config.set("tags.charging_dice.type", "string");
+        plugin.getTagRegistry().load(config, plugin.getLogger());
+        trait("charging", "Weapon", "Charging");
+        config.set("traits.charging.valuetags", List.of("charging_distance", "charging_dice"));
+        config.set("traits.charging.listentry", "$name $ref1{, $ref2}");
+        config.set("traits.agile.listentry", "{$name}");
+        traitList("weapon_traits", Map.of("position", "after traits", "prefix", "- ", "entry", "$name $ref1"));
+
+        ItemStack full = drawn("charging;lethal;agile;weapon_traits",
+                Map.of("charging_distance", "30", "charging_dice", "2d6", "lethal_dice", "1d6"));
+        ItemStack noDice = drawn("charging;weapon_traits", Map.of("charging_distance", "30"));
+
+        assertEquals(List.of("- {Agile}", "- Lethal 1d6", "- Charging 30, 2d6"), lore(full).subList(6, 9),
+                "braces without a $ref print as written");
+        assertEquals("- Charging 30", lore(noDice).getLast());
+    }
+
+    @Test
     void aListWithNothingToListDrawsNothing() {
         traitList("weapon_traits", Map.of("position", "above functional", "header", "Weapon traits:"));
 

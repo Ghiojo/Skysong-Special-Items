@@ -10,30 +10,65 @@ import java.util.regex.Pattern;
 /**
  * How a trait list writes its traits: an optional header, then each trait's entry, either
  * one per line or joined on lines of at most {@link TextParser#MAX_CHARACTERS} letters.
+ * A trait's own {@link Trait#getListEntry() list entry} is used in place of the list's
+ * {@code entry} when it has one, and the {@code prefix} goes before every entry.
  * In an entry {@code $name} and {@code $description} are the trait's, and {@code $ref1},
- * {@code $ref2}... the item's values of the trait's value tags; a {@code $ref} without a
- * value is left out together with the spaces before it.
+ * {@code $ref2}... the item's values of the trait's value tags. Text in braces that holds a
+ * {@code $ref} is left out whole when any of its {@code $ref}s has no value; any other
+ * {@code $ref} without a value is left out together with the spaces before it.
  *
  * @param header    the first text of the list, or empty for none
- * @param entry     the text of each listed trait
+ * @param prefix    what goes before every entry, or empty for nothing
+ * @param entry     the text of each listed trait without a list entry of its own
  * @param inline    whether the entries share lines rather than taking one each
  * @param separator what goes between entries that share a line
  */
-public record TraitListFormat(String header, String entry, boolean inline, String separator) {
+public record TraitListFormat(String header, String prefix, String entry, boolean inline, String separator) {
     public static final String DEFAULT_ENTRY = "$name";
     public static final String DEFAULT_SEPARATOR = ", ";
     private static final Pattern REFERENCE = Pattern.compile("\\s*\\$ref([1-9])");
+    private static final Pattern GROUP = Pattern.compile("\\{([^{}]*\\$ref[1-9][^{}]*)}");
 
     public TraitListFormat {
         header = Objects.requireNonNullElse(header, "");
+        prefix = Objects.requireNonNullElse(prefix, "");
         entry = Objects.requireNonNullElse(entry, DEFAULT_ENTRY);
         separator = Objects.requireNonNullElse(separator, DEFAULT_SEPARATOR);
     }
 
     /** This trait's entry, with its name, description and the item's values filled in. */
     String entryFor(Trait trait, TraitListTrait.TagValueReader values) {
-        String text = entry.replace("$name", Objects.requireNonNullElse(trait.getName(), trait.getId()))
+        String template = trait.getListEntry().isBlank() ? entry : trait.getListEntry();
+        String text = template.replace("$name", Objects.requireNonNullElse(trait.getName(), trait.getId()))
                 .replace("$description", Objects.requireNonNullElse(trait.getDescription(), ""));
+        return prefix + fillReferences(fillGroups(text, trait, values), trait, values);
+    }
+
+    /** Each braced group with its references filled in, or left out when one has no value. */
+    private static String fillGroups(String text, Trait trait, TraitListTrait.TagValueReader values) {
+        Matcher matcher = GROUP.matcher(text);
+        StringBuilder filled = new StringBuilder();
+        while (matcher.find()) {
+            String group = matcher.group(1);
+            String replacement = hasEveryValue(group, trait, values) ? fillReferences(group, trait, values) : "";
+            matcher.appendReplacement(filled, Matcher.quoteReplacement(replacement));
+        }
+        matcher.appendTail(filled);
+        return filled.toString();
+    }
+
+    private static boolean hasEveryValue(String text, Trait trait, TraitListTrait.TagValueReader values) {
+        Matcher matcher = REFERENCE.matcher(text);
+        while (matcher.find()) {
+            if (referencedValue(trait, Integer.parseInt(matcher.group(1)) - 1, values).isEmpty()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** The references filled in; one without a value is left out with the spaces before it. */
+    private static String fillReferences(String text, Trait trait, TraitListTrait.TagValueReader values) {
         Matcher matcher = REFERENCE.matcher(text);
         StringBuilder filled = new StringBuilder();
         while (matcher.find()) {
