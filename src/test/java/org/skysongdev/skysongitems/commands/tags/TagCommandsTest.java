@@ -12,7 +12,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.event.ItemChangeCause;
@@ -43,7 +42,7 @@ class TagCommandsTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         player = server.addPlayer();
         ItemStack item = new ItemStack(Material.IRON_SWORD);
         ItemMeta meta = item.getItemMeta();

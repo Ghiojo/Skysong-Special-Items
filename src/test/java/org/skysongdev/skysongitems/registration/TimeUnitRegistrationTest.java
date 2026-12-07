@@ -41,7 +41,7 @@ class TimeUnitRegistrationTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
         calendar = MockBukkit.createMockPlugin("SkysongCalendar");
     }
 

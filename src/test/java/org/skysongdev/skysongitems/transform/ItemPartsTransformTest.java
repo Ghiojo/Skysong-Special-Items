@@ -11,7 +11,6 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ExtraLorePosition;
 import org.skysongdev.skysongitems.api.TagType;
@@ -50,7 +49,7 @@ class ItemPartsTransformTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
         transformer = new ItemTransformer(TransformationRules::empty, plugin.getTagRegistry(), plugin.getTraitRegistry(), ignored -> { },
                 plugin.getUpdater()::upgrade);
     }

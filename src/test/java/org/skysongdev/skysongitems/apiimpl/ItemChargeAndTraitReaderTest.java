@@ -4,8 +4,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
-import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ItemCharges;
 import org.skysongdev.skysongitems.api.ItemTraits;
 import org.skysongdev.skysongitems.api.SkysongItemsApi;
@@ -28,7 +26,7 @@ class ItemChargeAndTraitReaderTest extends MockBukkitTest {
 
     @BeforeEach
     void enablePlugin() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         charges = SkysongItemsApi.get().charges();
         traits = SkysongItemsApi.get().traits();
     }

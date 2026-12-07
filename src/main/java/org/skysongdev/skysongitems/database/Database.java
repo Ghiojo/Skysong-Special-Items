@@ -31,7 +31,12 @@ public final class Database implements ConnectionSource, AutoCloseable {
     private HikariDataSource pool;
 
     public Database(DatabaseSettings settings) {
-        this.poolConfig = poolConfig(settings);
+        this(poolConfig(settings));
+    }
+
+    /** A database whose pool is built from {@code poolConfig}, for example one on another JDBC driver. */
+    public Database(HikariConfig poolConfig) {
+        this.poolConfig = poolConfig;
     }
 
     /** The book descriptions stored in this database. */

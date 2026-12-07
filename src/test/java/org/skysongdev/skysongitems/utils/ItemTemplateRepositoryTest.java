@@ -8,7 +8,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 import org.skysongdev.skysongitems.timer.ItemTimer;
@@ -41,7 +40,7 @@ class ItemTemplateRepositoryTest extends MockBukkitTest {
 
     @BeforeEach
     void loadPlugin() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
     }
 
     private static SkysongItem item(String type, NamespacedKey itemModel) {

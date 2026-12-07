@@ -8,7 +8,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ItemTags;
@@ -45,7 +44,7 @@ class ItemTagWritesTest extends MockBukkitTest {
 
     @BeforeEach
     void enablePlugin() {
-        SkysongItems plugin = MockBukkit.load(SkysongItems.class);
+        SkysongItems plugin = loadTestPlugin();
         FileConfiguration config = plugin.getConfig();
         configureTag(config, "weight", "float");
         configureTag(config, "cursed", "bool");

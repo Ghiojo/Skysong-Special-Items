@@ -5,7 +5,6 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
@@ -38,7 +37,7 @@ class TimerCommandTest extends MockBukkitTest {
     @BeforeEach
     void setUp() {
         // The messages are built with the plugin's MiniMessage instance.
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         player = server.addPlayer();
         TimerActions actions = new TimerActions();
         BuiltInTimerActions.registerAll(actions);

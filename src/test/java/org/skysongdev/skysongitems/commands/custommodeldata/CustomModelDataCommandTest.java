@@ -5,7 +5,6 @@ import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
@@ -16,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class CustomModelDataCommandTest extends MockBukkitTest {
     @Test
     void noSubcommandShowsTheCmdUsage() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         PlayerMock player = server.addPlayer();
 
         new CustomModelDataCommand().onCommand(player, new StubCommand(), "si", new String[0]);

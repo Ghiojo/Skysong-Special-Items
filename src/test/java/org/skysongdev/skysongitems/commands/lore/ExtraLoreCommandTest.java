@@ -33,7 +33,7 @@ class ExtraLoreCommandTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         player = server.addPlayer();
         ItemStack item = new ItemStack(Material.IRON_SWORD);
         ItemMeta meta = item.getItemMeta();

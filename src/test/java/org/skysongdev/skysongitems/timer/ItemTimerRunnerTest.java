@@ -8,7 +8,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.event.ItemChangeCause;
@@ -43,7 +42,7 @@ class ItemTimerRunnerTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        SkysongItems plugin = MockBukkit.load(SkysongItems.class);
+        SkysongItems plugin = loadTestPlugin();
         TimerActions actions = new TimerActions();
         BuiltInTimerActions.registerAll(actions);
         actions.register(new TimerAction() {

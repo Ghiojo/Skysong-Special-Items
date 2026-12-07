@@ -6,8 +6,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
-import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ItemTimer;
 import org.skysongdev.skysongitems.api.ItemTemplate;
 import org.skysongdev.skysongitems.api.SkysongItemsApi;
@@ -37,7 +35,7 @@ class ItemTimersApiTest extends MockBukkitTest {
 
     @BeforeEach
     void enablePlugin() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         api = SkysongItemsApi.get();
     }
 

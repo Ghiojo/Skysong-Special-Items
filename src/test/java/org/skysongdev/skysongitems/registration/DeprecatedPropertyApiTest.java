@@ -36,7 +36,7 @@ class DeprecatedPropertyApiTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
         crafting = MockBukkit.createMockPlugin("SkysongCrafting");
     }
 

@@ -64,7 +64,7 @@ class SkysongItemsCommandTest extends MockBukkitTest {
     @BeforeEach
     void setUp() {
         // The error messages are built with the plugin's MiniMessage instance.
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         siCommand = new SkysongItemsCommand(traitsCommand, updateItem);
         player = server.addPlayer();
     }

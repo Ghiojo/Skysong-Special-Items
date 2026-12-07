@@ -11,7 +11,6 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 
@@ -33,7 +32,7 @@ class ItemFactoryTest extends MockBukkitTest {
 
     @BeforeEach
     void loadPluginWithAFloatTag() {
-        SkysongItems plugin = MockBukkit.load(SkysongItems.class);
+        SkysongItems plugin = loadTestPlugin();
         FileConfiguration config = plugin.getConfig();
         config.set("tags.weight.namespace", "weight");
         config.set("tags.weight.type", "float");

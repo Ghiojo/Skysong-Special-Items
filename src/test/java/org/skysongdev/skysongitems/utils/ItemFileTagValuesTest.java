@@ -10,7 +10,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 
@@ -35,7 +34,7 @@ class ItemFileTagValuesTest extends MockBukkitTest {
 
     @BeforeEach
     void loadPlugin() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
     }
 
     private static NamespacedKey tag(String id) {

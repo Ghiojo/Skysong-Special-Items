@@ -6,7 +6,6 @@ import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
@@ -22,7 +21,7 @@ class LoadItemTest extends MockBukkitTest {
     @BeforeEach
     void setUp() {
         // The messages are built with the plugin's MiniMessage instance.
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         player = server.addPlayer();
         player.addAttachment(SkysongItems.getPlugin(), "skysongitems.load", true);
     }

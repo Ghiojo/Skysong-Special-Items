@@ -6,8 +6,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
-import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 
 import java.time.Duration;
@@ -205,7 +203,7 @@ class ConsumptionHandlerTest extends MockBukkitTest {
 
     @Test
     void itemCommandWithoutAMatchingFileOnlyUsesUpOneItem() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         ItemStack item = itemWithConsumptionCommands("no_such_item");
         item.setAmount(2);
 

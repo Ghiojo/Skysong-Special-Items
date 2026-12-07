@@ -3,7 +3,6 @@ package org.skysongdev.skysongitems.utils;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
@@ -22,7 +21,7 @@ class MaterialPermissionsTest extends MockBukkitTest {
 
     @BeforeEach
     void loadPlugin() {
-        plugin = MockBukkit.load(SkysongItems.class);
+        plugin = loadTestPlugin();
     }
 
     private File materialsFile() {

@@ -36,7 +36,7 @@ class ItemHpCommandTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() {
-        MockBukkit.load(SkysongItems.class);
+        loadTestPlugin();
         player = server.addPlayer();
         command = new ItemHpCommand();
     }

@@ -55,7 +55,7 @@ class BookCommandTest extends MockBukkitTest {
 
     @BeforeEach
     void setUp() throws SQLException {
-        SkysongItems plugin = MockBukkit.load(SkysongItems.class);
+        SkysongItems plugin = loadTestPlugin();
         repository = InMemoryBooks.emptyRepository();
         bookCommand = new BookCommand(InMemoryBooks.runningInline(plugin, repository));
         player = new BookReadingPlayer(server, "Reader");
