@@ -1,38 +1,52 @@
 package org.skysongdev.skysongitems.commands.custommodeldata;
 
-import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandSender;
-import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Test;
-import org.mockbukkit.mockbukkit.entity.PlayerMock;
-import org.skysongdev.skysongitems.SkysongItems;
-import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Tests what {@code /si cmd} says when no sub-command is given. */
-class CustomModelDataCommandTest extends MockBukkitTest {
+/** Tests how {@code /si cmd} routes its sub-commands and what tab completion offers. */
+class CustomModelDataCommandTest extends CustomModelDataTestBase {
+    private final CustomModelDataCommand cmdCommand = new CustomModelDataCommand();
+
     @Test
     void noSubcommandShowsTheCmdUsage() {
-        loadTestPlugin();
-        PlayerMock player = server.addPlayer();
+        runCmd();
 
-        new CustomModelDataCommand().onCommand(player, new StubCommand(), "si", new String[0]);
-
-        assertEquals("[SkysongItems] Usage: /si cmd <sub-command>",
-                PlainTextComponentSerializer.plainText().serialize(player.nextComponentMessage()));
+        assertEquals("[SkysongItems] Usage: /si cmd <sub-command>", nextPlainMessage());
     }
 
-    /** The command never looks at the command object, so any instance will do. */
-    private static final class StubCommand extends Command {
-        private StubCommand() {
-            super("si");
-        }
+    @Test
+    void subcommandNameIsCaseInsensitive() {
+        holdPlainItem();
 
-        @Override
-        public boolean execute(@NotNull CommandSender sender, @NotNull String label, @NotNull String[] args) {
-            return true;
-        }
+        runCmd("ADD", "string", "blade");
+
+        assertEquals(List.of("blade"), heldComponent().getStrings());
+    }
+
+    @Test
+    void tabCompletionFiltersTheSubcommandsByTypedPrefix() {
+        assertEquals(List.of("add", "delete", "list", "remove", "set"), tabComplete(""));
+        assertEquals(List.of("remove"), tabComplete("r"));
+    }
+
+    @Test
+    void tabCompletionOffersTheTypesEachSubcommandTakes() {
+        assertEquals(List.of("string", "float", "flag", "color"), tabComplete("add", ""));
+        assertEquals(List.of("strings", "flags", "floats", "colors"), tabComplete("set", ""));
+        assertEquals(List.of("strings", "floats", "flags", "colors"), tabComplete("remove", ""));
+        assertEquals(List.of("strings", "floats", "flags", "colors"), tabComplete("list", ""));
+        assertEquals(List.of("floats", "flags"), tabComplete("delete", "fl"));
+    }
+
+    @Test
+    void tabCompletionOffersNothingAfterTheType() {
+        assertEquals(List.of(), tabComplete("set", "strings", ""));
+    }
+
+    private List<String> tabComplete(String... args) {
+        return cmdCommand.onTabComplete(player, new StubCommand(), "si", args);
     }
 }
