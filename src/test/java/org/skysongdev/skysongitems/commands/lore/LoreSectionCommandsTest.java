@@ -34,6 +34,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Characterisation tests for /physdesc (/pd), /funcdesc (/fd) and /skilldesc (/sd).
  * Every command is run the way a player runs it, through the server's command
  * map, so these tests cover plugin.yml's names, aliases and permissions too.
+ *
+ * <p>The three commands share one {@link LoreSectionCommand}, so only what depends on
+ * the section (its name, alias, permission and the section edited) is tested for each;
+ * the rest is tested on one of them.
  */
 class LoreSectionCommandsTest extends MockBukkitTest {
     private static final List<String> SECTIONS = List.of(
@@ -43,6 +47,7 @@ class LoreSectionCommandsTest extends MockBukkitTest {
     private static final String HOLD_ITEM = "Please hold the item you wish to lore!";
     private static final String NOT_A_NUMBER = "[ERROR] Please type an actual number of line!";
     private static final String PLUGIN_TAG = "[SkysongItems] ";
+    private static final int PHYSICAL = 0;
     private static final int REPLACE = 0;
     private static final int CONCATENATE = 1;
     private static final int APPEND_BELOW = 2;
@@ -81,20 +86,18 @@ class LoreSectionCommandsTest extends MockBukkitTest {
         assertEquals(edited(index, REPLACE, "A", "sharp", "blade"), storedSections());
     }
 
-    @ParameterizedTest
-    @MethodSource("commands")
-    void addContinuesTheLastLine(String name, String alias, int index) {
-        player.performCommand(name + " add more");
+    @Test
+    void addContinuesTheLastLine() {
+        player.performCommand("physdesc add more");
 
-        assertEquals(edited(index, CONCATENATE, "more"), storedSections());
+        assertEquals(edited(PHYSICAL, CONCATENATE, "more"), storedSections());
     }
 
-    @ParameterizedTest
-    @MethodSource("commands")
-    void addWithNewLineFlagStartsANewLine(String name, String alias, int index) {
-        player.performCommand(name + " add -n more");
+    @Test
+    void addWithNewLineFlagStartsANewLine() {
+        player.performCommand("physdesc add -n more");
 
-        assertEquals(edited(index, APPEND_BELOW, "more"), storedSections());
+        assertEquals(edited(PHYSICAL, APPEND_BELOW, "more"), storedSections());
     }
 
     @ParameterizedTest
@@ -120,12 +123,11 @@ class LoreSectionCommandsTest extends MockBukkitTest {
         assertEquals(expected, storedSections());
     }
 
-    @ParameterizedTest
-    @MethodSource("commands")
-    void deleteLineLongFormRemovesTheGivenLine(String name, String alias, int index) {
-        player.performCommand(name + " delline 2");
+    @Test
+    void deleteLineLongFormRemovesTheGivenLine() {
+        player.performCommand("physdesc delline 2");
 
-        List<String> expected = TextParser.deleteLine(index, 2, new ArrayList<>(SECTIONS));
+        List<String> expected = TextParser.deleteLine(PHYSICAL, 2, new ArrayList<>(SECTIONS));
         assertEquals(expected, storedSections());
     }
 
@@ -138,28 +140,25 @@ class LoreSectionCommandsTest extends MockBukkitTest {
         assertEquals("<#81a871>Skill two", storedSections().get(2));
     }
 
-    @ParameterizedTest
-    @MethodSource("commands")
-    void deleteLineRejectsANonNumber(String name, String alias, int index) {
-        player.performCommand(name + " dl first");
+    @Test
+    void deleteLineRejectsANonNumber() {
+        player.performCommand("physdesc dl first");
 
         assertTrue(receivedMessages().contains(NOT_A_NUMBER));
         assertEquals(SECTIONS, storedSections());
     }
 
-    @ParameterizedTest
-    @MethodSource("commands")
-    void deleteLineWithoutANumberDoesNothing(String name, String alias, int index) {
-        player.performCommand(name + " dl");
+    @Test
+    void deleteLineWithoutANumberDoesNothing() {
+        player.performCommand("physdesc dl");
 
         assertTrue(receivedMessages().isEmpty());
         assertEquals(SECTIONS, storedSections());
     }
 
-    @ParameterizedTest
-    @MethodSource("commands")
-    void unknownSubcommandShowsTheUsage(String name, String alias, int index) {
-        assertFalse(runExecutor(name, "rename", "x"), "returning false makes Bukkit show the usage");
+    @Test
+    void unknownSubcommandShowsTheUsage() {
+        assertFalse(runExecutor("physdesc", "rename", "x"), "returning false makes Bukkit show the usage");
         assertEquals(SECTIONS, storedSections());
     }
 
@@ -173,53 +172,48 @@ class LoreSectionCommandsTest extends MockBukkitTest {
         assertEquals(SECTIONS, storedSections());
     }
 
-    @ParameterizedTest
-    @MethodSource("commands")
-    void delAsksForAnItemWhenTheHandIsEmpty(String name) {
+    @Test
+    void delAsksForAnItemWhenTheHandIsEmpty() {
         player.getInventory().setItemInMainHand(null);
 
-        player.performCommand(name + " del");
+        player.performCommand("physdesc del");
 
         assertTrue(receivedMessages().contains(HOLD_ITEM));
     }
 
-    @ParameterizedTest
-    @MethodSource("commands")
-    void deleteLineAsksForAnItemWhenTheHandIsEmpty(String name) {
+    @Test
+    void deleteLineAsksForAnItemWhenTheHandIsEmpty() {
         player.getInventory().setItemInMainHand(null);
 
-        player.performCommand(name + " dl 1");
+        player.performCommand("physdesc dl 1");
 
         assertTrue(receivedMessages().contains(HOLD_ITEM));
     }
 
-    @ParameterizedTest
-    @MethodSource("commands")
-    void addAsksForAnItemWithThePluginTagWhenTheHandIsEmpty(String name) {
+    @Test
+    void addAsksForAnItemWithThePluginTagWhenTheHandIsEmpty() {
         player.getInventory().setItemInMainHand(null);
 
-        player.performCommand(name + " add more");
+        player.performCommand("physdesc add more");
 
         assertTrue(receivedMessages().contains(PLUGIN_TAG + HOLD_ITEM));
     }
 
-    @ParameterizedTest
-    @MethodSource("commands")
-    void setAsksForAnItemWithThePluginTagWhenTheHandIsEmpty(String name) {
+    @Test
+    void setAsksForAnItemWithThePluginTagWhenTheHandIsEmpty() {
         // /physdesc set used to leave the plugin tag off this message.
         player.getInventory().setItemInMainHand(null);
 
-        player.performCommand(name + " set text");
+        player.performCommand("physdesc set text");
 
         assertTrue(receivedMessages().contains(PLUGIN_TAG + HOLD_ITEM));
     }
 
-    @ParameterizedTest
-    @MethodSource("commands")
-    void addAndSetWithoutTextShowTheUsage(String name) {
+    @Test
+    void addAndSetWithoutTextShowTheUsage() {
         // /funcdesc and /skilldesc used to silently do nothing here.
-        assertFalse(runExecutor(name, "add"), "returning false makes Bukkit show the usage");
-        assertFalse(runExecutor(name, "set"), "returning false makes Bukkit show the usage");
+        assertFalse(runExecutor("funcdesc", "add"), "returning false makes Bukkit show the usage");
+        assertFalse(runExecutor("funcdesc", "set"), "returning false makes Bukkit show the usage");
         assertEquals(SECTIONS, storedSections());
     }
 
