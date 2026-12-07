@@ -4,6 +4,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -11,13 +12,12 @@ import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
 public class PrintableTrait extends Trait {
     protected String printable;
-    protected ArrayList<String> valuetags;
     protected int weight;
 
     public PrintableTrait(String id, String type, String item, String name, String description, String printable, ArrayList<String> valuetags, int weight) {
         super(id, type, item, name, description);
         this.printable = printable;
-        this.valuetags = valuetags;
+        setValueTags(valuetags);
         this.weight = weight;
     }
 
@@ -28,6 +28,7 @@ public class PrintableTrait extends Trait {
         Matcher matcher = pattern.matcher(parsed);
         StringBuffer result = new StringBuffer();
 
+        List<String> valuetags = getValueTags();
         while(matcher.find()){
             int index = Integer.parseInt(matcher.group().substring(1)) - 1;
             if (index >= 0 && index < valuetags.size()) {
@@ -44,10 +45,6 @@ public class PrintableTrait extends Trait {
 
     public int getWeight(){
         return weight;
-    }
-
-    public ArrayList<String> getValuetags(){
-        return valuetags;
     }
 
     @Override

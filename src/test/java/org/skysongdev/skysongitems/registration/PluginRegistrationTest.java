@@ -248,6 +248,20 @@ class PluginRegistrationTest extends MockBukkitTest {
     }
 
     @Test
+    void baseTraitsKeepTheTagsTheyReference() {
+        onRegister(stats, event -> {
+            results.add(event.registerTag(stats, "lethal_dice", TagType.STRING));
+            results.add(event.registerTrait(stats, TraitDefinition.base("lethal").valueTags(List.of("lethal_dice"))));
+            results.add(event.registerTrait(stats, TraitDefinition.base("deadly").valueTags(List.of("deadly_dice"))));
+        });
+
+        fireServerLoad();
+
+        assertEquals(List.of(true, true, false), results, "an unregistered value tag is refused for any kind");
+        assertEquals(List.of("lethal_dice"), plugin.getTraitRegistry().get("lethal").getValueTags());
+    }
+
+    @Test
     void renameTraitsKeepTheirPrefix() {
         registerTrait(stats, TraitDefinition.rename("cantrip", "<gray>[Cantrip]"));
 

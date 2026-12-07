@@ -15,6 +15,8 @@ import java.util.Objects;
  *     are replaced by the values of the listed tags;</li>
  *     <li>{@link #rename(String, String)}: also adds a text in front of the item's name.</li>
  * </ul>
+ * Any kind can also reference tags with {@link #valueTags(List)}: a trait list prints their
+ * values next to the trait's name, even when the trait prints nothing by itself.
  * The setters return this definition so they can be chained. SkysongItems copies the values
  * when the trait is registered, so changing a definition afterwards has no effect.
  */
@@ -29,7 +31,7 @@ public final class TraitDefinition {
     private final Kind kind;
     private final String id;
     private final String template;
-    private final List<String> valueTags;
+    private List<String> valueTags;
     private String name;
     private String description = "";
     private String category = "Other";
@@ -63,6 +65,19 @@ public final class TraitDefinition {
     /** A trait that adds {@code prefix} (MiniMessage) in front of the item's name. */
     public static @NotNull TraitDefinition rename(@NotNull String id, @NotNull String prefix) {
         return new TraitDefinition(Kind.RENAME, id, Objects.requireNonNull(prefix, "prefix"), List.of());
+    }
+
+    /**
+     * The tags whose values belong to this trait, in order, replacing any set before. A
+     * printable trait prints them as {@code $1}, {@code $2}...; the other kinds only reference
+     * them, for trait lists to show. Every value tag must be registered when the trait is.
+     * Adding the trait to an item gives it empty values for these tags. Empty when not set.
+     *
+     * @since 1.18.0
+     */
+    public @NotNull TraitDefinition valueTags(@NotNull List<String> valueTags) {
+        this.valueTags = List.copyOf(Objects.requireNonNull(valueTags, "valueTags"));
+        return this;
     }
 
     /** The name shown in menus; the id when not set. */
@@ -118,7 +133,7 @@ public final class TraitDefinition {
         return template;
     }
 
-    /** The tags whose values a printable trait prints; empty for the other kinds. */
+    /** The tags whose values belong to this trait; empty when none are set. */
     public @NotNull List<String> valueTags() {
         return valueTags;
     }

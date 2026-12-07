@@ -2,6 +2,9 @@ package org.skysongdev.skysongitems.utils;
 
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.List;
+
 public class Trait {
     private String id;
     private String type;
@@ -9,6 +12,7 @@ public class Trait {
     private String name;
     private String description;
     private boolean keptOnTransform;
+    private List<String> valueTags = List.of();
 
     public Trait(String id, String type, String item, String name, String description) {
         this.id = id;
@@ -49,5 +53,19 @@ public class Trait {
 
     public void setKeptOnTransform(boolean keptOnTransform) {
         this.keptOnTransform = keptOnTransform;
+    }
+
+    /**
+     * The tags whose values belong to this trait, in order: {@code valuetags} in config.yml.
+     * A printable trait prints them as {@code $1}, {@code $2}...; any other trait only
+     * references them. Adding the trait to an item gives it empty values for these tags,
+     * and a trait kept on transform keeps them too.
+     */
+    public List<String> getValueTags() {
+        return valueTags;
+    }
+
+    public void setValueTags(List<String> valueTags) {
+        this.valueTags = List.copyOf(valueTags);
     }
 }

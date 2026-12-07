@@ -89,7 +89,7 @@ class TraitRegistryTest extends MockBukkitTest {
         reloadTraits();
 
         PrintableTrait itemHp = assertInstanceOf(PrintableTrait.class, trait("item_hp"));
-        assertEquals(List.of("item_hp", "max_item_hp"), itemHp.getValuetags());
+        assertEquals(List.of("item_hp", "max_item_hp"), itemHp.getValueTags());
         assertEquals("item_hp", allTraits().getLast().getId());
     }
 
@@ -118,9 +118,19 @@ class TraitRegistryTest extends MockBukkitTest {
     void printableTypeLoadsItsPrintingValueTagsAndWeight() {
         PrintableTrait charges = assertInstanceOf(PrintableTrait.class, trait("charges"));
 
-        assertEquals(List.of("charges", "max_charges"), charges.getValuetags());
+        assertEquals(List.of("charges", "max_charges"), charges.getValueTags());
         assertEquals(0, charges.getWeight());
         assertEquals("<#9C7D2C>[<#E1BD32>Charges: <#E1BD32>2/5<#9C7D2C>]", charges.getParsedPrinting(chargedItem(2, 5)));
+    }
+
+    @Test
+    void anyTypeLoadsTheTagsItReferences() {
+        configureOnlyTrait("lethal", "base", "Weapon");
+        plugin.getConfig().set("traits.lethal.valuetags", List.of("lethal_dice"));
+
+        reloadTraits();
+
+        assertEquals(List.of("lethal_dice"), trait("lethal").getValueTags());
     }
 
     @Test

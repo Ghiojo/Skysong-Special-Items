@@ -39,6 +39,16 @@ class TraitDefinitionTest extends MockBukkitTest {
     }
 
     @Test
+    void anyKindCanReferenceTagsAndTheListIsCopied() {
+        List<String> valueTags = new ArrayList<>(List.of("lethal_dice"));
+        TraitDefinition definition = TraitDefinition.base("lethal").valueTags(valueTags);
+
+        valueTags.add("deadly_dice");
+
+        assertEquals(List.of("lethal_dice"), definition.valueTags());
+    }
+
+    @Test
     void renameKeepsItsPrefixAsTheTemplate() {
         TraitDefinition definition = TraitDefinition.rename("cantrip", "[Cantrip]");
 
