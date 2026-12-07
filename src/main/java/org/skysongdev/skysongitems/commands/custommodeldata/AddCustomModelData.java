@@ -79,6 +79,10 @@ public class AddCustomModelData implements TabExecutor {
                     int r = Integer.parseInt(rgb[0].trim());
                     int g = Integer.parseInt(rgb[1].trim());
                     int b = Integer.parseInt(rgb[2].trim());
+                    if (!isColorComponent(r) || !isColorComponent(g) || !isColorComponent(b)) {
+                        commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid color value provided. R, G and B must each be between 0 and 255."));
+                        return true;
+                    }
                     newColors.add(Color.fromRGB(r, g, b));
                 } catch (NumberFormatException e) {
                     commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid color value provided. Please enter numeric RGB values in R,G,B format."));
@@ -94,6 +98,11 @@ public class AddCustomModelData implements TabExecutor {
         }
 
         return true;
+    }
+
+    /** Whether {@code value} fits in one channel of an RGB colour, which {@link Color#fromRGB} requires. */
+    static boolean isColorComponent(int value) {
+        return value >= 0 && value <= 255;
     }
 
     @Override
