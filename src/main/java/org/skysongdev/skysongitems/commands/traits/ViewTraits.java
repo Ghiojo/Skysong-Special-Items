@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.utils.ItemData;
 import org.skysongdev.skysongitems.utils.Trait;
+import org.skysongdev.skysongitems.utils.TraitListTrait;
 
 import java.util.List;
 import java.util.Objects;
@@ -39,7 +40,8 @@ public class ViewTraits implements TabExecutor {
         buffer = item.getItemMeta();
         ItemData data = ItemData.from(buffer);
 
-        if(!data.hasTraits()){
+        List<String> shownTraits = shownTraits(data);
+        if(shownTraits.isEmpty()){
             commandSender.sendMessage(getPlugin().getMiniMessage().deserialize("<red>This item has no traits!"));
             return true;
         }
@@ -53,7 +55,7 @@ public class ViewTraits implements TabExecutor {
 
         if(proptype.equalsIgnoreCase("all")){
             for(String prop : getPlugin().getTraitRegistry().getTraitTypes()){
-                for(String string : data.getTraits()){
+                for(String string : shownTraits){
                     if(!Objects.equals(getPlugin().getTraitRegistry().get(string).getPropType(), prop)){
                         continue;
                     }
@@ -69,7 +71,7 @@ public class ViewTraits implements TabExecutor {
             }
         } else {
             commandSender.sendMessage(getPlugin().getMiniMessage().deserialize("<gold><u><b>" + proptype));
-            for(String string : data.getTraits()){
+            for(String string : shownTraits){
                 if(!Objects.equals(getPlugin().getTraitRegistry().get(string).getPropType(), proptype)){
                     continue;
                 }
@@ -86,5 +88,14 @@ public class ViewTraits implements TabExecutor {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         return getPlugin().getTraitRegistry().getTraitTypes().stream().filter(a -> a.startsWith(strings[0])).toList();
+    }
+
+    /** The item's traits, without its trait lists: those already show in the lore and never list themselves. */
+    private static List<String> shownTraits(ItemData data) {
+        if (!data.hasTraits()) {
+            return List.of();
+        }
+        return data.getTraits().stream()
+                .filter(id -> !(getPlugin().getTraitRegistry().get(id) instanceof TraitListTrait)).toList();
     }
 }

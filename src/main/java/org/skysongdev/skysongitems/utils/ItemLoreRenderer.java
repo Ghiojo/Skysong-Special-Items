@@ -16,7 +16,7 @@ import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
 /**
  * Rebuilds an item's lore and display name from the data stored on it: its
- * lore sections, its printable traits and its rename traits.
+ * lore sections, its trait lists, its printable traits and its rename traits.
  */
 public final class ItemLoreRenderer {
     private ItemLoreRenderer() {
@@ -39,10 +39,11 @@ public final class ItemLoreRenderer {
         ExtraLore extras = ExtraLore.read(meta.getPersistentDataContainer());
         if (data.hasTraits()) {
             List<String> traitIds = data.getTraits();
-            List<Component> lore = sectionLines(meta, data.getLoreSections(), extras);
+            LoreInserts inserts = LoreInserts.of(traitLists(meta, traitIds), extras);
+            List<Component> lore = sectionLines(meta, data.getLoreSections(), inserts);
             lore.add(getPlugin().getMiniMessage().deserialize(""));
             addPrintableTraits(lore, item, traitIds);
-            LoreLayout.appendAfterTraits(lore, extras);
+            LoreLayout.appendAfterTraits(lore, inserts);
             applyRenameTraits(meta, item, traitIds);
             meta.lore(lore);
         } else if (!extras.isEmpty()) {
@@ -85,15 +86,22 @@ public final class ItemLoreRenderer {
      * out the same way.
      */
     public static void renderSections(ItemMeta meta, List<String> sections) {
-        ExtraLore extras = ExtraLore.read(meta.getPersistentDataContainer());
-        List<Component> lore = sectionLines(meta, sections, extras);
-        LoreLayout.appendAfterTraits(lore, extras);
+        LoreInserts inserts = LoreInserts.extrasOnly(ExtraLore.read(meta.getPersistentDataContainer()));
+        List<Component> lore = sectionLines(meta, sections, inserts);
+        LoreLayout.appendAfterTraits(lore, inserts);
         meta.lore(lore);
     }
 
-    /** The lines these lore sections and the extra lines around them show on the item. */
-    private static List<Component> sectionLines(ItemMeta meta, List<String> sections, ExtraLore extras) {
-        return LoreLayout.sections(sections, ItemData.from(meta).getDeletedLines(), extras);
+    /** The lines these lore sections and the blocks around them show on the item. */
+    private static List<Component> sectionLines(ItemMeta meta, List<String> sections, LoreInserts inserts) {
+        return LoreLayout.sections(sections, ItemData.from(meta).getDeletedLines(), inserts);
+    }
+
+    /** The item's trait lists, drawn from the traits and tag values it has now. */
+    private static List<TraitListTrait.Drawn> traitLists(ItemMeta meta, List<String> traitIds) {
+        TraitListTrait.TagValueReader values =
+                TraitListTrait.TagValueReader.of(meta.getPersistentDataContainer(), getPlugin().getTagRegistry());
+        return TraitListTrait.drawAll(traitIds, getPlugin().getTraitRegistry(), values);
     }
 
     /** Adds one lore line per printable trait, heaviest first. */

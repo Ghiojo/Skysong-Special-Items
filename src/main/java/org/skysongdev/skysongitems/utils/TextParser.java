@@ -5,6 +5,9 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.md_5.bungee.api.ChatColor;
 
+import org.skysongdev.skysongitems.api.ExtraLorePosition;
+import org.skysongdev.skysongitems.api.LoreSection;
+
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -28,6 +31,15 @@ public class TextParser {
     private static final Map<Integer, String> PRE_COLOR_MAP = Map.ofEntries(PREPHYSCOLOR, PREFUNCCOLOR, PRESKILLCOLOR);
 
     public static final int MAX_CHARACTERS = 45;
+
+    /**
+     * The MiniMessage colour of the lore section at this position; the physical section's
+     * colour after the traits, where there is no section.
+     */
+    public static String colorOf(ExtraLorePosition position) {
+        LoreSection section = position.section();
+        return COLOR_MAP.get(section == null ? 0 : section.ordinal());
+    }
 
     //TODO: Edit ParseText to become a Transition Function
     public static List<String> TranslateFromLore(List<String> inputlore, String input) {
