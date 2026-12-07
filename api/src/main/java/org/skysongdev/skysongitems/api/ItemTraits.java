@@ -117,4 +117,13 @@ public interface ItemTraits {
 
     /** Every trait id, as written in config.yml. Immutable. */
     Set<String> ids();
+
+    /**
+     * The entries the trait list {@code traitListId} shows on this item, in order, as
+     * MiniMessage text with the placeholders filled in; the header and line breaks left out.
+     * Empty when the item doesn't have that trait list, it isn't one, or it has nothing to list.
+     *
+     * @since 1.19.0
+     */
+    List<String> listed(@Nullable ItemStack item, String traitListId);
 }

@@ -13,7 +13,9 @@ import java.util.Objects;
  *     <li>{@link #base(String)}: a plain trait, shown in {@code /si trait view} and on the item's details;</li>
  *     <li>{@link #printable(String, String, List)}: also prints a lore line, where {@code $1}, {@code $2}...
  *     are replaced by the values of the listed tags;</li>
- *     <li>{@link #rename(String, String)}: also adds a text in front of the item's name.</li>
+ *     <li>{@link #rename(String, String)}: also adds a text in front of the item's name;</li>
+ *     <li>{@link #traitList(String, List, ExtraLorePosition)}: lists the item's other traits of some
+ *     categories in its lore, next to a lore section and in its colour, like {@code type: traitlist}.</li>
  * </ul>
  * Any kind can also reference tags with {@link #valueTags(List)}: a trait list prints their
  * values next to the trait's name, even when the trait prints nothing by itself.
@@ -25,8 +27,15 @@ public final class TraitDefinition {
     public enum Kind {
         BASE,
         PRINTABLE,
-        RENAME
+        RENAME,
+        /** @since 1.19.0 */
+        TRAIT_LIST
     }
+
+    /** What a trait list shows with no {@link #entry(String)} set: the trait's name. */
+    public static final String DEFAULT_ENTRY = "$name";
+    /** What goes between a trait list's entries on one line with no separator given. */
+    public static final String DEFAULT_SEPARATOR = ", ";
 
     private final Kind kind;
     private final String id;
@@ -38,6 +47,13 @@ public final class TraitDefinition {
     private Material icon = Material.PAPER;
     private int weight;
     private OnTransform onTransform = OnTransform.DROP;
+    private List<String> categories = List.of();
+    private ExtraLorePosition position = ExtraLorePosition.afterTraits();
+    private String header = "";
+    private String entry = DEFAULT_ENTRY;
+    private String separator = DEFAULT_SEPARATOR;
+    private boolean inline;
+    private boolean joined;
 
     private TraitDefinition(Kind kind, String id, String template, List<String> valueTags) {
         this.kind = kind;
@@ -80,6 +96,71 @@ public final class TraitDefinition {
         return this;
     }
 
+    /**
+     * A trait list: on an item that has it, it lists the item's other traits whose
+     * {@link #category(String) category} is one of {@code categories} (case ignored), in the
+     * order they were configured or registered, at {@code position} and in the colour of that
+     * lore section (the physical one after the traits). Trait lists never list each other, a
+     * list with nothing to show draws nothing, and {@code /si trait view} leaves them out.
+     *
+     * @since 1.19.0
+     */
+    public static @NotNull TraitDefinition traitList(@NotNull String id, @NotNull List<String> categories,
+                                                     @NotNull ExtraLorePosition position) {
+        TraitDefinition definition = new TraitDefinition(Kind.TRAIT_LIST, id, null, List.of());
+        definition.categories = List.copyOf(Objects.requireNonNull(categories, "categories"));
+        definition.position = Objects.requireNonNull(position, "position");
+        return definition;
+    }
+
+    /**
+     * For trait lists, the first text of the list, MiniMessage; none when not set.
+     *
+     * @since 1.19.0
+     */
+    public @NotNull TraitDefinition header(@NotNull String header) {
+        this.header = Objects.requireNonNull(header, "header");
+        return this;
+    }
+
+    /**
+     * For trait lists, the text of each listed trait, MiniMessage: {@code $name} and
+     * {@code $description} are the trait's, {@code $ref1}, {@code $ref2}... the item's values of
+     * its {@link #valueTags(List) value tags}; a {@code $ref} without a value is left out with
+     * the spaces before it. {@link #DEFAULT_ENTRY} when not set.
+     *
+     * @since 1.19.0
+     */
+    public @NotNull TraitDefinition entry(@NotNull String entry) {
+        this.entry = Objects.requireNonNull(entry, "entry");
+        return this;
+    }
+
+    /**
+     * For trait lists, puts the entries on shared lines with {@code separator} between them,
+     * wrapped at 45 letters without splitting an entry, the header first on the first line.
+     * Without it each entry takes a line of its own, under the header.
+     *
+     * @since 1.19.0
+     */
+    public @NotNull TraitDefinition inline(@NotNull String separator) {
+        this.separator = Objects.requireNonNull(separator, "separator");
+        this.inline = true;
+        return this;
+    }
+
+    /**
+     * For trait lists, draws the list right against its lore section, with no blank line
+     * between them, so it reads as part of the section. Without it the list is a paragraph
+     * of its own.
+     *
+     * @since 1.19.0
+     */
+    public @NotNull TraitDefinition joined() {
+        this.joined = true;
+        return this;
+    }
+
     /** The name shown in menus; the id when not set. */
     public @NotNull TraitDefinition name(@NotNull String name) {
         this.name = Objects.requireNonNull(name, "name");
@@ -104,7 +185,10 @@ public final class TraitDefinition {
         return this;
     }
 
-    /** For printable traits, where the line goes among the item's printed lines; 0 when not set. */
+    /**
+     * For printable traits, where the line goes among the item's printed lines; for trait
+     * lists, their order among the lists at one position, highest first. 0 when not set.
+     */
     public @NotNull TraitDefinition weight(int weight) {
         this.weight = weight;
         return this;
@@ -128,7 +212,7 @@ public final class TraitDefinition {
         return id;
     }
 
-    /** The printed line of a printable trait or the name prefix of a rename trait; null for a base one. */
+    /** The printed line of a printable trait or the name prefix of a rename trait; null for the other kinds. */
     public String template() {
         return template;
     }
@@ -165,5 +249,68 @@ public final class TraitDefinition {
      */
     public @NotNull OnTransform onTransform() {
         return onTransform;
+    }
+
+    /**
+     * The categories a trait list shows; empty for the other kinds.
+     *
+     * @since 1.19.0
+     */
+    public @NotNull List<String> categories() {
+        return categories;
+    }
+
+    /**
+     * Where a trait list goes; after the traits for the other kinds.
+     *
+     * @since 1.19.0
+     */
+    public @NotNull ExtraLorePosition position() {
+        return position;
+    }
+
+    /**
+     * A trait list's header; empty when it has none.
+     *
+     * @since 1.19.0
+     */
+    public @NotNull String header() {
+        return header;
+    }
+
+    /**
+     * The text of each entry of a trait list.
+     *
+     * @since 1.19.0
+     */
+    public @NotNull String entry() {
+        return entry;
+    }
+
+    /**
+     * Whether a trait list puts its entries on shared lines.
+     *
+     * @since 1.19.0
+     */
+    public boolean isInline() {
+        return inline;
+    }
+
+    /**
+     * What goes between a trait list's entries on one line.
+     *
+     * @since 1.19.0
+     */
+    public @NotNull String separator() {
+        return separator;
+    }
+
+    /**
+     * Whether a trait list sits right against its section.
+     *
+     * @since 1.19.0
+     */
+    public boolean isJoined() {
+        return joined;
     }
 }

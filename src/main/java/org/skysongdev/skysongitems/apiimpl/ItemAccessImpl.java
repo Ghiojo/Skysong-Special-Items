@@ -61,7 +61,7 @@ final class ItemAccessImpl implements ItemAccess {
         this.itemHp = new ItemHpImpl(writers.editor(), check, timed);
         this.timers = new ItemTimersImpl(check, writers.editor(), writers.actions(), timed);
         this.tags = new ItemTagsImpl(writers.tagRegistry(), charges, writers.editor(), check, timed);
-        this.traits = new ItemTraitsImpl(writers.traitRegistry(), writers.editor(), check, timed);
+        this.traits = new ItemTraitsImpl(writers.traitRegistry(), writers.tagRegistry(), writers.editor(), check, timed);
         this.lore = new ItemLoreImpl(check);
     }
 
