@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'jacoco'
 }
 
 // The api module is configured first so its classes can be added to the plugin jar below.
@@ -108,6 +109,26 @@ testing {
 
 tasks.named('check') {
     dependsOn(testing.suites.luckPermsTest, testing.suites.craftEngineTest)
+}
+
+// Coverage of the plugin and api classes by all three test suites together.
+// Run `./gradlew jacocoTestReport` and open build/reports/jacoco/test/html/index.html.
+jacoco {
+    toolVersion = '0.8.16'
+}
+
+tasks.named('jacocoTestReport', JacocoReport) {
+    def suiteTasks = [tasks.named('test'), tasks.named('luckPermsTest'), tasks.named('craftEngineTest')]
+    dependsOn(suiteTasks)
+    executionData.from(suiteTasks.collect { suite ->
+        suite.map { it.extensions.getByType(JacocoTaskExtension).destinationFile }
+    })
+    // The plugin's own classes are included by default; the api classes ship in the same jar.
+    sourceSets(project(':api').sourceSets.main)
+    reports {
+        xml.required = true
+        html.required = true
+    }
 }
 
 def targetJavaVersion = 21
