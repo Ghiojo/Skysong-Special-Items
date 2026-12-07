@@ -188,7 +188,7 @@ class ItemPartsTransformTest extends MockBukkitTest {
         ItemStack held = dayBlade();
         ItemMeta meta = held.getItemMeta();
         ExtraLore.write(meta.getPersistentDataContainer(), "skysongnpcs", ExtraLorePosition.afterTraits(),
-                List.of(Component.text("Owner: Alex")));
+                List.of(Component.text("Owner: Alex")), false);
         held.setItemMeta(meta);
 
         ItemStack result = transform(held, "functional");

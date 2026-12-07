@@ -59,6 +59,16 @@ class ExtraLoreCommandTest extends MockBukkitTest {
     }
 
     @Test
+    void listSaysWhenLinesJoinTheirSection() {
+        SkysongItemsApi.get().lore().setExtra(MockBukkit.createMockPlugin("SkysongNPCs"), heldItem(),
+                ExtraLorePosition.above(LoreSection.FUNCTIONAL), List.of(Component.text("Owner: Alex")), true);
+
+        run("list");
+
+        assertEquals("[SkysongItems] skysongnpcs (above functional, joined):", nextPlainMessage());
+    }
+
+    @Test
     void listOnAnItemWithoutLinesSaysSo() {
         run();
 

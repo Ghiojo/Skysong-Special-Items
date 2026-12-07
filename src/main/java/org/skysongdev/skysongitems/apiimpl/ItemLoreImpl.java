@@ -29,7 +29,7 @@ final class ItemLoreImpl implements ItemLore {
 
     @Override
     public void setExtra(@NotNull Plugin owner, @NotNull ItemStack item, @NotNull ExtraLorePosition position,
-                         @NotNull List<Component> lines) {
+                         @NotNull List<Component> lines, boolean joined) {
         Objects.requireNonNull(position, "position");
         List<Component> copied = List.copyOf(lines);
         if (copied.size() > MAX_LINES) {
@@ -38,7 +38,7 @@ final class ItemLoreImpl implements ItemLore {
         }
         check.require(item);
         ItemMeta meta = item.getItemMeta();
-        ExtraLore.write(meta.getPersistentDataContainer(), ownerOf(owner), position, copied);
+        ExtraLore.write(meta.getPersistentDataContainer(), ownerOf(owner), position, copied, joined);
         item.setItemMeta(meta);
         redraw(item);
     }
@@ -51,6 +51,11 @@ final class ItemLoreImpl implements ItemLore {
     @Override
     public @NotNull Optional<ExtraLorePosition> getExtraPosition(@NotNull Plugin owner, @Nullable ItemStack item) {
         return entry(owner, item).map(ExtraLore.Entry::position);
+    }
+
+    @Override
+    public boolean isExtraJoined(@NotNull Plugin owner, @Nullable ItemStack item) {
+        return entry(owner, item).map(ExtraLore.Entry::joined).orElse(false);
     }
 
     @Override

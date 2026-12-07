@@ -19,20 +19,22 @@ import java.util.TreeSet;
 /**
  * The lore lines other plugins add to an item, as stored on it: a container under
  * {@link ItemKeys#EXTRA_LORE} holding, for each plugin, its lines as Adventure JSON under
- * {@code <plugin>:lines} and their position under {@code <plugin>:position}. Owners are
+ * {@code <plugin>:lines}, their position under {@code <plugin>:position}, and
+ * {@code <plugin>:joined} set to true when they sit right against their section. Owners are
  * the plugins' names, lowercased, as Bukkit puts them in a plugin's keys.
  */
 public final class ExtraLore {
     private static final String LINES = "lines";
     private static final String POSITION = "position";
+    private static final String JOINED = "joined";
     private static final String AFTER_TRAITS = "after_traits";
     private static final String ABOVE = "above:";
     private static final String BELOW = "below:";
     private static final GsonComponentSerializer JSON = GsonComponentSerializer.gson();
     private static final ExtraLore NONE = new ExtraLore(List.of());
 
-    /** One plugin's lines and where they go. */
-    public record Entry(String owner, ExtraLorePosition position, List<Component> lines) {
+    /** One plugin's lines, where they go, and whether they join their section with no blank line. */
+    public record Entry(String owner, ExtraLorePosition position, List<Component> lines, boolean joined) {
     }
 
     private final List<Entry> entries;
@@ -73,12 +75,16 @@ public final class ExtraLore {
         if (lines == null || lines.isEmpty() || position.isEmpty()) {
             return Optional.empty();
         }
-        return Optional.of(new Entry(owner, position.get(), lines.stream().map(JSON::deserialize).toList()));
+        boolean joined = Boolean.TRUE.equals(stored.get(new NamespacedKey(owner, JOINED), PersistentDataType.BOOLEAN));
+        return Optional.of(new Entry(owner, position.get(), lines.stream().map(JSON::deserialize).toList(), joined));
     }
 
-    /** Stores the owner's lines and position, replacing any it had; no lines removes them. */
+    /**
+     * Stores the owner's lines, their position and whether they join their section, replacing
+     * any it had; no lines removes them.
+     */
     public static void write(PersistentDataContainer data, String owner, ExtraLorePosition position,
-                             List<Component> lines) {
+                             List<Component> lines, boolean joined) {
         if (lines.isEmpty()) {
             remove(data, owner);
             return;
@@ -89,6 +95,11 @@ public final class ExtraLore {
         stored.set(new NamespacedKey(owner, LINES), PersistentDataType.LIST.strings(),
                 lines.stream().map(JSON::serialize).toList());
         stored.set(new NamespacedKey(owner, POSITION), PersistentDataType.STRING, formatPosition(position));
+        if (joined) {
+            stored.set(new NamespacedKey(owner, JOINED), PersistentDataType.BOOLEAN, true);
+        } else {
+            stored.remove(new NamespacedKey(owner, JOINED));
+        }
         data.set(ItemKeys.EXTRA_LORE, PersistentDataType.TAG_CONTAINER, stored);
     }
 
@@ -104,6 +115,7 @@ public final class ExtraLore {
         }
         stored.remove(new NamespacedKey(owner, LINES));
         stored.remove(new NamespacedKey(owner, POSITION));
+        stored.remove(new NamespacedKey(owner, JOINED));
         if (stored.isEmpty()) {
             data.remove(ItemKeys.EXTRA_LORE);
         } else {
@@ -150,7 +162,8 @@ public final class ExtraLore {
     }
 
     /** The blocks of lines at this position, one per owner, owners in alphabetical order. */
-    public List<List<Component>> at(ExtraLorePosition position) {
-        return entries.stream().filter(entry -> entry.position().equals(position)).map(Entry::lines).toList();
+    List<LoreBlock> at(ExtraLorePosition position) {
+        return entries.stream().filter(entry -> entry.position().equals(position))
+                .map(entry -> new LoreBlock(entry.lines(), entry.joined())).toList();
     }
 }

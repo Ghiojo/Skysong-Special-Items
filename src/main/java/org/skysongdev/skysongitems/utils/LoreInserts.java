@@ -38,7 +38,7 @@ final class LoreInserts {
     List<LoreBlock> at(ExtraLorePosition position) {
         List<LoreBlock> lists = traitLists.stream().filter(drawn -> drawn.position().equals(position))
                 .map(TraitListTrait.Drawn::block).toList();
-        List<LoreBlock> plugins = extras.at(position).stream().map(LoreBlock::paragraph).toList();
+        List<LoreBlock> plugins = extras.at(position);
         List<LoreBlock> blocks = new ArrayList<>();
         if (position.isAbove()) {
             blocks.addAll(plugins);

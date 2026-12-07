@@ -13,8 +13,4 @@ record LoreBlock(List<Component> lines, boolean joined) {
     LoreBlock {
         lines = List.copyOf(lines);
     }
-
-    static LoreBlock paragraph(List<Component> lines) {
-        return new LoreBlock(lines, false);
-    }
 }
