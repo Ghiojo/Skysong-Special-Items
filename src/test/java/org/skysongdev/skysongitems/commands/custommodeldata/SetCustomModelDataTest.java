@@ -64,6 +64,7 @@ class SetCustomModelDataTest extends CustomModelDataTestBase {
             "flags   | 1     | yes   | [SkysongItems] Invalid value provided. Please enter a boolean value (true/false).",
             "colors  | 1     | 255,0 | [SkysongItems] Invalid value provided. Please enter a color in the format R,G,B (e.g. 255,0,0 for red).",
             "colors  | 1     | a,b,c | [SkysongItems] Invalid value provided. Please enter a color in the format R,G,B (e.g. 255,0,0 for red).",
+            "colors  | 1     | 0,-1,0 | [SkysongItems] Invalid color value provided. R, G and B must each be between 0 and 255.",
             "size    | 1     | 3     | [SkysongItems] Invalid custom model data type. Valid types are: strings, floats, flags, colors."})
     void invalidArgumentIsRefusedAndChangesNothing(String type, String position, String value, String message) {
         holdItemWith(component -> component.setStrings(List.of("blade")));

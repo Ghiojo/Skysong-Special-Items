@@ -115,6 +115,10 @@ public class SetCustomModelData implements TabExecutor {
                     commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Please enter a color in the format R,G,B (e.g. 255,0,0 for red)."));
                     return true;
                 }
+                if(!AddCustomModelData.isColorComponent(r) || !AddCustomModelData.isColorComponent(g) || !AddCustomModelData.isColorComponent(b)){
+                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid color value provided. R, G and B must each be between 0 and 255."));
+                    return true;
+                }
                 if(customModelDataIndex > colorList.size()){
                     for(int i = colorList.size(); i < customModelDataIndex; i++){
                         colorList.add(Color.fromRGB(0, 0, 0));

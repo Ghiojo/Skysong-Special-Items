@@ -55,6 +55,7 @@ class AddCustomModelDataTest extends CustomModelDataTestBase {
             "flag  | yes   | [SkysongItems] Invalid flag value provided. Please enter true or false.",
             "color | 255,0 | [SkysongItems] Invalid color format. Please enter in R,G,B format.",
             "color | a,b,c | [SkysongItems] Invalid color value provided. Please enter numeric RGB values in R,G,B format.",
+            "color | 256,0,0 | [SkysongItems] Invalid color value provided. R, G and B must each be between 0 and 255.",
             "size  | 3     | [SkysongItems] Invalid custom model data type. Valid types are: string, float, flag, color."})
     void invalidValueIsRefusedAndAddsNothing(String type, String value, String message) {
         holdPlainItem();
