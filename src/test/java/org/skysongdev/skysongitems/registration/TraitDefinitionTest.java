@@ -2,6 +2,8 @@ package org.skysongdev.skysongitems.registration;
 
 import org.bukkit.Material;
 import org.junit.jupiter.api.Test;
+import org.skysongdev.skysongitems.api.ExtraLorePosition;
+import org.skysongdev.skysongitems.api.LoreSection;
 import org.skysongdev.skysongitems.api.TraitDefinition;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 
@@ -9,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /** Tests for the defaults and copying of {@link TraitDefinition}. */
@@ -46,6 +49,20 @@ class TraitDefinitionTest extends MockBukkitTest {
         valueTags.add("deadly_dice");
 
         assertEquals(List.of("lethal_dice"), definition.valueTags());
+    }
+
+    @Test
+    void aTraitListHasItsCategoriesAndPositionAndDrawsOneEntryPerLineAsAParagraphByDefault() {
+        TraitDefinition definition = TraitDefinition.traitList("weapon_traits", List.of("Weapon"),
+                ExtraLorePosition.below(LoreSection.SKILL));
+
+        assertEquals(TraitDefinition.Kind.TRAIT_LIST, definition.kind());
+        assertEquals(List.of("Weapon"), definition.categories());
+        assertEquals(ExtraLorePosition.below(LoreSection.SKILL), definition.position());
+        assertEquals("", definition.header());
+        assertEquals(TraitDefinition.DEFAULT_ENTRY, definition.entry());
+        assertFalse(definition.isInline());
+        assertFalse(definition.isJoined());
     }
 
     @Test

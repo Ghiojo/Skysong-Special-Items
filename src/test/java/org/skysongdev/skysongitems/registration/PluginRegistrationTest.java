@@ -1,5 +1,7 @@
 package org.skysongdev.skysongitems.registration;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
@@ -8,6 +10,8 @@ import org.bukkit.event.HandlerList;
 import org.bukkit.event.Listener;
 import org.bukkit.event.server.PluginDisableEvent;
 import org.bukkit.event.server.ServerLoadEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +19,8 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
+import org.skysongdev.skysongitems.api.ExtraLorePosition;
+import org.skysongdev.skysongitems.api.LoreSection;
 import org.skysongdev.skysongitems.api.OnTransform;
 import org.skysongdev.skysongitems.api.SkysongItemsApi;
 import org.skysongdev.skysongitems.api.TagType;
@@ -23,7 +29,9 @@ import org.skysongdev.skysongitems.api.event.SkysongItemsReadyEvent;
 import org.skysongdev.skysongitems.api.event.SkysongItemsRegisterEvent;
 import org.skysongdev.skysongitems.commands.misc.ReloadCommand;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
+import org.skysongdev.skysongitems.utils.ItemData;
 import org.skysongdev.skysongitems.utils.ItemKeys;
+import org.skysongdev.skysongitems.utils.ItemLoreRenderer;
 import org.skysongdev.skysongitems.utils.PrintableTrait;
 import org.skysongdev.skysongitems.utils.Trait;
 import org.skysongdev.skysongitems.utils.RenameTrait;
@@ -259,6 +267,37 @@ class PluginRegistrationTest extends MockBukkitTest {
 
         assertEquals(List.of(true, true, false), results, "an unregistered value tag is refused for any kind");
         assertEquals(List.of("lethal_dice"), plugin.getTraitRegistry().get("lethal").getValueTags());
+    }
+
+    @Test
+    void registeredTraitListsDrawAndListLikeConfiguredOnes() {
+        onRegister(stats, event -> {
+            event.registerTag(stats, "lethal_dice", TagType.STRING);
+            event.registerTrait(stats, TraitDefinition.base("lethal").name("Lethal").category("Weapon")
+                    .valueTags(List.of("lethal_dice")));
+            event.registerTrait(stats, TraitDefinition.base("agile").name("Agile").category("Weapon"));
+            results.add(event.registerTrait(stats, TraitDefinition.traitList("weapon_traits", List.of("weapon"),
+                    ExtraLorePosition.above(LoreSection.FUNCTIONAL)).entry("$name $ref1").inline(" / ").joined()));
+        });
+        fireServerLoad();
+        ItemStack item = new ItemStack(Material.IRON_SWORD);
+        ItemMeta meta = item.getItemMeta();
+        ItemData.from(meta).setLoreSections(List.of("physical", "functional", "skill"));
+        ItemData.from(meta).setTraitsText("lethal;agile;weapon_traits");
+        meta.getPersistentDataContainer().set(ItemKeys.named("lethal_dice"), PersistentDataType.STRING, "1d6");
+        item.setItemMeta(meta);
+
+        ItemLoreRenderer.refresh(item);
+
+        assertEquals(List.of(true), results);
+        assertEquals(List.of("Lethal 1d6", "Agile"), SkysongItemsApi.get().traits().listed(item, "weapon_traits"));
+        assertEquals("Lethal 1d6 / Agile", plain(item.getItemMeta().lore().get(2)));
+        assertEquals("functional", plain(item.getItemMeta().lore().get(3)), "joined: no blank line");
+        assertEquals(List.of(), SkysongItemsApi.get().traits().listed(item, "agile"), "not a trait list");
+    }
+
+    private static String plain(Component line) {
+        return PlainTextComponentSerializer.plainText().serialize(line);
     }
 
     @Test

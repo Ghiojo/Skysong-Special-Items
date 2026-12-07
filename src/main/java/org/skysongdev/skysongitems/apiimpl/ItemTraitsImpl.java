@@ -9,7 +9,9 @@ import org.skysongdev.skysongitems.utils.ItemData;
 import org.skysongdev.skysongitems.timer.Timing;
 import org.skysongdev.skysongitems.timer.action.BuiltInTimerActions;
 import org.skysongdev.skysongitems.utils.ItemEditor;
+import org.skysongdev.skysongitems.utils.TagRegistry;
 import org.skysongdev.skysongitems.utils.Trait;
+import org.skysongdev.skysongitems.utils.TraitListTrait;
 import org.skysongdev.skysongitems.utils.TraitRegistry;
 
 import java.util.Collections;
@@ -27,12 +29,15 @@ import java.util.Set;
 @SuppressWarnings("removal")
 final class ItemTraitsImpl implements ItemProperties {
     private final TraitRegistry registry;
+    private final TagRegistry tags;
     private final ItemEditor editor;
     private final ItemWrites.ItemCheck check;
     private final TimedWrites timed;
 
-    ItemTraitsImpl(TraitRegistry registry, ItemEditor editor, ItemWrites.ItemCheck check, TimedWrites timed) {
+    ItemTraitsImpl(TraitRegistry registry, TagRegistry tags, ItemEditor editor, ItemWrites.ItemCheck check,
+                   TimedWrites timed) {
         this.registry = registry;
+        this.tags = tags;
         this.editor = editor;
         this.check = check;
         this.timed = timed;
@@ -106,6 +111,16 @@ final class ItemTraitsImpl implements ItemProperties {
             return Optional.empty();
         }
         return Optional.of(trait.isKeptOnTransform() ? OnTransform.KEEP : OnTransform.DROP);
+    }
+
+    @Override
+    public List<String> listed(ItemStack item, String traitListId) {
+        List<String> traitIds = get(item);
+        boolean hasList = traitIds.stream().anyMatch(id -> id.equalsIgnoreCase(traitListId));
+        if (!hasList || !(registry.get(traitListId) instanceof TraitListTrait list)) {
+            return List.of();
+        }
+        return list.entries(traitIds, registry, TraitListTrait.TagValueReader.of(item.getPersistentDataContainer(), tags));
     }
 
     @Override

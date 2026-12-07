@@ -18,6 +18,8 @@ import org.skysongdev.skysongitems.utils.RenameTrait;
 import org.skysongdev.skysongitems.utils.TagRegistry;
 import org.skysongdev.skysongitems.utils.TagTypes;
 import org.skysongdev.skysongitems.utils.Trait;
+import org.skysongdev.skysongitems.utils.TraitListFormat;
+import org.skysongdev.skysongitems.utils.TraitListTrait;
 import org.skysongdev.skysongitems.utils.TraitRegistry;
 
 import java.util.ArrayList;
@@ -151,7 +153,17 @@ final class PluginRegistrar implements SkysongItemsRegisterEvent.Registrar {
                     definition.weight());
             case RENAME -> new RenameTrait(definition.id(), definition.category(), icon, definition.name(),
                     definition.description(), definition.template());
+            case TRAIT_LIST -> new TraitListTrait(definition.id(), definition.category(), icon, definition.name(),
+                    definition.description(), traitListSpec(definition));
         };
+    }
+
+    private static TraitListTrait.Spec traitListSpec(TraitDefinition definition) {
+        TraitListFormat format = new TraitListFormat(definition.header(), definition.entry(), definition.isInline(),
+                definition.separator());
+        TraitListTrait.Placement placement = new TraitListTrait.Placement(definition.position(), definition.isJoined(),
+                definition.weight());
+        return new TraitListTrait.Spec(definition.categories(), placement, format);
     }
 
     private boolean isValidId(Plugin owner, String kind, String id) {
