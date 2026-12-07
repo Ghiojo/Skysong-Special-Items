@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
@@ -56,6 +57,16 @@ class DeleteCustomModelDataTest extends CustomModelDataTestBase {
         runCmd("delete", "size");
 
         assertEquals("[SkysongItems] Invalid custom model data type! Valid types are: floats, strings, flags, colors", nextPlainMessage());
+        assertEquals(List.of("blade"), heldComponent().getStrings());
+    }
+
+    @Test
+    void missingTypeShowsTheUsageInsteadOfFailing() {
+        holdItemWith(DeleteCustomModelDataTest::fillEveryList);
+
+        assertDoesNotThrow(() -> runCmd("delete"));
+
+        assertEquals("[SkysongItems] Usage: /addcmd <custom_model_data_id> <value>", nextPlainMessage());
         assertEquals(List.of("blade"), heldComponent().getStrings());
     }
 

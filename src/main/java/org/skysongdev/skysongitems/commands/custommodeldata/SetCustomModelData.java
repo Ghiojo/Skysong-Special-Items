@@ -67,9 +67,7 @@ public class SetCustomModelData implements TabExecutor {
                 break;
             case "flags":
                 ArrayList<Boolean> flagList = new ArrayList<>(meta.getCustomModelDataComponent().getFlags());
-                try{
-                    Boolean.parseBoolean(strings[2]);
-                } catch (Exception e){
+                if(!strings[2].equalsIgnoreCase("true") && !strings[2].equalsIgnoreCase("false")){
                     commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Please enter a boolean value (true/false)."));
                     return true;
                 }

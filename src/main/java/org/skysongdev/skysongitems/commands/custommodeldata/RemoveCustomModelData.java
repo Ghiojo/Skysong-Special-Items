@@ -13,10 +13,14 @@ import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
 public class RemoveCustomModelData implements TabExecutor {
+    /** The values the optional last argument may take; true or t removes the position instead of blanking it. */
+    private static final List<String> DELETE_FLAGS = List.of("true", "false", "t", "f");
+
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String @NotNull [] strings) {
         if(strings.length < 2){
@@ -51,14 +55,12 @@ public class RemoveCustomModelData implements TabExecutor {
 
         boolean deletePosition = false;
         if(strings.length == 3){
-            if(strings[2].toLowerCase() == "true" || strings[2].toLowerCase() == "false" || strings[2].toLowerCase() == "t" || strings[2].toLowerCase() == "f"){
+            String deleteFlag = strings[2].toLowerCase(Locale.ROOT);
+            if(!DELETE_FLAGS.contains(deleteFlag)){
                 commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. If you plan on deleting the position you must put 'true' or 'false' as the value"));
                 return true;
-            } else {
-                if(strings[2].toLowerCase() == "true" || strings[2].toLowerCase() == "t"){
-                    deletePosition = true;
-                }
             }
+            deletePosition = deleteFlag.startsWith("t");
         }
 
         CustomModelDataComponent customModelDataComponent = meta.getCustomModelDataComponent();
