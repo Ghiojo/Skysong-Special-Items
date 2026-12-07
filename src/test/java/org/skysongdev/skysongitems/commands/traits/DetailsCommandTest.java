@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 import org.skysongdev.skysongitems.utils.ItemData;
 
@@ -81,6 +82,19 @@ class DetailsCommandTest extends MockBukkitTest {
 
         assertEquals("Item traits:", nextPlainMessage());
         assertEquals("Test", nextPlainMessage());
+    }
+
+    @Test
+    void hiddenTraitIsLeftOut() {
+        SkysongItems plugin = SkysongItems.getPlugin();
+        plugin.getConfig().set("traits.test.hidden", true);
+        plugin.getTraitRegistry().load(plugin.getConfig(), plugin.getLogger());
+        player.getInventory().setItemInMainHand(itemWithTraits("test", "charges"));
+
+        run();
+
+        assertEquals("Item traits:", nextPlainMessage());
+        assertEquals("Charges", nextPlainMessage());
     }
 
     @Test

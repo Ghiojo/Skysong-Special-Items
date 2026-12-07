@@ -12,6 +12,7 @@ public class Trait {
     private String name;
     private String description;
     private boolean keptOnTransform;
+    private boolean hidden;
     private List<String> valueTags = List.of();
 
     public Trait(String id, String type, String item, String name, String description) {
@@ -53,6 +54,18 @@ public class Trait {
 
     public void setKeptOnTransform(boolean keptOnTransform) {
         this.keptOnTransform = keptOnTransform;
+    }
+
+    /**
+     * Whether {@code /si trait view} and {@code /si details} leave the trait out. The item
+     * still has it, it still prints its lore and trait lists still list it.
+     */
+    public boolean isHidden() {
+        return hidden;
+    }
+
+    public void setHidden(boolean hidden) {
+        this.hidden = hidden;
     }
 
     /**

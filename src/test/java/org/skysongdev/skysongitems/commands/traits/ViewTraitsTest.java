@@ -34,8 +34,21 @@ class ViewTraitsTest extends MockBukkitTest {
         config.set("traits.weapon_traits.item", "PAPER");
         config.set("traits.weapon_traits.name", "Weapon traits");
         config.set("traits.weapon_traits.categories", List.of("Weapon"));
-        plugin.getTraitRegistry().load(config, plugin.getLogger());
+        config.set("traits.secret.type", "base");
+        config.set("traits.secret.traittype", "Weapon");
+        config.set("traits.secret.item", "PAPER");
+        config.set("traits.secret.name", "Secret");
+        config.set("traits.secret.hidden", true);
         player = server.addPlayer();
+    }
+
+    private void loadTraits(boolean listsHidden) {
+        SkysongItems plugin = SkysongItems.getPlugin();
+        FileConfiguration config = plugin.getConfig();
+        if (!listsHidden) {
+            config.set("traits.weapon_traits.hidden", false);
+        }
+        plugin.getTraitRegistry().load(config, plugin.getLogger());
     }
 
     private List<String> view(String traits) {
@@ -56,12 +69,20 @@ class ViewTraitsTest extends MockBukkitTest {
     }
 
     @Test
-    void traitListsAreLeftOut() {
-        assertEquals(List.of("Weapon", "Test"), view("test;weapon_traits"));
+    void hiddenTraitsAndTraitListsAreLeftOut() {
+        loadTraits(true);
+        assertEquals(List.of("Weapon", "Test"), view("test;secret;weapon_traits"));
     }
 
     @Test
-    void anItemWhoseOnlyTraitsAreListsHasNoneToView() {
-        assertEquals(List.of("This item has no traits!"), view("weapon_traits"));
+    void anItemWhoseOnlyTraitsAreHiddenHasNoneToView() {
+        loadTraits(true);
+        assertEquals(List.of("This item has no traits!"), view("secret;weapon_traits"));
+    }
+
+    @Test
+    void aTraitListThatIsNotHiddenIsShown() {
+        loadTraits(false);
+        assertEquals(List.of("Weapon", "Test, Weapon traits"), view("test;weapon_traits"));
     }
 }

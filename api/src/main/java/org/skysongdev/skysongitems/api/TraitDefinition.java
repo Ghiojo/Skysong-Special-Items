@@ -54,6 +54,7 @@ public final class TraitDefinition {
     private String separator = DEFAULT_SEPARATOR;
     private boolean inline;
     private boolean joined;
+    private boolean hidden;
 
     private TraitDefinition(Kind kind, String id, String template, List<String> valueTags) {
         this.kind = kind;
@@ -101,7 +102,8 @@ public final class TraitDefinition {
      * {@link #category(String) category} is one of {@code categories} (case ignored), in the
      * order they were configured or registered, at {@code position} and in the colour of that
      * lore section (the physical one after the traits). Trait lists never list each other, a
-     * list with nothing to show draws nothing, and {@code /si trait view} leaves them out.
+     * list with nothing to show draws nothing, and {@code /si trait view} leaves them out
+     * unless {@link #hidden(boolean) hidden(false)} is set.
      *
      * @since 1.19.0
      */
@@ -110,6 +112,7 @@ public final class TraitDefinition {
         TraitDefinition definition = new TraitDefinition(Kind.TRAIT_LIST, id, null, List.of());
         definition.categories = List.copyOf(Objects.requireNonNull(categories, "categories"));
         definition.position = Objects.requireNonNull(position, "position");
+        definition.hidden = true;
         return definition;
     }
 
@@ -201,6 +204,18 @@ public final class TraitDefinition {
      */
     public @NotNull TraitDefinition onTransform(@NotNull OnTransform onTransform) {
         this.onTransform = Objects.requireNonNull(onTransform, "onTransform");
+        return this;
+    }
+
+    /**
+     * Whether {@code /si trait view} and {@code /si details} leave the trait out, like
+     * {@code hidden: true} in config.yml. The item still has the trait, it still prints its
+     * lore and trait lists still list it. False when not set, except for trait lists.
+     *
+     * @since 1.21.0
+     */
+    public @NotNull TraitDefinition hidden(boolean hidden) {
+        this.hidden = hidden;
         return this;
     }
 
@@ -312,5 +327,14 @@ public final class TraitDefinition {
      */
     public boolean isJoined() {
         return joined;
+    }
+
+    /**
+     * Whether the trait is left out of {@code /si trait view} and {@code /si details}.
+     *
+     * @since 1.21.0
+     */
+    public boolean isHidden() {
+        return hidden;
     }
 }

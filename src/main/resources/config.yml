@@ -18,7 +18,8 @@ tags:
     type: "int"
 # Any trait can list valuetags: the tags whose values belong to it. A printable trait prints
 # them as $1, $2...; any other trait only references them, and adding it to an item gives
-# those tags an empty value.
+# those tags an empty value. A trait with hidden: true is left out of /si trait view and
+# /si details, but still prints its lore; trait lists are hidden unless hidden: false.
 traits:
   test:
     type: "base"

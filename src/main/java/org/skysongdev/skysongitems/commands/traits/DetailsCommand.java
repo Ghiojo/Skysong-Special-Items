@@ -17,8 +17,8 @@ import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
 /**
  * {@code /si details}: lists the traits of the item in the player's main
- * hand, each with its type and description on hover. Trait ids that are no
- * longer in config.yml are left out, so an item with only those has no traits.
+ * hand, each with its type and description on hover. Hidden traits and trait ids
+ * no longer in config.yml are left out, so an item with only those has no traits.
  */
 public class DetailsCommand implements CommandExecutor {
     private static final String SEPARATOR = "<#864811>, ";
@@ -49,7 +49,7 @@ public class DetailsCommand implements CommandExecutor {
         List<String> entries = new ArrayList<>();
         for (String id : traitIds) {
             Trait trait = registry.get(id);
-            if (trait != null) {
+            if (trait != null && !trait.isHidden()) {
                 entries.add(describe(trait));
             }
         }

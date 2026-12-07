@@ -139,6 +139,7 @@ final class PluginRegistrar implements SkysongItemsRegisterEvent.Registrar {
     private static Trait toTrait(TraitDefinition definition) {
         Trait trait = newTrait(definition);
         trait.setKeptOnTransform(definition.onTransform() == OnTransform.KEEP);
+        trait.setHidden(definition.isHidden());
         trait.setValueTags(definition.valueTags());
         return trait;
     }

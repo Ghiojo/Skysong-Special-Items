@@ -30,6 +30,8 @@ public class TraitRegistry {
     private static final String LEGACY_TRAIT_TYPE_KEY = "proptype";
     /** Shared with the tags section: whether the entry stays on an item when it transforms. */
     public static final String KEEP_ON_TRANSFORM_KEY = "keep_on_transform";
+    /** Leaves a trait out of /si trait view and /si details; trait lists default to true. */
+    public static final String HIDDEN_KEY = "hidden";
     /**
      * Traits the plugin needs that were added after servers had their config.yml.
      * When the file lacks one, it is loaded from the bundled config.yml instead.
@@ -197,6 +199,7 @@ public class TraitRegistry {
             default -> new Trait(id, traitType, item, name, description);
         };
         trait.setKeptOnTransform(config.getBoolean(KEEP_ON_TRANSFORM_KEY));
+        trait.setHidden(config.getBoolean(HIDDEN_KEY, trait.isHidden()));
         trait.setValueTags(valueTags);
         return trait;
     }
