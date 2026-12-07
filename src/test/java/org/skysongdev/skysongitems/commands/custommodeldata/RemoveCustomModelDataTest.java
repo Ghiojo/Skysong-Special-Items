@@ -4,12 +4,16 @@ import org.bukkit.Color;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-/** Tests {@code /si cmd remove <strings|floats|flags|colors> <position>}, which blanks the value at that position. */
+/**
+ * Tests {@code /si cmd remove <strings|floats|flags|colors> <position> [true|false]}, which blanks the value at
+ * that position, or removes the position when the last argument is true.
+ */
 class RemoveCustomModelDataTest extends CustomModelDataTestBase {
     @Test
     void stringIsBlankedAndTheOthersKeepTheirPositions() {
@@ -46,6 +50,36 @@ class RemoveCustomModelDataTest extends CustomModelDataTestBase {
         runCmd("remove", "colors", "1");
 
         assertEquals(List.of(Color.BLACK), heldComponent().getColors());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"true", "T"})
+    void deleteFlagRemovesThePositionSoLaterValuesMoveUp(String deleteFlag) {
+        holdItemWith(component -> component.setStrings(List.of("blade", "hilt", "pommel")));
+
+        runCmd("remove", "strings", "2", deleteFlag);
+
+        assertEquals(List.of("blade", "pommel"), heldComponent().getStrings());
+    }
+
+    @Test
+    void falseDeleteFlagOnlyBlanksTheValue() {
+        holdItemWith(component -> component.setFloats(List.of(1f, 2f)));
+
+        runCmd("remove", "floats", "1", "f");
+
+        assertEquals(List.of(0f, 2f), heldComponent().getFloats());
+    }
+
+    @Test
+    void unknownDeleteFlagIsRefused() {
+        holdItemWith(component -> component.setStrings(List.of("blade")));
+
+        runCmd("remove", "strings", "1", "maybe");
+
+        assertEquals("[SkysongItems] Invalid value provided. If you plan on deleting the position you must put 'true' or 'false' as the value",
+                nextPlainMessage());
+        assertEquals(List.of("blade"), heldComponent().getStrings());
     }
 
     @ParameterizedTest
