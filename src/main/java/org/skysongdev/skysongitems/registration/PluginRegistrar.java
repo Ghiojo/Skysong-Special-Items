@@ -141,6 +141,7 @@ final class PluginRegistrar implements SkysongItemsRegisterEvent.Registrar {
         trait.setKeptOnTransform(definition.onTransform() == OnTransform.KEEP);
         trait.setHidden(definition.isHidden());
         trait.setValueTags(definition.valueTags());
+        trait.setListEntry(definition.listEntry());
         return trait;
     }
 
@@ -160,8 +161,8 @@ final class PluginRegistrar implements SkysongItemsRegisterEvent.Registrar {
     }
 
     private static TraitListTrait.Spec traitListSpec(TraitDefinition definition) {
-        TraitListFormat format = new TraitListFormat(definition.header(), definition.entry(), definition.isInline(),
-                definition.separator());
+        TraitListFormat format = new TraitListFormat(definition.header(), definition.prefix(), definition.entry(),
+                definition.isInline(), definition.separator());
         TraitListTrait.Placement placement = new TraitListTrait.Placement(definition.position(), definition.isJoined(),
                 definition.weight());
         return new TraitListTrait.Spec(definition.categories(), placement, format);

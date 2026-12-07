@@ -32,6 +32,7 @@ public class TraitRegistry {
     public static final String KEEP_ON_TRANSFORM_KEY = "keep_on_transform";
     /** Leaves a trait out of /si trait view and /si details; trait lists default to true. */
     public static final String HIDDEN_KEY = "hidden";
+    public static final String LIST_ENTRY_KEY = "listentry";
     /**
      * Traits the plugin needs that were added after servers had their config.yml.
      * When the file lacks one, it is loaded from the bundled config.yml instead.
@@ -201,6 +202,7 @@ public class TraitRegistry {
         trait.setKeptOnTransform(config.getBoolean(KEEP_ON_TRANSFORM_KEY));
         trait.setHidden(config.getBoolean(HIDDEN_KEY, trait.isHidden()));
         trait.setValueTags(valueTags);
+        trait.setListEntry(config.getString(LIST_ENTRY_KEY));
         return trait;
     }
 

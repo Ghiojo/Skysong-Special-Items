@@ -14,6 +14,7 @@ public class Trait {
     private boolean keptOnTransform;
     private boolean hidden;
     private List<String> valueTags = List.of();
+    private String listEntry = "";
 
     public Trait(String id, String type, String item, String name, String description) {
         this.id = id;
@@ -80,5 +81,17 @@ public class Trait {
 
     public void setValueTags(List<String> valueTags) {
         this.valueTags = List.copyOf(valueTags);
+    }
+
+    /**
+     * How a trait list prints this trait, {@code listentry} in config.yml, in place of the
+     * list's own entry; empty when the trait uses the list's entry.
+     */
+    public String getListEntry() {
+        return listEntry;
+    }
+
+    public void setListEntry(String listEntry) {
+        this.listEntry = listEntry == null ? "" : listEntry;
     }
 }

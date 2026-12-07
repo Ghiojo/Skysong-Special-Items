@@ -124,6 +124,15 @@ public interface ItemTraits {
      */
     boolean isHidden(String traitId);
 
+    /**
+     * How trait lists print this trait, {@code listentry} in config.yml or
+     * {@link TraitDefinition#listEntry(String)}; empty when there is no such trait or it uses
+     * each list's own entry.
+     *
+     * @since 1.22.0
+     */
+    String listEntry(String traitId);
+
     /** Every trait id, as written in config.yml. Immutable. */
     Set<String> ids();
 

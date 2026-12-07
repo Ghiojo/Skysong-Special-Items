@@ -120,6 +120,12 @@ final class ItemTraitsImpl implements ItemProperties {
     }
 
     @Override
+    public String listEntry(String traitId) {
+        Trait trait = registry.get(traitId);
+        return trait == null ? "" : trait.getListEntry();
+    }
+
+    @Override
     public List<String> listed(ItemStack item, String traitListId) {
         List<String> traitIds = get(item);
         boolean hasList = traitIds.stream().anyMatch(id -> id.equalsIgnoreCase(traitListId));

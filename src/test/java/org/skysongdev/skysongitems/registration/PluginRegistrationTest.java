@@ -147,6 +147,22 @@ class PluginRegistrationTest extends MockBukkitTest {
     }
 
     @Test
+    void aRegisteredTraitsListEntryFormatsItInTraitListsWithTheListsPrefix() {
+        registerTrait(stats, TraitDefinition.base("charging").category("Weapon").name("Charging").listEntry("$name!"));
+        registerTrait(stats, TraitDefinition.traitList("weapon_traits", List.of("Weapon"), ExtraLorePosition.afterTraits())
+                .prefix("- "));
+        fireServerLoad();
+        ItemStack item = new ItemStack(Material.IRON_SWORD);
+        ItemMeta meta = item.getItemMeta();
+        ItemData.from(meta).setTraitsText("charging;weapon_traits");
+        item.setItemMeta(meta);
+        ItemTraits traits = SkysongItemsApi.get().traits();
+
+        assertEquals(List.of("$name!", ""), Stream.of("Charging", "unknown").map(traits::listEntry).toList());
+        assertEquals(List.of("- Charging!"), traits.listed(item, "weapon_traits"));
+    }
+
+    @Test
     void pluginEntriesSitNextToTheConfiguredOnes() {
         registerTag(stats, "mana", TagType.FLOAT);
 

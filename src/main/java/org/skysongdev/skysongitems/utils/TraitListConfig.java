@@ -17,7 +17,8 @@ import java.util.Optional;
  * spacing: "paragraph"          # paragraph (blank lines around it) or joined
  * weight: 0                     # among trait lists at one position, highest first
  * header: "Weapon traits:"      # optional
- * entry: "$name $ref1"          # $name, $description, $ref1..$ref9
+ * prefix: "- "                 # optional, before every entry
+ * entry: "$name $ref1{, $ref2}" # $name, $description, $ref1..$ref9; a trait's listentry wins
  * layout: "lines"               # lines (one per trait) or inline
  * separator: ", "               # between entries on one line
  * </pre>
@@ -37,8 +38,8 @@ final class TraitListConfig {
     }
 
     static TraitListTrait.Spec spec(ConfigurationSection config, String id) {
-        TraitListFormat format = new TraitListFormat(config.getString("header"), config.getString("entry"),
-                "inline".equalsIgnoreCase(config.getString("layout")), config.getString("separator"));
+        TraitListFormat format = new TraitListFormat(config.getString("header"), config.getString("prefix"),
+                config.getString("entry"), "inline".equalsIgnoreCase(config.getString("layout")), config.getString("separator"));
         TraitListTrait.Placement placement = new TraitListTrait.Placement(position(config.getString("position"), id),
                 "joined".equalsIgnoreCase(config.getString("spacing")), config.getInt("weight"));
         return new TraitListTrait.Spec(config.getStringList("categories"), placement, format);
