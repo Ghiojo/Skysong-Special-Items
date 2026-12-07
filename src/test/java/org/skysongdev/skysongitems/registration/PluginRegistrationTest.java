@@ -20,6 +20,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ExtraLorePosition;
+import org.skysongdev.skysongitems.api.ItemTraits;
 import org.skysongdev.skysongitems.api.LoreSection;
 import org.skysongdev.skysongitems.api.OnTransform;
 import org.skysongdev.skysongitems.api.SkysongItemsApi;
@@ -40,6 +41,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -128,6 +130,20 @@ class PluginRegistrationTest extends MockBukkitTest {
         assertEquals(Optional.of(OnTransform.DROP), SkysongItemsApi.get().tags().onTransform("mana"));
         assertEquals(Optional.empty(), SkysongItemsApi.get().tags().onTransform("unknown"));
         assertEquals(Optional.of(OnTransform.KEEP), SkysongItemsApi.get().traits().onTransform("cursed"));
+    }
+
+    @Test
+    void traitsCanBeHiddenAndTraitListsAreHiddenUnlessSetOtherwise() {
+        registerTrait(stats, TraitDefinition.base("secret").hidden(true));
+        registerTrait(stats, TraitDefinition.base("bearer"));
+        registerTrait(stats, TraitDefinition.traitList("hidden_list", List.of("Other"), ExtraLorePosition.afterTraits()));
+        registerTrait(stats, TraitDefinition.traitList("shown_list", List.of("Other"), ExtraLorePosition.afterTraits())
+                .hidden(false));
+        fireServerLoad();
+
+        ItemTraits traits = SkysongItemsApi.get().traits();
+        assertEquals(List.of(true, false, true, false, false),
+                Stream.of("Secret", "bearer", "hidden_list", "shown_list", "unknown").map(traits::isHidden).toList());
     }
 
     @Test

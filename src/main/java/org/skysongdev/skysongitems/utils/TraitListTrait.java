@@ -40,6 +40,7 @@ public class TraitListTrait extends Trait {
     public TraitListTrait(String id, String type, String item, String name, String description, Spec spec) {
         super(id, type, item, name, description);
         this.spec = spec;
+        setHidden(true);
     }
 
     public Spec getSpec() {

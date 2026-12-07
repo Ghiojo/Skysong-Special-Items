@@ -11,7 +11,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.utils.ItemData;
 import org.skysongdev.skysongitems.utils.Trait;
-import org.skysongdev.skysongitems.utils.TraitListTrait;
 
 import java.util.List;
 import java.util.Objects;
@@ -90,12 +89,15 @@ public class ViewTraits implements TabExecutor {
         return getPlugin().getTraitRegistry().getTraitTypes().stream().filter(a -> a.startsWith(strings[0])).toList();
     }
 
-    /** The item's traits, without its trait lists: those already show in the lore and never list themselves. */
+    /** The item's traits that are not hidden; trait lists are hidden unless configured otherwise. */
     private static List<String> shownTraits(ItemData data) {
         if (!data.hasTraits()) {
             return List.of();
         }
         return data.getTraits().stream()
-                .filter(id -> !(getPlugin().getTraitRegistry().get(id) instanceof TraitListTrait)).toList();
+                .filter(id -> {
+                    Trait trait = getPlugin().getTraitRegistry().get(id);
+                    return trait == null || !trait.isHidden();
+                }).toList();
     }
 }

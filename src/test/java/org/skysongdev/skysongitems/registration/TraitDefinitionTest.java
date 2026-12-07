@@ -13,6 +13,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tests for the defaults and copying of {@link TraitDefinition}. */
 class TraitDefinitionTest extends MockBukkitTest {
@@ -29,6 +30,7 @@ class TraitDefinitionTest extends MockBukkitTest {
         assertEquals(0, definition.weight());
         assertNull(definition.template());
         assertEquals(List.of(), definition.valueTags());
+        assertFalse(definition.isHidden());
     }
 
     @Test
@@ -63,6 +65,7 @@ class TraitDefinitionTest extends MockBukkitTest {
         assertEquals(TraitDefinition.DEFAULT_ENTRY, definition.entry());
         assertFalse(definition.isInline());
         assertFalse(definition.isJoined());
+        assertTrue(definition.isHidden());
     }
 
     @Test

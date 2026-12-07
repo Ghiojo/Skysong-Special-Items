@@ -115,6 +115,15 @@ public interface ItemTraits {
      */
     Optional<OnTransform> onTransform(String traitId);
 
+    /**
+     * Whether the trait with this id is left out of {@code /si trait view} and
+     * {@code /si details}, as config.yml or the registering plugin set it; false when there
+     * is no such trait. {@link #get(ItemStack)} still returns hidden traits.
+     *
+     * @since 1.21.0
+     */
+    boolean isHidden(String traitId);
+
     /** Every trait id, as written in config.yml. Immutable. */
     Set<String> ids();
 
