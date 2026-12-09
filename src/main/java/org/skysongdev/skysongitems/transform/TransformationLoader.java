@@ -2,6 +2,8 @@ package org.skysongdev.skysongitems.transform;
 
 import org.bukkit.configuration.ConfigurationSection;
 import org.jetbrains.annotations.Nullable;
+import org.skysongdev.skysongitems.components.EditableComponent;
+import org.skysongdev.skysongitems.components.EditableComponents;
 import org.skysongdev.skysongitems.utils.ItemKeys;
 import org.skysongdev.skysongitems.utils.ItemTemplateRepository;
 import org.skysongdev.skysongitems.utils.SkysongItem;
@@ -27,6 +29,7 @@ import java.util.logging.Logger;
  *     message: "The blade darkens." # optional
  *     parts: [functional, model]    # optional, see ItemPart; none swaps the whole item
  *     keep: [broken]                # optional, tags and traits kept on top of keep_on_transform ones
+ *     keep_components: [max_damage] # optional, vanilla components kept as the held item has them
  * messages:                         # optional, the lines /transform sends
  *   no-transformation: "This item doesn't transform."
  * </pre>
@@ -35,7 +38,8 @@ import java.util.logging.Logger;
  * saved item, or when that item has no {@code material_id} or the same one as the rule,
  * since the {@code material_id} is what tells the item's forms apart. It is also skipped
  * when a part is unknown, or names a tag that is not registered, or when {@code keep} names
- * neither a registered tag nor a trait.
+ * neither a registered tag nor a trait, or {@code keep_components} names a component
+ * {@code /si component} doesn't edit.
  */
 public final class TransformationLoader {
     public static final String FILE_NAME = "transformations.yml";
@@ -44,6 +48,7 @@ public final class TransformationLoader {
     private static final String TO = "to";
     private static final String PARTS = "parts";
     private static final String KEEP = "keep";
+    private static final String KEEP_COMPONENTS = "keep_components";
     private static final String PERMISSION = "permission";
     private static final String MESSAGE = "message";
     private static final String MESSAGES = "messages";
@@ -54,19 +59,22 @@ public final class TransformationLoader {
     private final Function<String, Optional<SkysongItem>> savedItems;
     private final Predicate<String> isTag;
     private final Predicate<String> isTrait;
+    private final EditableComponents components;
     private final Logger logger;
 
     /**
      * @param savedItems finds a saved item by id, empty when there is none
      * @param isTag      whether a {@code tag:<id>} part or a {@code keep} entry names a registered tag
      * @param isTrait    whether a {@code keep} entry names a trait
+     * @param components the components a {@code keep_components} entry may name
      * @param logger     where the skipped rules are reported
      */
     public TransformationLoader(Function<String, Optional<SkysongItem>> savedItems, Predicate<String> isTag,
-                                Predicate<String> isTrait, Logger logger) {
+                                Predicate<String> isTrait, EditableComponents components, Logger logger) {
         this.savedItems = savedItems;
         this.isTag = isTag;
         this.isTrait = isTrait;
+        this.components = components;
         this.logger = logger;
     }
 
@@ -106,21 +114,33 @@ public final class TransformationLoader {
         if (unknownKeep.isPresent()) {
             return skip(problems, fromId, "it keeps " + unknownKeep.get() + ", which is neither a registered tag nor a trait");
         }
+        Optional<List<EditableComponent<?>>> keepComponents = readComponents(rule.getStringList(KEEP_COMPONENTS));
+        if (keepComponents.isEmpty()) {
+            return skip(problems, fromId, "its " + KEEP_COMPONENTS + " must be among " + String.join(", ", components.ids()));
+        }
         String targetId = rule.getString(TO);
         Optional<SkysongItem> target = savedItems.apply(targetId);
         if (target.isEmpty()) {
             return skip(problems, fromId, targetId + " is not a saved item");
         }
         String targetMaterialId = target.get().getTagValues().get(ItemKeys.MATERIAL_ID);
-        if (targetMaterialId == null) {
-            return skip(problems, fromId, "the saved item " + targetId + " has no material_id tag");
-        }
-        if (targetMaterialId.equals(fromId)) {
-            return skip(problems, fromId, "the saved item " + targetId
-                    + " has the same material_id, so the item would never change form");
+        String formProblem = formProblem(fromId, targetId, targetMaterialId);
+        if (formProblem != null) {
+            return skip(problems, fromId, formProblem);
         }
         return Optional.of(new Transformation(fromId, targetId, target.get(), targetMaterialId,
-                rule.getString(PERMISSION), rule.getString(MESSAGE), new TransformScope(parts.get(), keep)));
+                rule.getString(PERMISSION), rule.getString(MESSAGE), new TransformScope(parts.get(), keep, keepComponents.get())));
+    }
+
+    /** Why the target's material_id can't be the rule's next form, or null when it can. */
+    private static @Nullable String formProblem(String fromId, String targetId, @Nullable String targetMaterialId) {
+        if (targetMaterialId == null) {
+            return "the saved item " + targetId + " has no material_id tag";
+        }
+        if (targetMaterialId.equals(fromId)) {
+            return "the saved item " + targetId + " has the same material_id, so the item would never change form";
+        }
+        return null;
     }
 
     /** The parts named, or empty when one of them is unknown. */
@@ -134,6 +154,19 @@ public final class TransformationLoader {
             parts.add(part.get());
         }
         return Optional.of(parts);
+    }
+
+    /** The components named, or empty when one of them is unknown. */
+    private Optional<List<EditableComponent<?>>> readComponents(List<String> ids) {
+        List<EditableComponent<?>> named = new ArrayList<>();
+        for (String id : ids) {
+            Optional<EditableComponent<?>> component = components.find(id);
+            if (component.isEmpty()) {
+                return Optional.empty();
+            }
+            named.add(component.get());
+        }
+        return Optional.of(named);
     }
 
     /** Whether a {@code keep} entry names neither a registered tag nor a trait. */

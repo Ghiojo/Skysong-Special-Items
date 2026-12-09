@@ -95,6 +95,19 @@ public abstract class EditableComponent<T> {
         return read(item).map(this::describe);
     }
 
+    /**
+     * Gives the other item this component as the item has it: the same value, or none when
+     * the item has none.
+     */
+    public final void copy(ItemStack from, ItemStack to) {
+        Optional<T> value = read(from);
+        if (value.isPresent()) {
+            write(to, value.get());
+        } else {
+            to.unsetData(type);
+        }
+    }
+
     /** The message for a value this component doesn't take. */
     protected final InvalidComponentValue invalid() {
         return new InvalidComponentValue(id + " takes " + (usage.isEmpty() ? "no value" : usage));

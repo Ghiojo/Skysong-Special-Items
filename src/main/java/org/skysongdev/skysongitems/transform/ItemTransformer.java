@@ -45,6 +45,8 @@ import java.util.function.UnaryOperator;
  *     <li>the tags and traits marked {@code keep_on_transform}, or named in the rule's
  *     {@code keep} list, with the held item's values, see {@link KeptOnTransform}.</li>
  * </ul>
+ * Either way, the vanilla components named in the rule's {@code keep_components} list stay
+ * as the held item has them, or stay off when the held item has none.
  * Everything else comes from the new form, so every other tag and trait the new form
  * lacks is dropped, whichever plugin registered it.
  */
@@ -134,6 +136,7 @@ public final class ItemTransformer {
      */
     public ItemStack transformed(ItemStack held, Transformation rule, @Nullable TimerOrigin origin) {
         ItemStack result = rule.isWholeItem() ? wholeItem(held, rule) : withParts(held, rule);
+        rule.keepComponents().forEach(component -> component.copy(held, result));
         List<ItemTimer> timers = new ArrayList<>(ItemFactory.startedTimers(rule.target(), origin));
         if (timers.stream().noneMatch(ItemTransformer::transforms)) {
             ItemTimerStore.read(held.getPersistentDataContainer()).stream()

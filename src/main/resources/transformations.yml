@@ -12,6 +12,8 @@
 #     permission: skysong.transform.moon_blade   # optional: needed to use this rule
 #     message: "<gray>The blade darkens."        # optional: replaces the default line
 #     keep: [broken]                             # optional: tags and traits this transform also keeps
+#     keep_components: [max_damage, damage]      # optional: vanilla components (as /si component names them)
+#                                                # that stay as the held item has them
 #   moon_blade_night:
 #     to: weapons/moon_blade_day
 transformations: {}
