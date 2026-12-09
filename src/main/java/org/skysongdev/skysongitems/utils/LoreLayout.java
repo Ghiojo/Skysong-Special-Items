@@ -115,7 +115,7 @@ final class LoreLayout {
             switch (paragraph.gap().spacing()) {
                 case SAME_LINE -> SharedLine.append(lines, paragraph.gap().separator(), paragraph.units(), paragraph.rest());
                 case JOINED -> lines.addAll(paragraph.lines());
-                case PARAGRAPH -> {
+                default -> { // PARAGRAPH
                     if (!lines.isEmpty()) {
                         lines.add(Component.empty());
                     }
