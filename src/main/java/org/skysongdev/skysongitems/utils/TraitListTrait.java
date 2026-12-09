@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -25,8 +26,17 @@ public class TraitListTrait extends Trait {
         }
     }
 
-    /** Where the list goes, whether it joins its section, and its weight among lists at one spot. */
-    public record Placement(ExtraLorePosition position, boolean joined, int weight) {
+    /**
+     * Where the list goes, how it meets its section or the list before it, what goes between
+     * it and the text it shares a line with, and its weight among lists at one spot.
+     */
+    public record Placement(ExtraLorePosition position, LoreSpacing spacing, String listSeparator, int weight) {
+        /** What goes between a list and the text it shares a line with, when not set. */
+        public static final String DEFAULT_LIST_SEPARATOR = " | ";
+
+        public Placement {
+            listSeparator = Objects.requireNonNullElse(listSeparator, DEFAULT_LIST_SEPARATOR);
+        }
     }
 
     /** A list drawn on an item: its lines and where they go. */
@@ -86,11 +96,27 @@ public class TraitListTrait extends Trait {
             return Optional.empty();
         }
         String color = TextParser.colorOf(spec.placement().position());
-        List<Component> lines = spec.format().lines(entries).stream()
-                .map(line -> MINI_MESSAGE.deserialize(color + line)
-                        .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE))
-                .toList();
-        return Optional.of(new Drawn(spec.placement().position(), new LoreBlock(lines, spec.placement().joined())));
+        List<Component> lines = rendered(color, spec.format().lines(entries));
+        return Optional.of(new Drawn(spec.placement().position(), block(color, entries, lines)));
+    }
+
+    /** The drawn lines as a block; a same-line one also gets the pieces of its shared line. */
+    private LoreBlock block(String color, List<String> entries, List<Component> lines) {
+        Placement placement = spec.placement();
+        if (placement.spacing() != LoreSpacing.SAME_LINE) {
+            return new LoreBlock(lines, placement.spacing() == LoreSpacing.JOINED);
+        }
+        TraitListFormat format = spec.format();
+        return new LoreBlock(lines, LoreSpacing.SAME_LINE, rendered(color, placement.listSeparator()),
+                rendered(color, format.sharedLinePieces(entries)), rendered(color, format.linesUnderSharedLine(entries)));
+    }
+
+    private static List<Component> rendered(String color, List<String> texts) {
+        return texts.stream().map(text -> rendered(color, text)).toList();
+    }
+
+    private static Component rendered(String color, String text) {
+        return MINI_MESSAGE.deserialize(color + text).decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.FALSE);
     }
 
     /** The trait lists among these traits drawn on the item, heaviest first, then by id. */

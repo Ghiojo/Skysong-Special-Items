@@ -104,9 +104,8 @@ public record TraitListFormat(String header, String prefix, String entry, boolea
     /** The header and entries on shared lines, an entry never split across two. */
     private List<String> wrapped(List<String> entries) {
         List<String> lines = new ArrayList<>();
-        String line = header.isBlank() ? "" : header + " ";
-        for (int index = 0; index < entries.size(); index++) {
-            String piece = entries.get(index) + (index < entries.size() - 1 ? separator : "");
+        String line = "";
+        for (String piece : pieces(entries)) {
             String longer = line + piece;
             if (!line.isBlank() && visibleLength(longer.stripTrailing()) > TextParser.MAX_CHARACTERS) {
                 lines.add(line.stripTrailing());
@@ -117,6 +116,37 @@ public record TraitListFormat(String header, String prefix, String entry, boolea
         }
         lines.add(line.stripTrailing());
         return lines;
+    }
+
+    /**
+     * What fills a line this list shares with the text before it, each piece kept whole:
+     * inline, the header and each entry with the separator after it; otherwise the first line.
+     */
+    List<String> sharedLinePieces(List<String> entries) {
+        if (!inline) {
+            return lines(entries).subList(0, 1);
+        }
+        return pieces(entries);
+    }
+
+    /** The lines under the shared one: none inline, otherwise every line after the first. */
+    List<String> linesUnderSharedLine(List<String> entries) {
+        if (inline) {
+            return List.of();
+        }
+        List<String> lines = lines(entries);
+        return lines.subList(1, lines.size());
+    }
+
+    private List<String> pieces(List<String> entries) {
+        List<String> pieces = new ArrayList<>();
+        if (!header.isBlank()) {
+            pieces.add(header + " ");
+        }
+        for (int index = 0; index < entries.size(); index++) {
+            pieces.add(entries.get(index) + (index < entries.size() - 1 ? separator : ""));
+        }
+        return pieces;
     }
 
     private static int visibleLength(String text) {

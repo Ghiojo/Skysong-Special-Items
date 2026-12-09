@@ -63,7 +63,12 @@ traits:
   #   categories:            # traittype values to list, case ignored
   #     - Weapon
   #   position: "above functional"   # above/below physical|functional|skill, or after traits
-  #   spacing: "paragraph"           # paragraph (blank lines around it) or joined (part of the section)
+  #   spacing: "paragraph"           # paragraph, joined or sameline, on the list's section side:
+  #   # below a section or after traits: a blank line before the list (paragraph), the next line
+  #   # (joined), or going on from the last line of the section or list before it (sameline);
+  #   # above a section: how the section meets the list, and a sameline list also goes on from
+  #   # the list before it. A shared line wraps at 45 letters, never cutting an entry or word.
+  #   listseparator: " | "           # sameline only: between the list and the text it goes on from
   #   weight: 0                      # several trait lists at one position: highest first
   #   header: "Weapon traits:"       # optional
   #   prefix: "- "                   # optional, before every entry

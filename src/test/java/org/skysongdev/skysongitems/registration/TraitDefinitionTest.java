@@ -67,6 +67,8 @@ class TraitDefinitionTest extends MockBukkitTest {
         assertEquals(TraitDefinition.DEFAULT_ENTRY, definition.entry());
         assertFalse(definition.isInline());
         assertFalse(definition.isJoined());
+        assertFalse(definition.isSameLine());
+        assertEquals(TraitDefinition.DEFAULT_LIST_SEPARATOR, definition.listSeparator());
         assertTrue(definition.isHidden());
     }
 

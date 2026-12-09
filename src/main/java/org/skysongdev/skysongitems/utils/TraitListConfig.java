@@ -14,7 +14,8 @@ import java.util.Optional;
  * <pre>
  * categories: [Weapon]          # traittype values to list, case ignored
  * position: "above functional"  # above/below physical|functional|skill, or after traits
- * spacing: "paragraph"          # paragraph (blank lines around it) or joined
+ * spacing: "paragraph"          # paragraph, joined or sameline (see below)
+ * listseparator: " | "          # sameline only: between the list and the text it continues
  * weight: 0                     # among trait lists at one position, highest first
  * header: "Weapon traits:"      # optional
  * prefix: "- "                 # optional, before every entry
@@ -23,7 +24,11 @@ import java.util.Optional;
  * separator: ", "               # between entries on one line
  * </pre>
  * {@code before} and {@code after} may stand for above and below, and a section may be
- * named like its command: physdesc, funcdesc, skilldesc.
+ * named like its command: physdesc, funcdesc, skilldesc. Below a section or after the
+ * traits, the spacing is how the list meets the section or the list before it: a blank
+ * line, the next line, or the same line after the list separator. Above a section, it is
+ * how the section meets the list, and a sameline list also shares a line with the list
+ * before it.
  */
 final class TraitListConfig {
     private static final ExtraLorePosition DEFAULT_POSITION = ExtraLorePosition.afterTraits();
@@ -41,7 +46,7 @@ final class TraitListConfig {
         TraitListFormat format = new TraitListFormat(config.getString("header"), config.getString("prefix"),
                 config.getString("entry"), "inline".equalsIgnoreCase(config.getString("layout")), config.getString("separator"));
         TraitListTrait.Placement placement = new TraitListTrait.Placement(position(config.getString("position"), id),
-                "joined".equalsIgnoreCase(config.getString("spacing")), config.getInt("weight"));
+                LoreSpacing.parse(config.getString("spacing")), config.getString("listseparator"), config.getInt("weight"));
         return new TraitListTrait.Spec(config.getStringList("categories"), placement, format);
     }
 

@@ -20,6 +20,7 @@ import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Trait lists drawn in the lore. Every test configures the weapon traits agile, finesse,
@@ -70,10 +71,14 @@ class TraitListTraitTest extends MockBukkitTest {
     }
 
     private static ItemStack drawn(String traits, Map<String, String> strings) {
+        return drawn(SECTIONS, traits, strings);
+    }
+
+    private static ItemStack drawn(List<String> sections, String traits, Map<String, String> strings) {
         ItemStack item = new ItemStack(Material.IRON_SWORD);
         ItemMeta meta = item.getItemMeta();
         ItemData data = ItemData.from(meta);
-        data.setLoreSections(SECTIONS);
+        data.setLoreSections(sections);
         data.setTraitsText(traits);
         strings.forEach((tag, value) ->
                 meta.getPersistentDataContainer().set(ItemKeys.named(tag), PersistentDataType.STRING, value));
@@ -82,7 +87,11 @@ class TraitListTraitTest extends MockBukkitTest {
     }
 
     private static List<String> lore(ItemStack item) {
-        return item.getItemMeta().lore().stream().map(line -> PlainTextComponentSerializer.plainText().serialize(line)).toList();
+        return lore(item.getItemMeta().lore());
+    }
+
+    private static List<String> lore(List<Component> lines) {
+        return lines.stream().map(line -> PlainTextComponentSerializer.plainText().serialize(line)).toList();
     }
 
     @Test
@@ -137,6 +146,54 @@ class TraitListTraitTest extends MockBukkitTest {
 
         assertEquals(List.of("Weapon traits: Agile, Finesse, Lethal,", "Vicious, Versatile, Reach"),
                 lore(item).subList(6, 8));
+    }
+
+    @Test
+    void aSameLineListSharesALineWithTheListBeforeIt() {
+        traitList("weapons", Map.of("position", "below physical", "layout", "inline", "weight", 5));
+        traitList("magic", Map.of("position", "below physical", "categories", List.of("Magic"), "spacing", "sameline"));
+
+        ItemStack item = drawn("agile;finesse;warded;weapons;magic", Map.of());
+
+        assertEquals(List.of("physical", "", "Agile, Finesse | Warded", "", "functional"), lore(item).subList(0, 5));
+    }
+
+    @Test
+    void belowASectionASameLineListGoesOnFromItsLastLineHeaderFirst() {
+        traitList("weapon_traits", Map.of("position", "below functional", "spacing", "sameline",
+                "listseparator", " <dark_gray>-</dark_gray> ", "header", "Weapon:"));
+
+        ItemStack item = drawn("agile;finesse;weapon_traits", Map.of());
+
+        assertEquals(List.of("functional - Weapon:", "Agile", "Finesse", "", "skill"), lore(item).subList(2, 7),
+                "one entry per line: only the first line is shared");
+    }
+
+    @Test
+    void aSharedLineWrapsBetweenWholeEntriesWithoutTheSeparatorOnTheNewLine() {
+        traitList("weapon_traits", Map.of("position", "below physical", "spacing", "sameline", "layout", "inline"));
+        trait("vicious", "Weapon", "Vicious");
+        trait("versatile", "Weapon", "Versatile");
+        trait("reach", "Weapon", "Reach");
+        plugin.getTraitRegistry().load(config, plugin.getLogger());
+
+        ItemStack item = drawn("agile;finesse;lethal;vicious;versatile;reach;weapon_traits", Map.of());
+
+        assertEquals(List.of("physical | Agile, Finesse, Lethal, Vicious,", "Versatile, Reach", ""),
+                lore(item).subList(0, 3));
+    }
+
+    @Test
+    void aboveASectionTheSectionGoesOnFromASameLineListWrappingBetweenWords() {
+        traitList("weapon_traits", Map.of("position", "above functional", "spacing", "sameline"));
+        List<String> sections = List.of("physical", "<red>Its edge</red> never dulls, and its hilt stays warm\nfunctional", "skill");
+
+        List<Component> lore = drawn(sections, "agile;weapon_traits", Map.of()).getItemMeta().lore();
+
+        assertEquals(List.of("physical", "", "Agile | Its edge never dulls, and its hilt", "stays warm", "functional", ""),
+                lore(lore).subList(0, 6));
+        assertTrue(MiniMessage.miniMessage().serialize(lore.get(2)).contains("<red>Its</red>"),
+                "the section's words keep their style");
     }
 
     @Test

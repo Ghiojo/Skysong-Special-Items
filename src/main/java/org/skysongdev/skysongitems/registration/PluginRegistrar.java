@@ -13,6 +13,7 @@ import org.skysongdev.skysongitems.timer.RealTimeClock;
 import org.skysongdev.skysongitems.timer.TimeSpan;
 import org.skysongdev.skysongitems.timer.TimerClocks;
 import org.skysongdev.skysongitems.utils.ItemKeys;
+import org.skysongdev.skysongitems.utils.LoreSpacing;
 import org.skysongdev.skysongitems.utils.PrintableTrait;
 import org.skysongdev.skysongitems.utils.RenameTrait;
 import org.skysongdev.skysongitems.utils.TagRegistry;
@@ -163,7 +164,8 @@ final class PluginRegistrar implements SkysongItemsRegisterEvent.Registrar {
     private static TraitListTrait.Spec traitListSpec(TraitDefinition definition) {
         TraitListFormat format = new TraitListFormat(definition.header(), definition.prefix(), definition.entry(),
                 definition.isInline(), definition.separator());
-        TraitListTrait.Placement placement = new TraitListTrait.Placement(definition.position(), definition.isJoined(),
+        TraitListTrait.Placement placement = new TraitListTrait.Placement(definition.position(),
+                LoreSpacing.of(definition.isJoined(), definition.isSameLine()), definition.listSeparator(),
                 definition.weight());
         return new TraitListTrait.Spec(definition.categories(), placement, format);
     }

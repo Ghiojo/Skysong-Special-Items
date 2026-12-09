@@ -36,6 +36,13 @@ public final class TraitDefinition {
     public static final String DEFAULT_ENTRY = "$name";
     /** What goes between a trait list's entries on one line with no separator given. */
     public static final String DEFAULT_SEPARATOR = ", ";
+    /**
+     * What goes between a {@link #sameLine() same-line} trait list and the text it shares a
+     * line with, when not given.
+     *
+     * @since 1.24.0
+     */
+    public static final String DEFAULT_LIST_SEPARATOR = " | ";
 
     private final Kind kind;
     private final String id;
@@ -56,6 +63,8 @@ public final class TraitDefinition {
     private String separator = DEFAULT_SEPARATOR;
     private boolean inline;
     private boolean joined;
+    private boolean sameLine;
+    private String listSeparator = DEFAULT_LIST_SEPARATOR;
     private boolean hidden;
 
     private TraitDefinition(Kind kind, String id, String template, List<String> valueTags) {
@@ -190,6 +199,33 @@ public final class TraitDefinition {
      */
     public @NotNull TraitDefinition joined() {
         this.joined = true;
+        return this;
+    }
+
+    /**
+     * For trait lists, like {@code spacing: sameline}: {@link #sameLine(String)} with
+     * {@link #DEFAULT_LIST_SEPARATOR}.
+     *
+     * @since 1.24.0
+     */
+    public @NotNull TraitDefinition sameLine() {
+        return sameLine(DEFAULT_LIST_SEPARATOR);
+    }
+
+    /**
+     * For trait lists, puts the list on the same line as the text it meets, with
+     * {@code separator} between them, like {@code spacing: sameline} and
+     * {@code listseparator} in config.yml. Below a section or after the traits the list goes
+     * on from the last line of the section or the list before it; above a section it goes on
+     * from the list before it, and the section's first line goes on from the list. The line
+     * wraps at 45 letters between whole entries and words, a new line starting without the
+     * separator. This wins over {@link #joined()}.
+     *
+     * @since 1.24.0
+     */
+    public @NotNull TraitDefinition sameLine(@NotNull String separator) {
+        this.listSeparator = Objects.requireNonNull(separator, "separator");
+        this.sameLine = true;
         return this;
     }
 
@@ -374,6 +410,24 @@ public final class TraitDefinition {
      */
     public boolean isJoined() {
         return joined;
+    }
+
+    /**
+     * Whether a trait list shares a line with the text it meets.
+     *
+     * @since 1.24.0
+     */
+    public boolean isSameLine() {
+        return sameLine;
+    }
+
+    /**
+     * What goes between a same-line trait list and the text it shares a line with.
+     *
+     * @since 1.24.0
+     */
+    public @NotNull String listSeparator() {
+        return listSeparator;
     }
 
     /**

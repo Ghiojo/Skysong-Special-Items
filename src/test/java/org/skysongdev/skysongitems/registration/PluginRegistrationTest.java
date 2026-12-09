@@ -328,6 +328,25 @@ class PluginRegistrationTest extends MockBukkitTest {
         assertEquals(List.of(), SkysongItemsApi.get().traits().listed(item, "agile"), "not a trait list");
     }
 
+    @Test
+    void aRegisteredSameLineListGoesOnFromItsSectionAfterItsSeparator() {
+        onRegister(stats, event -> {
+            event.registerTrait(stats, TraitDefinition.base("agile").name("Agile").category("Weapon"));
+            event.registerTrait(stats, TraitDefinition.traitList("weapon_traits", List.of("weapon"),
+                    ExtraLorePosition.below(LoreSection.PHYSICAL)).joined().sameLine(" ~ "));
+        });
+        fireServerLoad();
+        ItemStack item = new ItemStack(Material.IRON_SWORD);
+        ItemMeta meta = item.getItemMeta();
+        ItemData.from(meta).setLoreSections(List.of("physical", "functional", "skill"));
+        ItemData.from(meta).setTraitsText("agile;weapon_traits");
+        item.setItemMeta(meta);
+
+        ItemLoreRenderer.refresh(item);
+
+        assertEquals("physical ~ Agile", plain(item.getItemMeta().lore().getFirst()), "same line wins over joined");
+    }
+
     private static String plain(Component line) {
         return PlainTextComponentSerializer.plainText().serialize(line);
     }
