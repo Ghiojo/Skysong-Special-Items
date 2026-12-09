@@ -10,6 +10,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.api.event.ItemChangeCause;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -22,8 +23,9 @@ import java.util.function.Supplier;
  * Every method changes the given item in place: it copies the item's meta
  * once, makes the change and writes the meta back. Charges and trait
  * changes then redraw the lore with {@link ItemLoreRenderer#refresh}; tag
- * changes leave the lore alone. An item without stored lore is never redrawn,
- * as there is nothing to draw it from.
+ * changes redraw it only when the tag is a value tag of one of the item's traits,
+ * as its value shows in a printable trait or a trait list. An item without stored
+ * lore is never redrawn, as there is nothing to draw it from.
  * <p>
  * {@link #silently()} returns an editor that makes the same changes and nothing
  * more, for items nobody holds: no events, no lore redraw, and no value tags set
@@ -363,7 +365,7 @@ public final class ItemEditor {
         ItemMeta meta = item.getItemMeta();
         Result result = TagValues.write(meta.getPersistentDataContainer(), tag.key(), tag.type(), value);
         if (Result.DONE.equals(result)) {
-            item.setItemMeta(meta);
+            saveTagEdit(item, meta, tag.key());
         }
         return result;
     }
@@ -397,7 +399,7 @@ public final class ItemEditor {
         ItemMeta meta = item.getItemMeta();
         Result result = TagValues.add(meta.getPersistentDataContainer(), tag.key(), tag.type(), amount, times);
         if (Result.DONE.equals(result)) {
-            item.setItemMeta(meta);
+            saveTagEdit(item, meta, tag.key());
         }
         return result;
     }
@@ -424,7 +426,7 @@ public final class ItemEditor {
             return Result.MISSING;
         }
         container.remove(tag.key());
-        item.setItemMeta(meta);
+        saveTagEdit(item, meta, tag.key());
         return Result.DONE;
     }
 
@@ -514,6 +516,29 @@ public final class ItemEditor {
         if (!data.hasTrait(traitId)) {
             data.addTrait(traitId);
         }
+    }
+
+    /**
+     * Saves a changed tag, redrawing the lore when one of the item's traits shows the
+     * tag's value, so a printable trait or trait list never shows an old value.
+     */
+    private void saveTagEdit(ItemStack item, ItemMeta meta, NamespacedKey tagKey) {
+        if (isShownByTraits(ItemData.from(meta).getTraits(), tagKey)) {
+            saveAndRedraw(item, meta);
+        } else {
+            item.setItemMeta(meta);
+        }
+    }
+
+    /** Whether any of these traits has the tag among its value tags. */
+    private boolean isShownByTraits(List<String> traitIds, NamespacedKey tagKey) {
+        for (String traitId : traitIds) {
+            Trait trait = traits.get(traitId);
+            if (trait != null && trait.getValueTags().stream().map(tags::getKey).anyMatch(tagKey::equals)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void saveAndRedraw(ItemStack item, ItemMeta meta) {
