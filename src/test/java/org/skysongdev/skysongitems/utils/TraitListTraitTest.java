@@ -149,6 +149,20 @@ class TraitListTraitTest extends MockBukkitTest {
     }
 
     @Test
+    void settingOrRemovingAListedTraitsTagRedrawsItsValue() {
+        traitList("weapon_traits", Map.of("position", "after traits", "entry", "$name $ref1"));
+        ItemStack item = drawn("lethal;weapon_traits", Map.of("lethal_dice", ""));
+        ItemEditor editor = plugin.getItemEditor();
+
+        editor.setTag(item, "lethal_dice", "1d6");
+        String withValue = lore(item).getLast();
+        editor.removeTag(item, "lethal_dice");
+
+        assertEquals("Lethal 1d6", withValue);
+        assertEquals("Lethal", lore(item).getLast());
+    }
+
+    @Test
     void aTraitsOwnListEntryReplacesTheListsAndDropsABraceGroupMissingAValue() {
         config.set("tags.charging_distance.namespace", "charging_distance");
         config.set("tags.charging_distance.type", "string");
