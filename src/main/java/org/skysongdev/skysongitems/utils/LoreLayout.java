@@ -11,7 +11,8 @@ import java.util.List;
 /**
  * Lays an item's lore out in paragraphs: its shown lore sections, and the trait lists and
  * other plugins' lines above or below them or after the traits, with a blank line between
- * paragraphs. A joined block has no blank line between it and its section.
+ * paragraphs. A joined block has no blank line between it and its section, and a
+ * same-line block shares a line with it, after the block's separator.
  */
 final class LoreLayout {
     private static final char SHOWN = '0';
@@ -21,8 +22,36 @@ final class LoreLayout {
     private LoreLayout() {
     }
 
-    /** Lines that follow the previous ones straight away, or after a blank line. */
-    private record Paragraph(List<Component> lines, boolean joinsPrevious) {
+    /** How a paragraph meets the lines before it, and what goes between them on a shared line. */
+    private record Gap(LoreSpacing spacing, Component separator) {
+        static final Gap PARAGRAPH = new Gap(LoreSpacing.PARAGRAPH, Component.empty());
+
+        static Gap of(LoreBlock block) {
+            return new Gap(block.spacing(), block.separator());
+        }
+
+        /** This gap where a shared line cannot be: the same line becomes the next line. */
+        Gap withoutSharedLine() {
+            return spacing == LoreSpacing.SAME_LINE ? new Gap(LoreSpacing.JOINED, separator) : this;
+        }
+    }
+
+    /**
+     * Lines that follow the previous ones after a blank line, straight away, or on the same
+     * line: then the units fill that line and the rest go under it.
+     */
+    private record Paragraph(List<Component> lines, Gap gap, List<Component> units, List<Component> rest) {
+        static Paragraph of(LoreBlock block, Gap gap) {
+            return new Paragraph(block.lines(), gap, block.units(), block.rest());
+        }
+
+        /** A section's lines; on a shared line, the words of its first line fill it. */
+        static Paragraph section(List<Component> lines, Gap gap) {
+            if (gap.spacing() != LoreSpacing.SAME_LINE || lines.isEmpty()) {
+                return new Paragraph(lines, gap, List.of(), List.of());
+            }
+            return new Paragraph(lines, gap, SharedLine.words(lines.getFirst()), lines.subList(1, lines.size()));
+        }
     }
 
     /**
@@ -38,32 +67,40 @@ final class LoreLayout {
         List<Paragraph> paragraphs = new ArrayList<>();
         for (int index = 0; index < Math.max(sections.size(), SECTIONS.length); index++) {
             boolean shown = index < sections.size() && isShown(hidden, index);
-            boolean joinsNext = addAbove(paragraphs, inserts, index, shown);
+            Gap sectionGap = addAbove(paragraphs, inserts, index, shown);
             if (shown) {
                 List<Component> lines = TextParser.TranslateToLore(List.of(sections.get(index)), String.valueOf(SHOWN));
-                paragraphs.add(new Paragraph(lines, joinsNext));
+                paragraphs.add(Paragraph.section(lines, sectionGap));
             }
             addBelow(paragraphs, inserts, index, shown);
         }
         return joined(paragraphs);
     }
 
-    /** Adds the blocks above the section; returns whether the last one joins the section. */
-    private static boolean addAbove(List<Paragraph> paragraphs, LoreInserts inserts, int index, boolean shown) {
-        boolean joinsNext = false;
+    /**
+     * Adds the blocks above the section and returns how the section meets the last one. A
+     * same-line block shares a line with the block before it, and the last block's own
+     * spacing says how the section meets it, the section going on from a same-line block's
+     * last line.
+     */
+    private static Gap addAbove(List<Paragraph> paragraphs, LoreInserts inserts, int index, boolean shown) {
+        Gap towardNext = Gap.PARAGRAPH;
         if (index < SECTIONS.length) {
+            boolean first = true;
             for (LoreBlock block : inserts.at(ExtraLorePosition.above(SECTIONS[index]))) {
-                paragraphs.add(new Paragraph(block.lines(), joinsNext));
-                joinsNext = shown && block.joined();
+                Gap gap = !first && shown && block.isSameLine() ? Gap.of(block) : towardNext.withoutSharedLine();
+                paragraphs.add(Paragraph.of(block, gap));
+                towardNext = shown ? Gap.of(block) : Gap.PARAGRAPH;
+                first = false;
             }
         }
-        return joinsNext;
+        return towardNext;
     }
 
     private static void addBelow(List<Paragraph> paragraphs, LoreInserts inserts, int index, boolean shown) {
         if (index < SECTIONS.length) {
             for (LoreBlock block : inserts.at(ExtraLorePosition.below(SECTIONS[index]))) {
-                paragraphs.add(new Paragraph(block.lines(), shown && block.joined()));
+                paragraphs.add(Paragraph.of(block, shown ? Gap.of(block) : Gap.PARAGRAPH));
             }
         }
     }
@@ -75,21 +112,31 @@ final class LoreLayout {
     private static List<Component> joined(List<Paragraph> paragraphs) {
         List<Component> lines = new ArrayList<>();
         for (Paragraph paragraph : paragraphs) {
-            if (!lines.isEmpty() && !paragraph.joinsPrevious()) {
-                lines.add(Component.empty());
+            switch (paragraph.gap().spacing()) {
+                case SAME_LINE -> SharedLine.append(lines, paragraph.gap().separator(), paragraph.units(), paragraph.rest());
+                case JOINED -> lines.addAll(paragraph.lines());
+                case PARAGRAPH -> {
+                    if (!lines.isEmpty()) {
+                        lines.add(Component.empty());
+                    }
+                    lines.addAll(paragraph.lines());
+                }
             }
-            lines.addAll(paragraph.lines());
         }
         return lines;
     }
 
     /**
      * Adds the blocks that go after the traits at the end, each a paragraph of its own
-     * unless it is joined to the lines before it.
+     * unless it is joined to the lines before it or goes on from their last line.
      */
     static void appendAfterTraits(List<Component> lore, LoreInserts inserts) {
         for (LoreBlock block : inserts.at(ExtraLorePosition.afterTraits())) {
-            if (!block.joined() && !lore.isEmpty() && !isBlank(lore.getLast())) {
+            if (block.isSameLine()) {
+                SharedLine.append(lore, block.separator(), block.units(), block.rest());
+                continue;
+            }
+            if (block.spacing() == LoreSpacing.PARAGRAPH && !lore.isEmpty() && !isBlank(lore.getLast())) {
                 lore.add(Component.empty());
             }
             lore.addAll(block.lines());
