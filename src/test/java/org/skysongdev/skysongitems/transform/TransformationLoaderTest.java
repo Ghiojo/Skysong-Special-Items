@@ -2,7 +2,11 @@ package org.skysongdev.skysongitems.transform;
 
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.skysongdev.skysongitems.components.EditableComponent;
+import org.skysongdev.skysongitems.components.EditableComponents;
+import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.skysongdev.skysongitems.utils.ItemKeys;
@@ -20,14 +24,19 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Tests reading transformations.yml and checking its rules against the saved items. */
-class TransformationLoaderTest {
+class TransformationLoaderTest extends MockBukkitTest {
     private static final SkysongItem NIGHT_BLADE = savedItem("night_blade");
     private static final SkysongItem DAY_BLADE = savedItem("day_blade");
     private static final SkysongItem PLAIN_SWORD = new SkysongItem("Plain", new ArrayList<>(List.of("physical")),
             "IRON_SWORD", null, "", "", Map.of());
 
-    private final TransformationLoader loader = new TransformationLoader(TransformationLoaderTest::findSavedItem,
-            "arcrot"::equals, "cursed"::equals, Logger.getAnonymousLogger());
+    private TransformationLoader loader;
+
+    @BeforeEach
+    void setUp() {
+        loader = new TransformationLoader(TransformationLoaderTest::findSavedItem,
+                "arcrot"::equals, "cursed"::equals, EditableComponents.builtIn(), Logger.getAnonymousLogger());
+    }
 
     private static SkysongItem savedItem(String materialId) {
         Map<NamespacedKey, String> tags = Map.of(ItemKeys.MATERIAL_ID, materialId);
@@ -156,6 +165,31 @@ class TransformationLoaderTest {
         assertTrue(rules.all().isEmpty());
         assertEquals(List.of("transformations.yml: skipped the transformation of day_blade: it keeps wings, "
                 + "which is neither a registered tag nor a trait."), rules.problems());
+    }
+
+    @Test
+    void aKeepComponentsListIsRead() {
+        TransformationRules rules = loader.load(file(
+                "transformations:",
+                "  day_blade:",
+                "    to: weapons/night_blade",
+                "    keep_components: [max_damage, Unbreakable]"));
+
+        assertEquals(List.of("max_damage", "unbreakable"),
+                rules.find("day_blade").orElseThrow().keepComponents().stream().map(EditableComponent::name).toList());
+    }
+
+    @Test
+    void aRuleKeepingAnUnknownComponentIsSkipped() {
+        TransformationRules rules = loader.load(file(
+                "transformations:",
+                "  day_blade:",
+                "    to: weapons/night_blade",
+                "    keep_components: [max_damage, custom_name]"));
+
+        assertTrue(rules.all().isEmpty());
+        assertTrue(rules.problems().get(0).startsWith("transformations.yml: skipped the transformation of day_blade: "
+                + "its keep_components must be among max_stack_size, "), rules.problems().get(0));
     }
 
     @ParameterizedTest

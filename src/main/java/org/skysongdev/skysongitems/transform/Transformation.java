@@ -1,6 +1,7 @@
 package org.skysongdev.skysongitems.transform;
 
 import org.jetbrains.annotations.Nullable;
+import org.skysongdev.skysongitems.components.EditableComponent;
 import org.skysongdev.skysongitems.utils.SkysongItem;
 
 import java.util.List;
@@ -48,6 +49,11 @@ public record Transformation(String fromId, String targetId, SkysongItem target,
     /** The ids of the tags and traits this rule keeps on top of the ones marked to be kept, lowercased. */
     public List<String> keep() {
         return scope.keep();
+    }
+
+    /** The vanilla components the item keeps as the held item has them. */
+    public List<EditableComponent<?>> keepComponents() {
+        return scope.keepComponents();
     }
 
     /** Whether the whole item is swapped, rather than single parts copied. */

@@ -148,7 +148,7 @@ public class SkysongItems extends JavaPlugin {
             saveResource(TransformationLoader.FILE_NAME, false);
         }
         transformations = new TransformationLoader(TransformationLoader.savedItemsOnDisk(), tagRegistry::contains,
-                traitRegistry::contains, getLogger())
+                traitRegistry::contains, componentEditor.components(), getLogger())
                 .load(YamlConfiguration.loadConfiguration(file));
     }
 

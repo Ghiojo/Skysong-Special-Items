@@ -31,7 +31,13 @@ import org.skysongdev.skysongitems.utils.ItemKeys;
 import org.skysongdev.skysongitems.utils.Trait;
 import org.skysongdev.skysongitems.utils.SkysongItem;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import org.bukkit.inventory.ItemRarity;
+import org.skysongdev.skysongitems.components.EditableComponent;
+import org.skysongdev.skysongitems.components.SavedComponents;
+
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -302,6 +308,44 @@ class ItemTransformerTest extends MockBukkitTest {
         ItemStack result = transformer.transformed(dayBlade(), keepsFictis);
 
         assertEquals(1, read(result, FICTIS, PersistentDataType.INTEGER));
+    }
+
+    private Transformation keepingComponents(List<ItemPart> parts, String... ids) {
+        SkysongItem night = form("Night Blade", "night_blade", Map.of());
+        night = night.withComponents(new SavedComponents(Map.of("max_stack_size", "4", "rarity", "epic"), Map.of(), List.of()));
+        List<EditableComponent<?>> kept = Arrays.stream(ids)
+                .<EditableComponent<?>>map(id -> plugin.getComponentEditor().component(id)).toList();
+        return new Transformation("day_blade", "weapons/night_blade", night, "night_blade", null, null,
+                new TransformScope(parts, List.of(), kept));
+    }
+
+    @Test
+    void keptComponentsStayAsTheHeldItemHasThemAndTheRestComeFromTheNewForm() {
+        ItemStack day = dayBlade();
+        plugin.getComponentEditor().set(day, "max_stack_size", List.of("16"));
+
+        ItemStack night = transformer.transformed(day, keepingComponents(List.of(), "max_stack_size"));
+
+        assertEquals(16, night.getData(DataComponentTypes.MAX_STACK_SIZE));
+        assertEquals(ItemRarity.EPIC, night.getData(DataComponentTypes.RARITY));
+    }
+
+    @Test
+    void aKeptComponentTheHeldItemLacksStaysOff() {
+        ItemStack night = transformer.transformed(dayBlade(), keepingComponents(List.of(), "rarity"));
+
+        assertFalse(night.hasData(DataComponentTypes.RARITY));
+    }
+
+    @Test
+    void aRuleCopyingPartsAlsoKeepsComponents() {
+        ItemStack day = dayBlade();
+        plugin.getComponentEditor().set(day, "unbreakable", List.of());
+
+        ItemStack night = transformer.transformed(day, keepingComponents(List.of(ItemPart.parse("name").orElseThrow()),
+                "unbreakable"));
+
+        assertTrue(night.hasData(DataComponentTypes.UNBREAKABLE));
     }
 
     @Test
