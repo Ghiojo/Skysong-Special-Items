@@ -40,7 +40,7 @@ public final class ComponentYaml {
     }
 
     /** The words of a value or entry as staff would type it. */
-    static List<String> words(String text) {
+    public static List<String> words(String text) {
         return text.isBlank() ? List.of() : Arrays.asList(text.trim().split("\\s+"));
     }
 

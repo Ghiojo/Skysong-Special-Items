@@ -7,6 +7,7 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.skysongdev.skysongitems.api.event.ItemChangeCause;
 import org.skysongdev.skysongitems.components.ComponentEditor;
 import org.skysongdev.skysongitems.components.ComponentEntries;
 import org.skysongdev.skysongitems.components.EditableComponent;
@@ -82,12 +83,13 @@ public class ComponentCommand implements TabExecutor {
             return;
         }
         String componentId = args[1].toLowerCase(Locale.ROOT);
+        ComponentEditor edits = editor.get().editedBy(player, ItemChangeCause.COMMAND);
         try {
             List<String> done = switch (action) {
-                case SET -> set(item, componentId, Arrays.asList(args).subList(2, args.length));
-                case RESET -> List.of(reset(item, componentId));
-                case REMOVE -> List.of(remove(item, componentId));
-                default -> ComponentEntryEdits.run(editor.get(), item, Arrays.copyOfRange(args, 1, args.length));
+                case SET -> set(edits, item, componentId, Arrays.asList(args).subList(2, args.length));
+                case RESET -> List.of(reset(edits, item, componentId));
+                case REMOVE -> List.of(remove(edits, item, componentId));
+                default -> ComponentEntryEdits.run(edits, item, Arrays.copyOfRange(args, 1, args.length));
             };
             player.getInventory().setItemInMainHand(item);
             send(player, "<green>" + escape(done.get(0)));
@@ -98,20 +100,20 @@ public class ComponentCommand implements TabExecutor {
         }
     }
 
-    private List<String> set(ItemStack item, String componentId, List<String> words) {
-        Optional<String> note = editor.get().set(item, componentId, words);
-        Optional<String> value = editor.get().component(componentId).describeOn(item);
+    private static List<String> set(ComponentEditor edits, ItemStack item, String componentId, List<String> words) {
+        Optional<String> note = edits.set(item, componentId, words);
+        Optional<String> value = edits.component(componentId).describeOn(item);
         String done = componentId + " set" + value.filter(text -> !text.isEmpty()).map(text -> " to " + text).orElse("") + ".";
         return note.map(text -> List.of(done, text)).orElse(List.of(done));
     }
 
-    private String reset(ItemStack item, String componentId) {
-        editor.get().reset(item, componentId);
+    private static String reset(ComponentEditor edits, ItemStack item, String componentId) {
+        edits.reset(item, componentId);
         return componentId + " is back to the material's default.";
     }
 
-    private String remove(ItemStack item, String componentId) {
-        editor.get().remove(item, componentId);
+    private static String remove(ComponentEditor edits, ItemStack item, String componentId) {
+        edits.remove(item, componentId);
         return componentId + " removed from the item.";
     }
 

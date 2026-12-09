@@ -1,6 +1,9 @@
 package org.skysongdev.skysongitems.api.event;
 
-/** What changed an item, as carried by {@link ItemChargesChangeEvent} and {@link ItemTagChangeEvent}. */
+/**
+ * What changed an item, as carried by {@link ItemChargesChangeEvent}, {@link ItemTagChangeEvent}
+ * and {@link ItemComponentChangeEvent}.
+ */
 public enum ItemChangeCause {
     /** A {@code /si} command, such as {@code /si charges set} or {@code /si tag set}. */
     COMMAND,

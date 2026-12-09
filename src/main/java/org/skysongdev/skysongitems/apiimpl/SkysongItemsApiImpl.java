@@ -6,6 +6,7 @@ import org.bukkit.plugin.ServicesManager;
 import org.jetbrains.annotations.NotNull;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ItemAccess;
+import org.skysongdev.skysongitems.api.ItemComponents;
 import org.skysongdev.skysongitems.api.ItemLore;
 import org.skysongdev.skysongitems.api.ItemCharges;
 import org.skysongdev.skysongitems.api.ItemHp;
@@ -18,11 +19,6 @@ import org.skysongdev.skysongitems.api.ItemTransformations;
 import org.skysongdev.skysongitems.api.SkysongItemsApi;
 import org.skysongdev.skysongitems.commands.lore.Updater;
 import org.skysongdev.skysongitems.transform.ItemTransformer;
-import org.skysongdev.skysongitems.timer.TimerActions;
-import org.skysongdev.skysongitems.timer.TimerClocks;
-import org.skysongdev.skysongitems.utils.ItemEditor;
-import org.skysongdev.skysongitems.utils.TraitRegistry;
-import org.skysongdev.skysongitems.utils.TagRegistry;
 
 /**
  * SkysongItems' implementation of its public API, offered to other plugins through
@@ -30,7 +26,7 @@ import org.skysongdev.skysongitems.utils.TagRegistry;
  */
 public final class SkysongItemsApiImpl implements SkysongItemsApi {
     /** The API version this implementation provides. See {@link SkysongItemsApi#apiVersion()}. */
-    public static final String API_VERSION = "1.22.0";
+    public static final String API_VERSION = "1.23.0";
 
     private final ItemAccess held;
     private final ItemAccess detached;
@@ -39,13 +35,13 @@ public final class SkysongItemsApiImpl implements SkysongItemsApi {
 
     /** An API reading through the plugin's tag and trait registries and writing through its item editor. */
     public SkysongItemsApiImpl(SkysongItems plugin) {
-        this(plugin.getTagRegistry(), plugin.getTraitRegistry(), plugin.getItemEditor(), plugin.getUpdater(),
-                plugin.getItemTransformer(), plugin.getTimerClocks(), plugin.getTimerActions());
+        this(new ItemAccessImpl.Writers(plugin.getTagRegistry(), plugin.getTraitRegistry(), plugin.getItemEditor(),
+                plugin.getComponentEditor(), plugin.getTimerClocks(), plugin.getTimerActions()),
+                plugin.getUpdater(), plugin.getItemTransformer());
     }
 
-    SkysongItemsApiImpl(TagRegistry tagRegistry, TraitRegistry traitRegistry, ItemEditor editor, Updater updater,
-                        ItemTransformer transformer, TimerClocks clocks, TimerActions actions) {
-        ItemAccessImpl.Writers writers = new ItemAccessImpl.Writers(tagRegistry, traitRegistry, editor, clocks, actions);
+    /** @param writers what both ways of editing items read and write through */
+    SkysongItemsApiImpl(ItemAccessImpl.Writers writers, Updater updater, ItemTransformer transformer) {
         this.held = ItemAccessImpl.held(writers);
         this.detached = ItemAccessImpl.detached(writers);
         this.templates = new ItemTemplatesImpl(updater);
@@ -55,6 +51,11 @@ public final class SkysongItemsApiImpl implements SkysongItemsApi {
     @Override
     public @NotNull ItemTags tags() {
         return held.tags();
+    }
+
+    @Override
+    public @NotNull ItemComponents components() {
+        return held.components();
     }
 
     @Override

@@ -5,6 +5,7 @@ import org.bukkit.event.Listener;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.skysongdev.skysongitems.api.event.ItemChargesChangeEvent;
+import org.skysongdev.skysongitems.api.event.ItemComponentChangeEvent;
 import org.skysongdev.skysongitems.api.event.ItemTagChangeEvent;
 
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ import java.util.List;
 public final class RecordedItemEvents implements Listener {
     private final List<ItemChargesChangeEvent> chargeChanges = new ArrayList<>();
     private final List<ItemTagChangeEvent> tagChanges = new ArrayList<>();
+    private final List<ItemComponentChangeEvent> componentChanges = new ArrayList<>();
 
     private RecordedItemEvents() {
     }
@@ -33,6 +35,16 @@ public final class RecordedItemEvents implements Listener {
     @EventHandler
     public void onTagChange(ItemTagChangeEvent event) {
         tagChanges.add(event);
+    }
+
+    @EventHandler
+    public void onComponentChange(ItemComponentChangeEvent event) {
+        componentChanges.add(event);
+    }
+
+    /** The component change events fired so far, oldest first. */
+    public List<ItemComponentChangeEvent> componentChanges() {
+        return componentChanges;
     }
 
     /** The charges change events fired so far, oldest first. */
