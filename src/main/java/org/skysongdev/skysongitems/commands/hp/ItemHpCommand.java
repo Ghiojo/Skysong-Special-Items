@@ -127,16 +127,21 @@ public class ItemHpCommand implements TabExecutor {
         ItemEditor.Result result = edit.timing().isLater()
                 ? schedule(player, item, edit, amount)
                 : apply(getPlugin().getItemEditor().forCommand(player), item, edit.subcommand(), amount);
-        if (ItemEditor.Result.NO_HP.equals(result)) {
-            send(player, "<red>This item doesn't have HP!");
-        } else if (ItemEditor.Result.INVALID_AMOUNT.equals(result)) {
-            send(player, "<red>\"" + edit.args()[1] + "\" is out of range!");
-        }
+        reportFailure(player, result, edit.args()[1]);
         if (ItemEditor.Result.DONE.equals(result) && edit.timing().isTimed()) {
             int added = REDUCE.equals(edit.subcommand()) ? -amount : amount;
             LaterEdits.undoLater(player, item, edit.timing(), BuiltInTimerActions.ADD_HP, null, String.valueOf(-added));
         }
         return result;
+    }
+
+    /** Tells the player why an edit failed; says nothing when it worked. */
+    private static void reportFailure(Player player, ItemEditor.Result result, String typedAmount) {
+        if (ItemEditor.Result.NO_HP.equals(result)) {
+            send(player, "<red>This item doesn't have HP!");
+        } else if (ItemEditor.Result.INVALID_AMOUNT.equals(result)) {
+            send(player, "<red>\"" + typedAmount + "\" is out of range!");
+        }
     }
 
     /**
