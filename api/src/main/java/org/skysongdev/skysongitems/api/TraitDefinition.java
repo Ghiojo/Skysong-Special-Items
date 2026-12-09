@@ -90,7 +90,8 @@ public final class TraitDefinition {
      * The tags whose values belong to this trait, in order, replacing any set before. A
      * printable trait prints them as {@code $1}, {@code $2}...; the other kinds only reference
      * them, for trait lists to show. Every value tag must be registered when the trait is.
-     * Adding the trait to an item gives it empty values for these tags. Empty when not set.
+     * Adding the trait to an item gives it empty values for those of these tags it doesn't
+     * have yet, keeping the values it has. Empty when not set.
      *
      * @since 1.18.0
      */

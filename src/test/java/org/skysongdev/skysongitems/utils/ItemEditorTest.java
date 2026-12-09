@@ -361,6 +361,19 @@ class ItemEditorTest extends MockBukkitTest {
     }
 
     @Test
+    void addTraitKeepsAValueTagTheItemAlreadyHas() {
+        Trait lethal = new Trait("lethal", "Weapon", "IRON_SWORD", "Lethal", "");
+        lethal.setValueTags(List.of("arcrot"));
+        SkysongItems.getPlugin().getTraitRegistry().register(lethal, "SkysongCombat");
+        ItemStack item = item("test");
+        editor.setTag(item, "arcrot", "11");
+
+        editor.addTrait(item, "lethal");
+
+        assertEquals(11, data(item).get(ARCROT, PersistentDataType.INTEGER));
+    }
+
+    @Test
     void addTraitRefusesATraitTheItemHas() {
         assertEquals(ItemEditor.Result.ALREADY_PRESENT, editor.addTrait(item("test"), "test"));
     }
