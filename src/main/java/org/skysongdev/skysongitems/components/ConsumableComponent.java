@@ -25,7 +25,7 @@ public final class ConsumableComponent extends EntriesComponent<Consumable, Cons
     public ConsumableComponent() {
         super("consumable", DataComponentTypes.CONSUMABLE,
                 "seconds=<number> animation=<" + String.join("|", animations()) + "> sound=<id> particles=true|false",
-                ConsumeEffects.USAGE);
+                "effects", ConsumeEffects.USAGE);
     }
 
     private static List<String> animations() {

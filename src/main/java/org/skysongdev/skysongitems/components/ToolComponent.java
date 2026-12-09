@@ -19,7 +19,7 @@ public final class ToolComponent extends EntriesComponent<Tool, Tool.Rule> {
 
     public ToolComponent() {
         super("tool", DataComponentTypes.TOOL,
-                "speed=<number> damage_per_block=<whole number> creative_destroy=true|false", ToolRules.USAGE);
+                "speed=<number> damage_per_block=<whole number> creative_destroy=true|false", "rules", ToolRules.USAGE);
     }
 
     @Override

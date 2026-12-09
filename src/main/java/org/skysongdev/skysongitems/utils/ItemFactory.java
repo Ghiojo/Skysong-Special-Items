@@ -43,6 +43,9 @@ public final class ItemFactory {
      */
     public static ItemStack create(SkysongItem template, @Nullable TimerOrigin origin) {
         ItemStack item = build(template);
+        if (!template.getComponents().isEmpty()) {
+            getPlugin().getComponentEditor().apply(item, template.getComponents(), getPlugin().getLogger()::warning);
+        }
         List<ItemTimer> timers = startedTimers(template, origin);
         if (!timers.isEmpty()) {
             ItemTimerStore.write(item, timers);

@@ -4,6 +4,7 @@ import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.skysongdev.skysongitems.components.ComponentYaml;
 import org.skysongdev.skysongitems.timer.TimerTemplateYaml;
 
 import java.io.File;
@@ -134,7 +135,9 @@ public final class ItemTemplateRepository {
         LinkedHashMap<NamespacedKey, String> tagValues = readTagValues(yaml, file);
         SkysongItem item = new SkysongItem(name, lore, type, itemModel, deleted, traits, tagValues)
                 .withCustomModelData(customModelData)
-                .withTimers(TimerTemplateYaml.read(yaml, file.getName(), getPlugin().getLogger()));
+                .withTimers(TimerTemplateYaml.read(yaml, file.getName(), getPlugin().getLogger()))
+                .withComponents(ComponentYaml.read(yaml.getConfigurationSection(ComponentYaml.SECTION),
+                        getPlugin().getComponentEditor().components()));
 
         if(type.equals(Material.PLAYER_HEAD.toString())) {
             String id = yaml.getString("id", "");
@@ -183,6 +186,9 @@ public final class ItemTemplateRepository {
             writeCustomModelData(yaml, item.getCustomModelData());
         }
         TimerTemplateYaml.write(yaml, item.getTimers());
+        if (!item.getComponents().isEmpty()) {
+            yaml.createSection(ComponentYaml.SECTION, ComponentYaml.write(item.getComponents(), getPlugin().getComponentEditor().components()));
+        }
         return yaml;
     }
 

@@ -9,6 +9,9 @@ import java.util.List;
  * a tool's rules, through {@code /si component entry}.
  */
 public interface ComponentEntries {
+    /** What the entries are called in a saved item, such as {@code effects}. */
+    String entryListName();
+
     /** What an entry looks like as typed. */
     String entryUsage();
 
@@ -21,6 +24,9 @@ public interface ComponentEntries {
      * @throws InvalidComponentValue when the words aren't an entry
      */
     void addEntry(ItemStack item, List<String> words);
+
+    /** Removes every entry, keeping the component's other values. Does nothing when the item doesn't have it. */
+    void clearEntries(ItemStack item);
 
     /**
      * Removes an entry.

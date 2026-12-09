@@ -15,10 +15,17 @@ import java.util.Optional;
  * @param <E> one entry
  */
 public abstract class EntriesComponent<T, E> extends ValuedComponent<T> implements ComponentEntries {
+    private final String entryListName;
     private final String entryUsage;
 
-    protected EntriesComponent(String id, DataComponentType.Valued<T> type, String usage, String entryUsage) {
+    /**
+     * @param entryListName what the entries are called in a saved item, such as {@code effects}
+     * @param entryUsage    what an entry looks like as typed
+     */
+    protected EntriesComponent(String id, DataComponentType.Valued<T> type, String usage, String entryListName,
+                               String entryUsage) {
         super(id, type, usage);
+        this.entryListName = entryListName;
         this.entryUsage = entryUsage;
     }
 
@@ -36,6 +43,11 @@ public abstract class EntriesComponent<T, E> extends ValuedComponent<T> implemen
 
     /** An entry as text in the form {@link #parseEntry} reads. */
     protected abstract String describeEntry(E entry);
+
+    @Override
+    public final String entryListName() {
+        return entryListName;
+    }
 
     @Override
     public final String entryUsage() {
@@ -59,6 +71,11 @@ public abstract class EntriesComponent<T, E> extends ValuedComponent<T> implemen
         List<E> entries = new ArrayList<>(entriesOf(value));
         entries.add(entry);
         write(item, withEntries(value, entries));
+    }
+
+    @Override
+    public final void clearEntries(ItemStack item) {
+        read(item).ifPresent(value -> write(item, withEntries(value, List.of())));
     }
 
     @Override
