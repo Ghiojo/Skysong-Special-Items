@@ -32,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Tests {@code /si saveitem [folder]} and loading the saved item back by its folder path. */
-class SaveItemFolderTest extends MockBukkitTest {
+/** Tests {@code /si saveitem [folder] [name] [-o]} and loading the saved item back by its path. */
+class SaveItemTest extends MockBukkitTest {
     private static final String ITEM_NAME = "Iron Sword";
     private static final String FILE_NAME = "iron_sword.yml";
 
@@ -105,11 +105,50 @@ class SaveItemFolderTest extends MockBukkitTest {
     }
 
     @Test
-    void moreThanOneArgumentShowsTheUsage() {
-        save("weapons", "swords");
+    void moreThanTwoArgumentsShowTheUsage() {
+        save("weapons", "swords", "excalibur");
 
-        assertEquals("[SkysongItems] Usage: /si saveitem [folder]", nextPlainMessage());
+        assertEquals("[SkysongItems] Usage: /si saveitem [folder] [name] [-o]", nextPlainMessage());
         assertFalse(inGeneratedItems("weapons").exists());
+    }
+
+    @Test
+    void aNameArgumentNamesTheFile() {
+        save("weapons", "excalibur");
+
+        assertTrue(inGeneratedItems("weapons/excalibur.yml").isFile());
+        assertFalse(inGeneratedItems("weapons/" + FILE_NAME).exists());
+        assertEquals("[SkysongItems] Item saved successfully as weapons/excalibur!", nextPlainMessage());
+        assertTrue(Constants.itemFileNames.contains("weapons/excalibur"));
+    }
+
+    @Test
+    void aSlashFolderSavesANamedItemAtTheTopLevel() {
+        save("/", "excalibur.yml");
+
+        assertTrue(inGeneratedItems("excalibur.yml").isFile());
+        assertEquals("[SkysongItems] Item saved successfully as excalibur!", nextPlainMessage());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Excalibur", "swords/excalibur", "..", "excalibur!"})
+    void invalidNamesAreRefusedWithoutSaving(String name) {
+        save("weapons", name);
+
+        assertEquals("[SkysongItems] File names may only use a-z, 0-9, _ and -.", nextPlainMessage());
+        assertFalse(inGeneratedItems("weapons").exists());
+    }
+
+    @Test
+    void anExistingItemIsOnlyReplacedWithTheFlag() {
+        save("weapons");
+        player.nextComponentMessage();
+
+        save("weapons");
+        assertEquals("[SkysongItems] An item is already saved as weapons/iron_sword. Add -o to replace it.", nextPlainMessage());
+
+        save("weapons", "-o");
+        assertEquals("[SkysongItems] Item saved successfully as weapons/iron_sword! It replaced the old file.", nextPlainMessage());
     }
 
     @Test
@@ -139,8 +178,14 @@ class SaveItemFolderTest extends MockBukkitTest {
         save("armor");
 
         assertEquals(List.of("weapons", "weapons/swords"), tabComplete("w"));
-        assertEquals(List.of("armor", "weapons", "weapons/swords"), tabComplete(""));
-        assertEquals(List.of(), tabComplete("weapons", ""));
+        assertEquals(List.of("/", "armor", "weapons", "weapons/swords"), tabComplete(""));
+    }
+
+    @Test
+    void tabCompletionOffersTheDefaultNameAndThenTheFlag() {
+        assertEquals(List.of("iron_sword"), tabComplete("weapons", ""));
+        assertEquals(List.of(), tabComplete("weapons", "x"));
+        assertEquals(List.of("-o"), tabComplete("weapons", "excalibur", ""));
     }
 
     private void save(String... args) {

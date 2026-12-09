@@ -36,6 +36,27 @@ public interface ItemTemplates {
      */
     ItemStack create(Path file);
 
+    /**
+     * Saves the item as a template in GeneratedItems, like {@code /si saveitem [folder] [name] [-o]},
+     * and returns its id, which {@link #create(String)} and {@code /si loaditem} take. An item
+     * from an older SkysongItems version is upgraded on a copy first, so the given item is
+     * not changed.
+     *
+     * @param item    a SkysongItems item
+     * @param folder  a subfolder such as {@code weapons} or {@code weapons/swords}, made of
+     *                {@code a-z}, {@code 0-9}, {@code _} and {@code -} joined by {@code /};
+     *                empty saves to GeneratedItems itself
+     * @param name    the file name, the same characters as one folder, with or without
+     *                {@code .yml}; null uses the name {@code /si saveitem} gives the item
+     * @param replace whether to replace a template already saved with that id
+     * @return the saved template's id, such as {@code weapons/excalibur}
+     * @throws IllegalArgumentException when the item is null, air or not a SkysongItems item,
+     *                                  or the folder or the name is not valid
+     * @throws IllegalStateException    when a template with that id exists and replace is false
+     * @since 1.25.0
+     */
+    @NotNull String save(ItemStack item, @NotNull String folder, @Nullable String name, boolean replace);
+
     /** Whether the item was made by SkysongItems, which marks every item it makes with a version. */
     boolean isSkysongItem(@Nullable ItemStack item);
 

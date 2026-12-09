@@ -4,6 +4,7 @@ import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemStack;
 import org.skysongdev.skysongitems.components.ComponentYaml;
 import org.skysongdev.skysongitems.timer.TimerTemplateYaml;
 
@@ -27,7 +28,7 @@ import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
  * Reads and writes item templates: the YAML files that describe a {@link SkysongItem}.
  *
  * <p>Saved templates go to the plugin's {@code GeneratedItems} folder, or a subfolder of
- * it, named after the item. A saved item's id is its path inside that folder without the
+ * it, named after the item unless a file name is given. A saved item's id is its path inside that folder without the
  * {@code .yml} extension, such as {@code sword} or {@code weapons/sword}. Loading takes any
  * file, because TheBrewingProject ingredients are read from the {@code brewing} folder with
  * the same format.
@@ -36,6 +37,8 @@ public final class ItemTemplateRepository {
     private static final String EXTENSION = ".yml";
     /** One or more lowercase names joined by {@code /}, so a folder can never leave GeneratedItems. */
     private static final Pattern FOLDER = Pattern.compile("[a-z0-9_-]+(/[a-z0-9_-]+)*");
+    /** One lowercase name, the same characters as a folder, so a file name can't add folders. */
+    private static final Pattern NAME = Pattern.compile("[a-z0-9_-]+");
 
     private ItemTemplateRepository() {
         // Static methods only.
@@ -64,10 +67,20 @@ public final class ItemTemplateRepository {
      * @throws IllegalArgumentException if the folder is not valid
      */
     public static String save(SkysongItem item, String folder){
-        if (!isValidFolder(folder)) {
-            throw new IllegalArgumentException("Invalid saved item folder: " + folder);
-        }
-        String id = folder.isEmpty() ? item.getFormattedName() : folder + "/" + item.getFormattedName();
+        return save(item, folder, null);
+    }
+
+    /**
+     * Saves the item to {@code GeneratedItems/<folder>/<name>.yml}, creating the folder if
+     * needed and replacing any template with that id.
+     *
+     * @param folder a folder accepted by {@link #isValidFolder(String)}; empty saves to GeneratedItems itself
+     * @param name   the file name, with or without {@code .yml}; null uses the item's formatted name
+     * @return the saved item's id, which {@link #savedItemFile(String)} turns back into its file
+     * @throws IllegalArgumentException if the folder or the name is not valid
+     */
+    public static String save(SkysongItem item, String folder, String name){
+        String id = savedItemId(item, folder, name);
         File itemFile = savedItemFile(id);
         itemFile.getParentFile().mkdirs();
         YamlConfiguration yaml = toYaml(item);
@@ -78,6 +91,36 @@ public final class ItemTemplateRepository {
             getPlugin().getLogger().log(Level.SEVERE, "Failed to save item file: " + e.getMessage(), e);
         }
         return id;
+    }
+
+    /**
+     * The id {@link #save(SkysongItem, String, String)} would save the item under, so a
+     * caller can check first whether a template with that id already exists.
+     *
+     * @throws IllegalArgumentException if the folder or the name is not valid
+     */
+    public static String savedItemId(SkysongItem item, String folder, String name) {
+        if (!isValidFolder(folder)) {
+            throw new IllegalArgumentException("Invalid saved item folder: " + folder);
+        }
+        String fileName = name == null ? item.getFormattedName() : withoutExtension(name);
+        if (name != null && !isValidName(fileName)) {
+            throw new IllegalArgumentException("Invalid saved item name: " + name);
+        }
+        return folder.isEmpty() ? fileName : folder + "/" + fileName;
+    }
+
+    /**
+     * Whether items may be saved under this file name: one name of {@code a-z}, {@code 0-9},
+     * {@code _} and {@code -}, the same characters as a folder, with an optional {@code .yml}.
+     */
+    public static boolean isValidName(String name) {
+        return NAME.matcher(withoutExtension(name)).matches();
+    }
+
+    /** The name without a trailing {@code .yml}, so {@code sword.yml} doesn't become {@code sword.yml.yml}. */
+    private static String withoutExtension(String name) {
+        return name.endsWith(EXTENSION) ? name.substring(0, name.length() - EXTENSION.length()) : name;
     }
 
     /**
@@ -119,6 +162,16 @@ public final class ItemTemplateRepository {
             getPlugin().getLogger().log(Level.WARNING, "Could not list the saved items: " + e.getMessage(), e);
             return List.of();
         }
+    }
+
+    /** What a saved template of this item holds: a skull or potion item for those materials. */
+    public static SkysongItem templateOf(ItemStack item) {
+        Material type = item.getType();
+        if (type == Material.PLAYER_HEAD)
+            return new SkysongSkullItem(item);
+        if (type == Material.POTION || type == Material.SPLASH_POTION || type == Material.LINGERING_POTION)
+            return new SkysongPotionItem(item);
+        return new SkysongItem(item);
     }
 
     /** Loads a template file, returning a skull or potion item when the template's type is one. */
