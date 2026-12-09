@@ -7,6 +7,7 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
+import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ItemTemplate;
 import org.skysongdev.skysongitems.api.ItemTemplates;
 import org.skysongdev.skysongitems.commands.lore.Updater;
@@ -60,6 +61,22 @@ final class ItemTemplatesImpl implements ItemTemplates {
             throw new IllegalArgumentException("Not a valid item template, it needs a name and a type: " + file);
         }
         return ItemFactory.create(ItemTemplateRepository.load(file.toFile()));
+    }
+
+    /** Saves like {@code /si saveitem}, then refreshes the saved ids and the transformations that may point to them. */
+    @Override
+    public @NotNull String save(ItemStack item, @NotNull String folder, String name, boolean replace) {
+        ItemWrites.requireSkysongItem(item);
+        SkysongItem template = ItemTemplateRepository.templateOf(updater.upgrade(item.clone()));
+        String id = ItemTemplateRepository.savedItemId(template, folder, name);
+        if (!replace && ItemTemplateRepository.savedItemFile(id).isFile()) {
+            throw new IllegalStateException("An item is already saved as " + id + "; pass replace to replace it");
+        }
+        ItemTemplateRepository.save(template, folder, name);
+        SkysongItems plugin = SkysongItems.getPlugin();
+        plugin.fixFilePaths();
+        plugin.reloadTransformations();
+        return id;
     }
 
     /** Runs the same version steps as {@code /si update}, so a plain item counts as version 0. */
