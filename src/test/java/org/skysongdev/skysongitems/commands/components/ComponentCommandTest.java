@@ -10,13 +10,17 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.skysongdev.skysongitems.api.event.ItemChangeCause;
+import org.skysongdev.skysongitems.api.event.ItemComponentChangeEvent;
 import org.skysongdev.skysongitems.testsupport.DataKeepingItem;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
+import org.skysongdev.skysongitems.testsupport.RecordedItemEvents;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /** Tests what {@code /si component} does to the held item and what it tells the player. */
 class ComponentCommandTest extends MockBukkitTest {
@@ -48,6 +52,19 @@ class ComponentCommandTest extends MockBukkitTest {
 
         assertEquals(16, held().getData(DataComponentTypes.MAX_STACK_SIZE));
         assertEquals("[SkysongItems] max_stack_size set to 16.", nextMessage());
+    }
+
+    @Test
+    void anEditFiresAnEventNamingThePlayerAndTheCommand() {
+        RecordedItemEvents events = RecordedItemEvents.listenOn(server);
+
+        run("set", "rarity", "epic");
+
+        ItemComponentChangeEvent event = events.componentChanges().getFirst();
+        assertEquals(1, events.componentChanges().size());
+        assertSame(player, event.getHolder());
+        assertEquals(ItemChangeCause.COMMAND, event.getCause());
+        assertEquals(new ItemComponentChangeEvent.Value("epic", List.of()), event.getNewValue());
     }
 
     @Test

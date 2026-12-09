@@ -41,11 +41,11 @@ final class ComponentEntryEdits {
         List<String> rest = Arrays.asList(args).subList(2, args.length);
         return switch (action) {
             case ADD -> {
-                entries.addEntry(item, rest);
+                editor.addEntry(item, componentId, rest);
                 yield List.of("Added to " + componentId + ": " + entries.entries(item).getLast());
             }
             case REMOVE -> {
-                entries.removeEntry(item, number(rest));
+                editor.removeEntry(item, componentId, number(rest));
                 yield List.of("Removed entry " + rest.get(0) + " from " + componentId + ".");
             }
             default -> numbered(componentId, entries.entries(item));

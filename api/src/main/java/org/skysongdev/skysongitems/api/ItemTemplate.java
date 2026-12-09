@@ -5,6 +5,7 @@ import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * A parsed description of a SkysongItems item, which creates items from it as often as
@@ -44,4 +45,13 @@ public interface ItemTemplate {
      * @since 1.12.0
      */
     @NotNull List<TemplateTimer> timers();
+
+    /**
+     * The vanilla components every item {@link #create()} makes is given, id to value as
+     * {@link ItemComponents#get} gives it ({@value ItemComponents#REMOVED} for one taken off).
+     * Empty when the saved item changes none. Immutable.
+     *
+     * @since 1.23.0
+     */
+    @NotNull Map<String, String> components();
 }

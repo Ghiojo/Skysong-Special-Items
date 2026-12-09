@@ -3,6 +3,7 @@ package org.skysongdev.skysongitems.apiimpl;
 import org.jetbrains.annotations.NotNull;
 import org.skysongdev.skysongitems.api.ItemAccess;
 import org.skysongdev.skysongitems.api.ItemCharges;
+import org.skysongdev.skysongitems.api.ItemComponents;
 import org.skysongdev.skysongitems.api.ItemHp;
 import org.skysongdev.skysongitems.api.ItemLore;
 import org.skysongdev.skysongitems.api.ItemProperties;
@@ -10,6 +11,7 @@ import org.skysongdev.skysongitems.api.ItemTraits;
 import org.skysongdev.skysongitems.api.ItemTags;
 import org.skysongdev.skysongitems.api.ItemTimers;
 import org.skysongdev.skysongitems.apiimpl.ItemWrites.ItemCheck;
+import org.skysongdev.skysongitems.components.ComponentEditor;
 import org.skysongdev.skysongitems.timer.TimerActions;
 import org.skysongdev.skysongitems.timer.TimerClocks;
 import org.skysongdev.skysongitems.utils.ItemEditor;
@@ -28,6 +30,7 @@ final class ItemAccessImpl implements ItemAccess {
     private final ItemHp itemHp;
     private final ItemTimers timers;
     private final ItemLore lore;
+    private final ItemComponents components;
     // ItemProperties extends ItemTraits, so the one object serves traits() and the deprecated properties().
     @SuppressWarnings("removal")
     private final ItemProperties traits;
@@ -35,13 +38,14 @@ final class ItemAccessImpl implements ItemAccess {
     /**
      * What the views read and write through.
      *
+     * @param componentEditor writes the editable vanilla components
      * @param clocks  reads the times given to timed writes
      * @param actions the changes timers can make
      */
-    record Writers(TagRegistry tagRegistry, TraitRegistry traitRegistry, ItemEditor editor, TimerClocks clocks,
-                   TimerActions actions) {
+    record Writers(TagRegistry tagRegistry, TraitRegistry traitRegistry, ItemEditor editor,
+                   ComponentEditor componentEditor, TimerClocks clocks, TimerActions actions) {
         private Writers silently() {
-            return new Writers(tagRegistry, traitRegistry, editor.silently(), clocks, actions);
+            return new Writers(tagRegistry, traitRegistry, editor.silently(), componentEditor.silently(), clocks, actions);
         }
     }
 
@@ -63,6 +67,12 @@ final class ItemAccessImpl implements ItemAccess {
         this.tags = new ItemTagsImpl(writers.tagRegistry(), charges, writers.editor(), check, timed);
         this.traits = new ItemTraitsImpl(writers.traitRegistry(), writers.tagRegistry(), writers.editor(), check, timed);
         this.lore = new ItemLoreImpl(check);
+        this.components = new ItemComponentsImpl(writers.componentEditor(), check);
+    }
+
+    @Override
+    public @NotNull ItemComponents components() {
+        return components;
     }
 
     @Override

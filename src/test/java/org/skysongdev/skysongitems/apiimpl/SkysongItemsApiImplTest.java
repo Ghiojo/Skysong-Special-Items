@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.SkysongItemsApi;
+import org.skysongdev.skysongitems.components.ComponentEditor;
+import org.skysongdev.skysongitems.components.EditableComponents;
 import org.skysongdev.skysongitems.commands.lore.Updater;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 import org.skysongdev.skysongitems.transform.ItemTransformer;
@@ -72,8 +74,9 @@ class SkysongItemsApiImplTest extends MockBukkitTest {
         Updater updater = new Updater();
         ItemTransformer transformer = new ItemTransformer(TransformationRules::empty, tags, traits, ignored -> { },
                 updater::upgrade);
-        return new SkysongItemsApiImpl(tags, traits, new ItemEditor(tags, traits), updater, transformer,
-                new TimerClocks(new RealTimeClock(Clock.systemUTC())), new TimerActions());
+        return new SkysongItemsApiImpl(new ItemAccessImpl.Writers(tags, traits, new ItemEditor(tags, traits),
+                new ComponentEditor(EditableComponents.builtIn()), new TimerClocks(new RealTimeClock(Clock.systemUTC())),
+                new TimerActions()), updater, transformer);
     }
 
     @Test
