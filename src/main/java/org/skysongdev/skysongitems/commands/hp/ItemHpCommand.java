@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.skysongdev.skysongitems.commands.HeldStack;
 import org.skysongdev.skysongitems.commands.timer.LaterEdits;
 import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.timer.TimerAction;
@@ -27,6 +28,7 @@ import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
  * make any of these changes later with {@code after <time>}, or again and again with
  * {@code every <time>}, and add or reduce HP for a while with a time on its own, such as
  * {@code add 5 24h}: the same amount is taken back off once the time has passed.
+ * Reducing a stack takes the HP off one of its items, unless {@code stack} ends the command.
  */
 public class ItemHpCommand implements TabExecutor {
     /** The permission staff need to restore, set or remove an item's HP. */
@@ -36,7 +38,7 @@ public class ItemHpCommand implements TabExecutor {
     private static final String REMOVE = "remove";
     private static final List<String> STAFF_SUBCOMMANDS = List.of("set", "setmax", "add", REDUCE, REMOVE);
     private static final String USAGE = "/si hp (" + String.join("|", STAFF_SUBCOMMANDS)
-            + ") (amount) [time | after <time> | every <time>]";
+            + ") (amount) [time | after <time> | every <time>] [stack]";
     private static final List<String> PLAYER_SUBCOMMANDS = List.of(REDUCE);
 
     @Override
@@ -47,11 +49,13 @@ public class ItemHpCommand implements TabExecutor {
             return true;
         }
         Player player = (Player) sender;
+        boolean oneItem = reducesOneItem(subcommand, args);
+        String[] typed = oneItem ? args : HeldStack.withoutWholeStack(args);
         int ownCount = REMOVE.equals(subcommand) ? 1 : 2;
-        if (TimingArgs.refusedForPlayer(player, args, ownCount)) {
+        if (TimingArgs.refusedForPlayer(player, typed, ownCount)) {
             return true;
         }
-        TimingArgs timing = TimingArgs.readOrRefuse(player, args, ownCount, !undoable(subcommand));
+        TimingArgs timing = TimingArgs.readOrRefuse(player, typed, ownCount, !undoable(subcommand));
         if (timing == null) {
             return true;
         }
@@ -61,13 +65,28 @@ public class ItemHpCommand implements TabExecutor {
             send(sender, "<red>Please hold the item you wish to edit!");
             return true;
         }
-        if (REMOVE.equals(subcommand)) {
-            remove(player, item, timing);
-        } else {
-            editAmount(player, item, new Edit(subcommand, args, timing));
-        }
+        run(player, item, new Edit(subcommand, typed, timing), oneItem);
         player.updateInventory();
         return true;
+    }
+
+    /**
+     * Runs the subcommand on the held item. Reducing changes one item of a stack, like using
+     * it does, unless the player typed {@value HeldStack#WHOLE_STACK} at the end.
+     */
+    private static void run(Player player, ItemStack item, Edit edit, boolean oneItem) {
+        if (REMOVE.equals(edit.subcommand())) {
+            remove(player, item, edit.timing());
+        } else if (oneItem) {
+            HeldStack.editOne(player, item, one -> editAmount(player, one, edit));
+        } else {
+            editAmount(player, item, edit);
+        }
+    }
+
+    /** Whether this is a reduce that changes one item of the stack: one without {@code stack} at the end. */
+    private static boolean reducesOneItem(String subcommand, String[] args) {
+        return REDUCE.equals(subcommand) && !HeldStack.asksForWholeStack(args);
     }
 
     /** The subcommand typed, or null when the sender was told it can't be run. */
@@ -99,23 +118,29 @@ public class ItemHpCommand implements TabExecutor {
     }
 
     /** Runs a subcommand that takes an amount, now or on a timer, telling the player why when it fails. */
-    private static void editAmount(Player player, ItemStack item, Edit edit) {
+    private static ItemEditor.Result editAmount(Player player, ItemStack item, Edit edit) {
         Integer amount = edit.args().length < 2 ? null : parse(edit.args()[1]);
         if (amount == null) {
             send(player, "<red>Please type in a valid number!");
-            return;
+            return ItemEditor.Result.INVALID_AMOUNT;
         }
         ItemEditor.Result result = edit.timing().isLater()
                 ? schedule(player, item, edit, amount)
                 : apply(getPlugin().getItemEditor().forCommand(player), item, edit.subcommand(), amount);
-        if (ItemEditor.Result.NO_HP.equals(result)) {
-            send(player, "<red>This item doesn't have HP!");
-        } else if (ItemEditor.Result.INVALID_AMOUNT.equals(result)) {
-            send(player, "<red>\"" + edit.args()[1] + "\" is out of range!");
-        }
+        reportFailure(player, result, edit.args()[1]);
         if (ItemEditor.Result.DONE.equals(result) && edit.timing().isTimed()) {
             int added = REDUCE.equals(edit.subcommand()) ? -amount : amount;
             LaterEdits.undoLater(player, item, edit.timing(), BuiltInTimerActions.ADD_HP, null, String.valueOf(-added));
+        }
+        return result;
+    }
+
+    /** Tells the player why an edit failed; says nothing when it worked. */
+    private static void reportFailure(Player player, ItemEditor.Result result, String typedAmount) {
+        if (ItemEditor.Result.NO_HP.equals(result)) {
+            send(player, "<red>This item doesn't have HP!");
+        } else if (ItemEditor.Result.INVALID_AMOUNT.equals(result)) {
+            send(player, "<red>\"" + typedAmount + "\" is out of range!");
         }
     }
 
@@ -179,7 +204,8 @@ public class ItemHpCommand implements TabExecutor {
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label,
                                       @NotNull String[] args) {
         if (args.length > 1) {
-            return timeSuggestions(sender, args);
+            List<String> times = timeSuggestions(sender, args);
+            return REDUCE.equalsIgnoreCase(args[0]) ? HeldStack.withWholeStack(times, args) : times;
         }
         return subcommandsFor(sender).stream().filter(name -> name.startsWith(args[0].toLowerCase(Locale.ROOT))).toList();
     }
