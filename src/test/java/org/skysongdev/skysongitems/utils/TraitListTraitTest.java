@@ -135,6 +135,20 @@ class TraitListTraitTest extends MockBukkitTest {
     }
 
     @Test
+    void listsAboveAHiddenSectionStillShareTheirLine() {
+        traitList("weapons", Map.of("position", "before function", "layout", "inline", "header", "Traits:", "weight", 2));
+        traitList("magic", Map.of("position", "before function", "categories", List.of("Magic"), "header", "Magic:",
+                "layout", "inline", "spacing", "sameline", "weight", 1));
+        ItemStack item = drawn("agile;warded;weapons;magic", Map.of());
+        ItemMeta meta = item.getItemMeta();
+        ItemData.from(meta).setDeletedLines("010");
+        item.setItemMeta(meta);
+
+        assertEquals(List.of("physical", "", "Traits: Agile | Magic: Warded", "", "skill"),
+                lore(ItemLoreRenderer.refresh(item)).subList(0, 5));
+    }
+
+    @Test
     void inlineEntriesShareLinesWrappedAt45Letters() {
         traitList("weapon_traits", Map.of("position", "after traits", "layout", "inline", "header", "Weapon traits:"));
         trait("vicious", "Weapon", "Vicious");
