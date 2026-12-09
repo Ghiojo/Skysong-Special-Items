@@ -42,7 +42,11 @@ public final class EditableComponents {
                 new WholeNumberComponent("max_damage", DataComponentTypes.MAX_DAMAGE, 1, Integer.MAX_VALUE),
                 new WholeNumberComponent("damage", DataComponentTypes.DAMAGE, 0, Integer.MAX_VALUE),
                 new WholeNumberComponent("repair_cost", DataComponentTypes.REPAIR_COST, 0, Integer.MAX_VALUE),
-                new EnchantableComponent()));
+                new EnchantableComponent(),
+                new ConsumableComponent(),
+                new FoodComponent(),
+                new EquippableComponent(),
+                new ToolComponent()));
     }
 
     private static Map<String, ItemRarity> rarities() {

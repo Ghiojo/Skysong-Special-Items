@@ -6,6 +6,7 @@ import org.bukkit.inventory.ItemStack;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 
 /**
@@ -38,10 +39,11 @@ public final class ComponentEditor {
      * Sets a component to the typed value, replacing any value it had.
      *
      * @param words the value as staff type it, one word per element
+     * @return a note for staff about anything else the change did, empty when there is none
      * @throws InvalidComponentValue when there is no such component or the value isn't one of its values
      */
-    public void set(ItemStack item, String componentId, List<String> words) {
-        component(componentId).set(item, words);
+    public Optional<String> set(ItemStack item, String componentId, List<String> words) {
+        return component(componentId).set(item, words);
     }
 
     /**
@@ -74,6 +76,23 @@ public final class ComponentEditor {
             }
         }
         return changed;
+    }
+
+    /**
+     * The list part of the component with this id, such as a consumable's effects.
+     *
+     * @throws InvalidComponentValue when there is no such component, or it has no list part
+     */
+    public ComponentEntries entries(String componentId) {
+        if (component(componentId) instanceof ComponentEntries entries) {
+            return entries;
+        }
+        throw new InvalidComponentValue(componentId + " has no entries; only "
+                + String.join(" and ", withEntries()) + " do.");
+    }
+
+    private List<String> withEntries() {
+        return components.all().stream().filter(ComponentEntries.class::isInstance).map(EditableComponent::name).toList();
     }
 
     /**
