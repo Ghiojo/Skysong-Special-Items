@@ -65,6 +65,12 @@ class ChargesCommandsTest extends MockBukkitTest {
         player.getInventory().setItemInMainHand(item);
     }
 
+    /** Holds a stack of three items at the current version, each with 2 of 5 charges. */
+    private void holdChargedStack() {
+        holdItem(true);
+        player.getInventory().getItemInMainHand().setAmount(3);
+    }
+
     private void lockAdding() {
         ItemStack item = player.getInventory().getItemInMainHand();
         ItemMeta meta = item.getItemMeta();
@@ -162,6 +168,39 @@ class ChargesCommandsTest extends MockBukkitTest {
 
         assertEquals("[SkysongItems] " + TimingArgs.STAFF_ONLY, nextMessage());
         assertFalse(ItemTimerStore.hasTimers(player.getInventory().getItemInMainHand().getPersistentDataContainer()));
+    }
+
+    @Test
+    void reduceTakesChargesOffOneItemOfAStack() {
+        holdChargedStack();
+
+        run(new ChargesCommand(), "reduce", "1");
+
+        assertEquals(1, player.getInventory().getItemInMainHand().getAmount());
+        assertEquals(1, heldCharges());
+        // Swords don't stack, so the two untouched ones land in separate slots.
+        assertEquals(2, player.getInventory().getItem(1).getPersistentDataContainer()
+                .get(ItemKeys.CHARGES, PersistentDataType.INTEGER));
+        assertEquals(2, player.getInventory().getItem(2).getPersistentDataContainer()
+                .get(ItemKeys.CHARGES, PersistentDataType.INTEGER));
+    }
+
+    @Test
+    void reduceEndingWithStackTakesChargesOffTheWholeStack() {
+        holdChargedStack();
+
+        run(new ChargesCommand(), "reduce", "1", "stack");
+
+        assertEquals(3, player.getInventory().getItemInMainHand().getAmount());
+        assertEquals(1, heldCharges());
+    }
+
+    @Test
+    void reduceOffersStackOnceTheAmountIsTyped() {
+        List<String> offered = new ChargesCommand().onTabComplete(player, new StubCommand(), "si",
+                new String[]{"reduce", "1", "st"});
+
+        assertEquals(List.of("stack"), offered);
     }
 
     @Test

@@ -6,6 +6,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.skysongdev.skysongitems.commands.HeldStack;
 import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.utils.Constants;
 
@@ -85,7 +86,8 @@ public class ChargesCommand implements TabExecutor {
     @Override
     public @Nullable List<String> onTabComplete(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         if (strings.length > 1) {
-            return timeSuggestions(commandSender, strings);
+            List<String> times = timeSuggestions(commandSender, strings);
+            return "reduce".equalsIgnoreCase(strings[0]) ? HeldStack.withWholeStack(times, strings) : times;
         }
         ArrayList<String> subcommands = new ArrayList<>();
         if (commandSender.hasPermission("skysongspecialitems.cit")) {

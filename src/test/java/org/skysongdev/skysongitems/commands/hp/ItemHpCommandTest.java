@@ -83,6 +83,30 @@ class ItemHpCommandTest extends MockBukkitTest {
     }
 
     @Test
+    void reducingAStackTakesTheHpOffOneItem() {
+        holdDamagedItem();
+        player.getInventory().getItemInMainHand().setAmount(2);
+
+        run("reduce", "2");
+
+        assertEquals(1, player.getInventory().getItemInMainHand().getAmount());
+        assertEquals(4, heldHp());
+        assertEquals(6, player.getInventory().getItem(1).getPersistentDataContainer()
+                .get(ItemKeys.ITEM_HP, PersistentDataType.INTEGER));
+    }
+
+    @Test
+    void reducingWithStackTakesTheHpOffTheWholeStack() {
+        holdDamagedItem();
+        player.getInventory().getItemInMainHand().setAmount(2);
+
+        run("reduce", "2", "stack");
+
+        assertEquals(2, player.getInventory().getItemInMainHand().getAmount());
+        assertEquals(4, heldHp());
+    }
+
+    @Test
     void aPlayerCannotRestoreTheHp() {
         holdDamagedItem();
 
