@@ -6,9 +6,13 @@ import org.bukkit.inventory.ItemStack;
 import java.util.List;
 import java.util.Optional;
 
-/** A component that is either on an item or not, such as {@code unbreakable}. It takes no value. */
+/**
+ * A component that is either on an item or not, such as {@code unbreakable}. It takes no value,
+ * or {@code on}, which is how {@code /si component view} shows it.
+ */
 public final class FlagComponent extends EditableComponent<Boolean> {
-    private static final String ON = "on";
+    /** How a flag on an item is shown. */
+    public static final String ON = "on";
     private final DataComponentType.NonValued flag;
 
     public FlagComponent(String id, DataComponentType.NonValued type) {
@@ -18,7 +22,7 @@ public final class FlagComponent extends EditableComponent<Boolean> {
 
     @Override
     public Boolean parse(List<String> words) {
-        if (!words.isEmpty()) {
+        if (words.size() > 1 || (words.size() == 1 && !ON.equalsIgnoreCase(words.get(0)))) {
             throw invalid();
         }
         return Boolean.TRUE;

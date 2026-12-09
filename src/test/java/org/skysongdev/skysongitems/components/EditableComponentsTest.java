@@ -83,6 +83,7 @@ class EditableComponentsTest extends MockBukkitTest {
             minimum_attack_charge | 2             | minimum_attack_charge takes a number from 0 to 1
             rarity                | legendary     | rarity takes common / uncommon / rare / epic
             unbreakable           | yes           | unbreakable takes no value
+            unbreakable           | on on         | unbreakable takes no value
             swing_animation       | spin          | swing_animation takes none / whack / stab, then optionally a duration in ticks
             use_effects           | speed=fast    | 'use_effects takes can_sprint=true|false speed=<0-1> vibrations=true|false'
             use_effects           | jump=true     | 'use_effects takes can_sprint=true|false speed=<0-1> vibrations=true|false'

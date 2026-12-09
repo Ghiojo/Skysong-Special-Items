@@ -56,6 +56,45 @@ class ComponentEditorTest extends MockBukkitTest {
     }
 
     @Test
+    void savedComponentsGoOnAnotherItemWithTheirEntries() {
+        ItemStack item = new ItemStack(Material.STICK);
+        editor.set(item, "max_stack_size", List.of("16"));
+        editor.set(item, "unbreakable", List.of());
+        editor.entries("consumable").addEntry(item, List.of("clear_all"));
+        ItemStack copy = new ItemStack(Material.STICK);
+
+        editor.apply(copy, editor.saved(item), warning -> { });
+
+        assertEquals(editor.changed(item), editor.changed(copy));
+        assertEquals(List.of("clear_all"), editor.entries("consumable").entries(copy));
+    }
+
+    @Test
+    void savedEntriesReplaceTheOnesTheItemHad() {
+        ItemStack copy = new ItemStack(Material.STICK);
+        editor.entries("consumable").addEntry(copy, List.of("teleport", "8"));
+        SavedComponents saved = new SavedComponents(Map.of("consumable", "seconds=1"),
+                Map.of("consumable", List.of("clear_all")), List.of());
+
+        editor.apply(copy, saved, warning -> { });
+
+        assertEquals(List.of("clear_all"), editor.entries("consumable").entries(copy));
+    }
+
+    @Test
+    void aSavedValueThatIsNotOneAnyMoreIsSkippedWithAWarning() {
+        ItemStack copy = new ItemStack(Material.STICK);
+        List<String> warnings = new ArrayList<>();
+        SavedComponents saved = new SavedComponents(Map.of("max_stack_size", "500", "rarity", "rare"), Map.of(), List.of());
+
+        editor.apply(copy, saved, warnings::add);
+
+        assertEquals(List.of("Skipped the saved max_stack_size component: max_stack_size takes a whole number from 1 to 99"),
+                warnings);
+        assertEquals(Map.of("rarity", "rare"), editor.changed(copy));
+    }
+
+    @Test
     void anUnknownComponentIsRefused() {
         ItemStack item = new ItemStack(Material.STICK);
 

@@ -3,11 +3,13 @@ package org.skysongdev.skysongitems.components;
 import io.papermc.paper.datacomponent.DataComponentType;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.Consumer;
 
 /**
  * Sets, resets and removes the editable vanilla components of an item, the one write path for
@@ -76,6 +78,54 @@ public final class ComponentEditor {
             }
         }
         return changed;
+    }
+
+    /** What {@link #changed} shows, kept so that {@link #apply} can put it on another item. */
+    public SavedComponents saved(ItemStack item) {
+        Map<String, String> values = new LinkedHashMap<>();
+        Map<String, List<String>> entries = new LinkedHashMap<>();
+        List<String> removed = new ArrayList<>();
+        changed(item).forEach((id, value) -> {
+            if (REMOVED.equals(value)) {
+                removed.add(id);
+                return;
+            }
+            values.put(id, value);
+            if (component(id) instanceof ComponentEntries list && !list.entries(item).isEmpty()) {
+                entries.put(id, list.entries(item));
+            }
+        });
+        return new SavedComponents(values, entries, removed);
+    }
+
+    /**
+     * Puts saved components on an item: the values first, then their entries, then the
+     * removals. A value or entry that isn't one any more, such as a saved item edited by hand,
+     * is skipped with a warning and the rest still applied.
+     *
+     * @param warnings told about each part that was skipped and why
+     */
+    public void apply(ItemStack item, SavedComponents saved, Consumer<String> warnings) {
+        saved.values().forEach((id, value) -> tryTo(warnings, id, () -> setWithoutEntries(item, id, value)));
+        saved.entries().forEach((id, list) -> list.forEach(entry ->
+                tryTo(warnings, id, () -> entries(id).addEntry(item, ComponentYaml.words(entry)))));
+        saved.removed().forEach(id -> tryTo(warnings, id, () -> remove(item, id)));
+    }
+
+    /** Sets a saved value; its entries are added after, so any the item already had are cleared. */
+    private void setWithoutEntries(ItemStack item, String componentId, String value) {
+        set(item, componentId, ComponentYaml.words(value));
+        if (component(componentId) instanceof ComponentEntries list) {
+            list.clearEntries(item);
+        }
+    }
+
+    private static void tryTo(Consumer<String> warnings, String componentId, Runnable edit) {
+        try {
+            edit.run();
+        } catch (InvalidComponentValue e) {
+            warnings.accept("Skipped the saved " + componentId + " component: " + e.getMessage());
+        }
     }
 
     /**
