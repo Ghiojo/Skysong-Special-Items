@@ -6,6 +6,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.skysongdev.skysongitems.apiimpl.SkysongItemsApiImpl;
+import org.skysongdev.skysongitems.components.ComponentEditor;
+import org.skysongdev.skysongitems.components.EditableComponents;
 import org.skysongdev.skysongitems.commands.SkysongItemsCommand;
 import org.skysongdev.skysongitems.commands.transform.TransformCommand;
 import org.skysongdev.skysongitems.commands.lore.LoreSection;
@@ -56,6 +58,7 @@ public class SkysongItems extends JavaPlugin {
     private final TraitRegistry traitRegistry = new TraitRegistry();
     private final TagRegistry tagRegistry = new TagRegistry();
     private final ItemEditor itemEditor = new ItemEditor(tagRegistry, traitRegistry);
+    private final ComponentEditor componentEditor = new ComponentEditor(EditableComponents.builtIn());
     private RegistryLoader registryLoader;
     private final MaterialPermissions materialPermissions = new MaterialPermissions();
     private MiniMessage miniMessage = MiniMessage.miniMessage();
@@ -178,6 +181,11 @@ public class SkysongItems extends JavaPlugin {
     /** Changes items' charges, tags and traits. */
     public ItemEditor getItemEditor() {
         return itemEditor;
+    }
+
+    /** Sets, resets and removes items' vanilla components, such as max_stack_size. */
+    public ComponentEditor getComponentEditor() {
+        return componentEditor;
     }
 
     /** The permissions needed to use items, by material id, from materials.yml. */

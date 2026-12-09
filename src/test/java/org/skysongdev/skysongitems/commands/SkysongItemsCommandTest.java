@@ -13,8 +13,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.command.ConsoleCommandSenderMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
-import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.commands.books.BookCommand;
+import org.skysongdev.skysongitems.commands.components.ComponentCommand;
 import org.skysongdev.skysongitems.commands.charges.ChargesCommand;
 import org.skysongdev.skysongitems.commands.custommodeldata.CustomModelDataCommand;
 import org.skysongdev.skysongitems.commands.lore.ExtraLoreCommand;
@@ -48,13 +48,15 @@ class SkysongItemsCommandTest extends MockBukkitTest {
     private static final String ITEM_EDIT_PERMISSION = "skysongspecialitems.cit";
     private static final List<String> ALL_SUBCOMMAND_NAMES = List.of(
             "disable", "dis", "book", "updatelore", "tag", "trait", "prop", "property", "details", "update", "reload",
-            "rename", "charges", "hp", "loaditem", "saveitem", "setmodel", "cmd", "furniture", "ceid", "transform", "timer", "extralore");
+            "rename", "charges", "hp", "loaditem", "saveitem", "setmodel", "cmd", "furniture", "ceid", "transform", "timer", "extralore",
+            "component", "comp");
     /** Subcommands anyone may run, in registration order; every other one needs the item edit permission. */
     private static final List<String> SUBCOMMANDS_WITHOUT_PERMISSION = List.of("book", "trait", "prop", "property", "details", "update");
 
     /** Subcommands whose handlers act on the sender's own player and inventory. */
     private static final List<String> PLAYER_ONLY_SUBCOMMANDS = List.of(
-            "disable", "updatelore", "tag", "details", "update", "reload", "rename", "charges", "hp", "cmd", "furniture", "timer", "extralore");
+            "disable", "updatelore", "tag", "details", "update", "reload", "rename", "charges", "hp", "cmd", "furniture", "timer", "extralore",
+            "component");
 
     private final RecordingTraitsCommand traitsCommand = new RecordingTraitsCommand();
     private final RecordingUpdateItem updateItem = new RecordingUpdateItem();
@@ -118,7 +120,8 @@ class SkysongItemsCommandTest extends MockBukkitTest {
                 Arguments.of("furniture", FurnitureIdCommand.class),
                 Arguments.of("ceid", FurnitureIdCommand.class),
                 Arguments.of("timer", TimerCommand.class),
-                Arguments.of("extralore", ExtraLoreCommand.class));
+                Arguments.of("extralore", ExtraLoreCommand.class),
+                Arguments.of("comp", ComponentCommand.class));
     }
 
     @ParameterizedTest
