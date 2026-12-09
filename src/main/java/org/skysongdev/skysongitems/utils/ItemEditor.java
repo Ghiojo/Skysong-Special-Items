@@ -429,9 +429,9 @@ public final class ItemEditor {
     }
 
     /**
-     * Adds a registered trait to the item. For a printable trait, each of
-     * its value tags is set to its type's empty value (0, 0.0, false or an empty
-     * text), replacing any value already there.
+     * Adds a registered trait to the item. Each of its value tags the item doesn't
+     * have yet gets its type's empty value (0, 0.0, false or an empty text); a value
+     * already there is kept.
      *
      * @return {@link Result#UNKNOWN_TRAIT} for an unregistered trait,
      *         {@link Result#ALREADY_PRESENT} when the item has it, otherwise {@link Result#DONE}
@@ -454,7 +454,9 @@ public final class ItemEditor {
         if (effects.initialiseValueTags()) {
             for (String valueTag : traits.get(traitId).getValueTags()) {
                 NamespacedKey key = ItemKeys.named(valueTag);
-                TagValues.writeEmpty(container, key, tags.getType(key));
+                if (!container.has(key)) {
+                    TagValues.writeEmpty(container, key, tags.getType(key));
+                }
             }
         }
         saveAndRedraw(item, meta);

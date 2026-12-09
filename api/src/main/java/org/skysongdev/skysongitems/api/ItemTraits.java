@@ -35,8 +35,9 @@ public interface ItemTraits {
     boolean has(@Nullable ItemStack item, String traitId);
 
     /**
-     * Adds a trait to the item, like {@code /si trait add}. A printable trait's
-     * value tags are set to their empty value (0, false or an empty text). The trait stays
+     * Adds a trait to the item, like {@code /si trait add}. Each of the trait's value
+     * tags the item doesn't have yet gets its empty value (0, false or an empty text);
+     * a value already there is kept. The trait stays
      * for good: a removal set up by {@link #addFor} is cancelled.
      *
      * @param holder the player holding the item, named in the change events; may be null
