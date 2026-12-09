@@ -4,7 +4,6 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.Weapon;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * {@code weapon}: durability the item loses per hit and how long a hit disables a shield, typed
@@ -22,7 +21,7 @@ public final class WeaponComponent extends ValuedComponent<Weapon> {
 
     @Override
     public Weapon parse(List<String> words) {
-        NamedValues values = NamedValues.read(words, Set.copyOf(KEYS), this::invalid);
+        NamedValues values = NamedValues.read(KEYS, words, this::invalid);
         Weapon.Builder builder = Weapon.weapon();
         values.wholeNumber(DAMAGE_PER_ATTACK, 0, Integer.MAX_VALUE, builder::itemDamagePerAttack);
         values.decimal(DISABLE_BLOCKING, 0, MAX_DISABLE_SECONDS, builder::disableBlockingForSeconds);

@@ -53,6 +53,10 @@ class EditableComponentsTest extends MockBukkitTest {
             damage                     | 10                    | 10
             repair_cost                | 3                     | 3
             enchantable                | 15                    | 15
+            consumable                 | seconds=0.8 animation=drink | seconds=0.8 animation=drink sound=minecraft:entity.generic.eat particles=true
+            food                       | nutrition=6 saturation=7.2  | nutrition=6 saturation=7.2 always_eat=false
+            equippable                 | slot=head asset=skysong:crown | slot=head asset=skysong:crown sound=minecraft:item.armor.equip_generic dispensable=true swappable=true damage_on_hurt=true equip_on_interact=false shearable=false shear_sound=minecraft:item.shears.snip
+            tool                       | speed=2 damage_per_block=0  | speed=2 damage_per_block=0 creative_destroy=true
             """)
     void eachComponentShowsItsValueTheWayItIsTyped(String componentId, String typed, String shown) {
         assertEquals(shown, setAndShow(componentId, typed));
@@ -83,6 +87,7 @@ class EditableComponentsTest extends MockBukkitTest {
             use_effects           | speed=fast    | 'use_effects takes can_sprint=true|false speed=<0-1> vibrations=true|false'
             use_effects           | jump=true     | 'use_effects takes can_sprint=true|false speed=<0-1> vibrations=true|false'
             damage_type           | not:a_type    | damage_type takes a damage type id such as minecraft:magic
+            equippable            | asset=skysong:crown | 'equippable takes slot=<head|chest|legs|feet|body|saddle|mainhand|offhand> and optionally asset= sound= overlay= shear_sound= (ids), dispensable= swappable= damage_on_hurt= equip_on_interact= shearable= (true|false), entities=<type,type>'
             """)
     void aValueTheComponentDoesNotTakeIsRefusedSayingWhatItTakes(String componentId, String typed, String message) {
         assertEquals(message, refusal(componentId, typed));
@@ -96,6 +101,6 @@ class EditableComponentsTest extends MockBukkitTest {
     @Test
     void componentsAreFoundIgnoringCase() {
         assertEquals("max_stack_size", components.find("MAX_STACK_SIZE").orElseThrow().name());
-        assertEquals(19, components.ids().size());
+        assertEquals(23, components.ids().size());
     }
 }

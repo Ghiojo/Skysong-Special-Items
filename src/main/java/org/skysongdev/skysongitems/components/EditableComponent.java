@@ -69,10 +69,25 @@ public abstract class EditableComponent<T> {
     /**
      * Reads the typed value and puts it on the item.
      *
+     * @return a note for staff about anything else the change did, empty when there is none
      * @throws InvalidComponentValue when the words aren't a value of this component
      */
-    public final void set(ItemStack item, List<String> words) {
-        write(item, parse(words));
+    public final Optional<String> set(ItemStack item, List<String> words) {
+        write(item, keepingWhatTheItemHas(item, parse(words)));
+        return afterSet(item);
+    }
+
+    /**
+     * The typed value with anything of the item's current value that typing it doesn't
+     * replace, such as a component's list entries. The typed value as it is by default.
+     */
+    protected T keepingWhatTheItemHas(ItemStack item, T typed) {
+        return typed;
+    }
+
+    /** Anything else a change needs once the value is on the item, with a note saying what was done. */
+    protected Optional<String> afterSet(ItemStack item) {
+        return Optional.empty();
     }
 
     /** The item's value as text, empty when the item has none. */

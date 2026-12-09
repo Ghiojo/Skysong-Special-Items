@@ -1,10 +1,12 @@
 package org.skysongdev.skysongitems.components;
 
+import net.kyori.adventure.key.Key;
+
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
@@ -27,7 +29,7 @@ final class NamedValues {
      *
      * @param invalid the error for any mistake, which says what the component takes
      */
-    static NamedValues read(List<String> words, Set<String> keys, Supplier<InvalidComponentValue> invalid) {
+    static NamedValues read(Collection<String> keys, List<String> words, Supplier<InvalidComponentValue> invalid) {
         Map<String, String> typed = new HashMap<>();
         for (String word : words) {
             int equals = word.indexOf('=');
@@ -54,6 +56,21 @@ final class NamedValues {
         String word = typed.get(key);
         if (word != null) {
             use.accept(Values.wholeNumber(word, min, max).orElseThrow(invalid));
+        }
+    }
+
+    /** Hands on the typed word itself, for values checked by the component. */
+    void word(String key, Consumer<String> use) {
+        String word = typed.get(key);
+        if (word != null) {
+            use.accept(word);
+        }
+    }
+
+    void key(String key, Consumer<Key> use) {
+        String word = typed.get(key);
+        if (word != null) {
+            use.accept(Values.key(word).orElseThrow(invalid));
         }
     }
 

@@ -81,6 +81,28 @@ class ComponentCommandTest extends MockBukkitTest {
     }
 
     @Test
+    void entriesAreAddedListedAndShownInView() {
+        run("entry", "add", "consumable", "apply", "speed", "30");
+        assertEquals("[SkysongItems] Added to consumable: apply speed 30 1 chance=1", nextMessage());
+
+        run("view");
+
+        assertEquals("[SkysongItems] Components changed on this item:", nextMessage());
+        assertEquals(" - consumable: seconds=1.6 animation=eat sound=minecraft:entity.generic.eat particles=true",
+                nextMessage());
+        assertEquals("     1. apply speed 30 1 chance=1", nextMessage());
+    }
+
+    @Test
+    void settingFoodSaysAConsumableWasAdded() {
+        run("set", "food", "nutrition=4");
+
+        assertEquals("[SkysongItems] food set to nutrition=4 saturation=0 always_eat=false.", nextMessage());
+        assertEquals("Food only works on consumable items, so a default consumable was added (1.6 seconds, eat).",
+                nextMessage());
+    }
+
+    @Test
     void viewOnAnUnchangedItemSaysSo() {
         run("view");
 
@@ -99,8 +121,8 @@ class ComponentCommandTest extends MockBukkitTest {
     void aMissingComponentShowsTheUsage() {
         run("set");
 
-        assertEquals("[SkysongItems] Usage: /si component (set|reset|remove) (component) [value] | view | list",
-                nextMessage());
+        assertEquals("[SkysongItems] Usage: /si component (set|reset|remove) (component) [value] | view | list"
+                + " | entry (add|remove|list) (component) ...", nextMessage());
     }
 
     @Test
@@ -118,6 +140,8 @@ class ComponentCommandTest extends MockBukkitTest {
         assertEquals(List.of("stab"), complete("set", "swing_animation", "st"));
         assertEquals(List.of("vibrations="), complete("set", "use_effects", "speed=0.5", "v"));
         assertEquals(List.of(), complete("view", ""));
+        assertEquals(List.of("consumable"), complete("entry", "add", "con"));
+        assertEquals(List.of("teleport"), complete("entry", "add", "consumable", "tel"));
     }
 
     private List<String> complete(String... args) {

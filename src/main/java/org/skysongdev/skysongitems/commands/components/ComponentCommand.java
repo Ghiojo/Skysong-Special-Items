@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.skysongdev.skysongitems.components.ComponentEditor;
+import org.skysongdev.skysongitems.components.ComponentEntries;
 import org.skysongdev.skysongitems.components.EditableComponent;
 import org.skysongdev.skysongitems.components.InvalidComponentValue;
 import org.skysongdev.skysongitems.utils.Constants;
@@ -31,6 +32,8 @@ import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
  *     <li>{@code remove <component>} takes it off, even one the material has by default</li>
  *     <li>{@code view} lists the components the item has changed from its material's default</li>
  *     <li>{@code list} lists the components this command edits and what each takes</li>
+ *     <li>{@code entry (add|remove|list) <component> ...} edits a component's list, such as a consumable's
+ *     effects; see {@link ComponentEntryEdits}</li>
  * </ul>
  */
 public class ComponentCommand implements TabExecutor {
@@ -39,8 +42,10 @@ public class ComponentCommand implements TabExecutor {
     private static final String REMOVE = "remove";
     private static final String VIEW = "view";
     private static final String LIST = "list";
-    private static final List<String> ACTIONS = List.of(SET, RESET, REMOVE, VIEW, LIST);
-    private static final String USAGE = "Usage: /si component (set|reset|remove) (component) [value] | view | list";
+    private static final String ENTRY = "entry";
+    private static final List<String> ACTIONS = List.of(SET, RESET, REMOVE, VIEW, LIST, ENTRY);
+    private static final String USAGE = "Usage: /si component (set|reset|remove) (component) [value] | view | list"
+            + " | entry (add|remove|list) (component) ...";
 
     private final Supplier<ComponentEditor> editor;
 
@@ -78,22 +83,26 @@ public class ComponentCommand implements TabExecutor {
         }
         String componentId = args[1].toLowerCase(Locale.ROOT);
         try {
-            String done = switch (action) {
+            List<String> done = switch (action) {
                 case SET -> set(item, componentId, Arrays.asList(args).subList(2, args.length));
-                case RESET -> reset(item, componentId);
-                default -> remove(item, componentId);
+                case RESET -> List.of(reset(item, componentId));
+                case REMOVE -> List.of(remove(item, componentId));
+                default -> ComponentEntryEdits.run(editor.get(), item, Arrays.copyOfRange(args, 1, args.length));
             };
             player.getInventory().setItemInMainHand(item);
-            send(player, "<green>" + escape(done));
+            send(player, "<green>" + escape(done.get(0)));
+            done.subList(1, done.size()).forEach(line -> player.sendMessage(MiniMessage.miniMessage()
+                    .deserialize("<gray>" + escape(line))));
         } catch (InvalidComponentValue e) {
             send(player, "<red>" + escape(e.getMessage()));
         }
     }
 
-    private String set(ItemStack item, String componentId, List<String> words) {
-        editor.get().set(item, componentId, words);
+    private List<String> set(ItemStack item, String componentId, List<String> words) {
+        Optional<String> note = editor.get().set(item, componentId, words);
         Optional<String> value = editor.get().component(componentId).describeOn(item);
-        return componentId + " set" + value.filter(text -> !text.isEmpty()).map(text -> " to " + text).orElse("") + ".";
+        String done = componentId + " set" + value.filter(text -> !text.isEmpty()).map(text -> " to " + text).orElse("") + ".";
+        return note.map(text -> List.of(done, text)).orElse(List.of(done));
     }
 
     private String reset(ItemStack item, String componentId) {
@@ -113,8 +122,18 @@ public class ComponentCommand implements TabExecutor {
             return;
         }
         send(player, "Components changed on this item:");
-        changed.forEach((id, value) -> player.sendMessage(MiniMessage.miniMessage()
-                .deserialize("<gray> - <gold>" + id + "<gray>: " + escape(value))));
+        changed.forEach((id, value) -> {
+            player.sendMessage(MiniMessage.miniMessage().deserialize("<gray> - <gold>" + id + "<gray>: " + escape(value)));
+            if (editor.get().component(id) instanceof ComponentEntries entries) {
+                showEntries(player, entries.entries(item));
+            }
+        });
+    }
+
+    private static void showEntries(Player player, List<String> entries) {
+        for (int i = 0; i < entries.size(); i++) {
+            player.sendMessage(MiniMessage.miniMessage().deserialize("<gray>     " + (i + 1) + ". " + escape(entries.get(i))));
+        }
     }
 
     private void list(CommandSender sender) {
@@ -140,6 +159,10 @@ public class ComponentCommand implements TabExecutor {
             return startingWith(ACTIONS, args[0]);
         }
         String action = args[0].toLowerCase(Locale.ROOT);
+        if (ENTRY.equals(action)) {
+            return startingWith(ComponentEntryEdits.complete(editor.get(), Arrays.copyOfRange(args, 1, args.length)),
+                    args[args.length - 1]);
+        }
         if (VIEW.equals(action) || LIST.equals(action) || !ACTIONS.contains(action)) {
             return List.of();
         }

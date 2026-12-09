@@ -4,7 +4,6 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.UseEffects;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * {@code use_effects}: how the player moves while using the item, typed as named values such as
@@ -22,7 +21,7 @@ public final class UseEffectsComponent extends ValuedComponent<UseEffects> {
 
     @Override
     public UseEffects parse(List<String> words) {
-        NamedValues values = NamedValues.read(words, Set.copyOf(KEYS), this::invalid);
+        NamedValues values = NamedValues.read(KEYS, words, this::invalid);
         UseEffects.Builder builder = UseEffects.useEffects();
         values.bool(CAN_SPRINT, builder::canSprint);
         values.decimal(SPEED, 0, 1, builder::speedMultiplier);

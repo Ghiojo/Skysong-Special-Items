@@ -4,7 +4,6 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.AttackRange;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * {@code attack_range}: the item's reach in blocks, typed as named values such as
@@ -28,7 +27,7 @@ public final class AttackRangeComponent extends ValuedComponent<AttackRange> {
 
     @Override
     public AttackRange parse(List<String> words) {
-        NamedValues values = NamedValues.read(words, Set.copyOf(KEYS), this::invalid);
+        NamedValues values = NamedValues.read(KEYS, words, this::invalid);
         AttackRange.Builder builder = AttackRange.attackRange();
         values.decimal(MIN, 0, MAX_REACH, builder::minReach);
         values.decimal(MAX, 0, MAX_REACH, builder::maxReach);
