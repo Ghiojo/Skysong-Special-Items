@@ -81,26 +81,32 @@ final class LoreLayout {
      * Adds the blocks above the section and returns how the section meets the last one. A
      * same-line block shares a line with the block before it, and the last block's own
      * spacing says how the section meets it, the section going on from a same-line block's
-     * last line.
+     * last line. Blocks meet each other the same way whether or not the section is shown.
      */
     private static Gap addAbove(List<Paragraph> paragraphs, LoreInserts inserts, int index, boolean shown) {
         Gap towardNext = Gap.PARAGRAPH;
         if (index < SECTIONS.length) {
             boolean first = true;
             for (LoreBlock block : inserts.at(ExtraLorePosition.above(SECTIONS[index]))) {
-                Gap gap = !first && shown && block.isSameLine() ? Gap.of(block) : towardNext.withoutSharedLine();
+                Gap gap = !first && block.isSameLine() ? Gap.of(block) : towardNext.withoutSharedLine();
                 paragraphs.add(Paragraph.of(block, gap));
-                towardNext = shown ? Gap.of(block) : Gap.PARAGRAPH;
+                towardNext = Gap.of(block);
                 first = false;
             }
         }
-        return towardNext;
+        return shown ? towardNext : Gap.PARAGRAPH;
     }
 
+    /**
+     * Adds the blocks below the section. The first meets the section only when it is shown;
+     * the others meet the block before them either way.
+     */
     private static void addBelow(List<Paragraph> paragraphs, LoreInserts inserts, int index, boolean shown) {
         if (index < SECTIONS.length) {
+            boolean meetsSomething = shown;
             for (LoreBlock block : inserts.at(ExtraLorePosition.below(SECTIONS[index]))) {
-                paragraphs.add(Paragraph.of(block, shown ? Gap.of(block) : Gap.PARAGRAPH));
+                paragraphs.add(Paragraph.of(block, meetsSomething ? Gap.of(block) : Gap.PARAGRAPH));
+                meetsSomething = true;
             }
         }
     }
