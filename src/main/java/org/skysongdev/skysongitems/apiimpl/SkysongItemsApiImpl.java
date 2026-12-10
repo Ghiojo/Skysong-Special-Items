@@ -26,7 +26,7 @@ import org.skysongdev.skysongitems.transform.ItemTransformer;
  */
 public final class SkysongItemsApiImpl implements SkysongItemsApi {
     /** The API version this implementation provides. See {@link SkysongItemsApi#apiVersion()}. */
-    public static final String API_VERSION = "1.25.0";
+    public static final String API_VERSION = "1.26.0";
 
     private final ItemAccess held;
     private final ItemAccess detached;

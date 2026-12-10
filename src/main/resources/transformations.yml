@@ -14,6 +14,10 @@
 #     keep: [broken]                             # optional: tags and traits this transform also keeps
 #     keep_components: [max_damage, damage]      # optional: vanilla components (as /si component names them)
 #                                                # that stay as the held item has them
+#     parts: [name, lore, furniture]             # optional: take only these parts of the new form; the rest
+#                                                # stays. Parts: name, physical, functional, skill, lore,
+#                                                # traits, tags, tag:<id>, charges, hp, permission, model,
+#                                                # furniture (the CraftEngine id), cmd, material
 #   moon_blade_night:
 #     to: weapons/moon_blade_day
 transformations: {}

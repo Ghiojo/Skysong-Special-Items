@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * A parsed description of a SkysongItems item, which creates items from it as often as
@@ -54,4 +55,13 @@ public interface ItemTemplate {
      * @since 1.23.0
      */
     @NotNull Map<String, String> components();
+
+    /**
+     * The CraftEngine id, such as a furniture's, that every item {@link #create()} makes
+     * carries while CraftEngine is installed, as {@code /si furniture} sets it, for example
+     * {@code skysong:oak_table}. Empty when the saved item has none.
+     *
+     * @since 1.26.0
+     */
+    @NotNull Optional<String> furnitureId();
 }

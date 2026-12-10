@@ -5,6 +5,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.apiimpl.SkysongItemsApiImpl;
 import org.skysongdev.skysongitems.components.ComponentEditor;
 import org.skysongdev.skysongitems.components.EditableComponents;
@@ -230,10 +231,7 @@ public class SkysongItems extends JavaPlugin {
         }
         saveDefaultConfig();
 
-        if (SoftDependency.isInstalled(getServer().getPluginManager(), SoftDependency.CRAFT_ENGINE,
-                "/si furniture", getLogger())) {
-            craftEngine = new CraftEngineIntegration();
-        }
+        craftEngine = openCraftEngine();
 
         bookQueries = BookQueries.onWorkerThread(this, this::getBookRepository);
         InitializeDatabase(() -> { });
@@ -252,7 +250,7 @@ public class SkysongItems extends JavaPlugin {
         getServer().getPluginManager().registerEvents(itemTimers, this);
         getCommand("timers").setExecutor(new PlayerTimersCommand(itemTimers, this::getTimerDescriptions));
         itemTransformer = new ItemTransformer(this::getTransformations, tagRegistry, traitRegistry, this::syncPermissionItems,
-                updater::upgrade);
+                updater::upgrade, this::getCraftEngine);
         getCommand("transform").setExecutor(new TransformCommand(itemTransformer, this::getTransformations));
         timerActions.register(new TransformTimerAction(itemTransformer, timerClocks));
         for (LoreSection section : LoreSection.values()) {
@@ -315,6 +313,12 @@ public class SkysongItems extends JavaPlugin {
         if (database != null) {
             database.close();
         }
+    }
+
+    /** The CraftEngine integration, or null when CraftEngine is not installed. Tests replace it. */
+    protected @Nullable CraftEngineItemIds openCraftEngine() {
+        return SoftDependency.isInstalled(getServer().getPluginManager(), SoftDependency.CRAFT_ENGINE,
+                "/si furniture", getLogger()) ? new CraftEngineIntegration() : null;
     }
 
     /**

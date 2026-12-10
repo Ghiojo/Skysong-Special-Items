@@ -35,6 +35,8 @@ import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
  */
 public final class ItemTemplateRepository {
     private static final String EXTENSION = ".yml";
+    /** The saved item's CraftEngine id, as /si furniture sets it. */
+    private static final String FURNITURE = "furniture";
     /** One or more lowercase names joined by {@code /}, so a folder can never leave GeneratedItems. */
     private static final Pattern FOLDER = Pattern.compile("[a-z0-9_-]+(/[a-z0-9_-]+)*");
     /** One lowercase name, the same characters as a folder, so a file name can't add folders. */
@@ -190,7 +192,8 @@ public final class ItemTemplateRepository {
                 .withCustomModelData(customModelData)
                 .withTimers(TimerTemplateYaml.read(yaml, file.getName(), getPlugin().getLogger()))
                 .withComponents(ComponentYaml.read(yaml.getConfigurationSection(ComponentYaml.SECTION),
-                        getPlugin().getComponentEditor().components()));
+                        getPlugin().getComponentEditor().components()))
+                .withFurnitureId(yaml.getString(FURNITURE));
 
         if(type.equals(Material.PLAYER_HEAD.toString())) {
             String id = yaml.getString("id", "");
@@ -239,6 +242,7 @@ public final class ItemTemplateRepository {
             writeCustomModelData(yaml, item.getCustomModelData());
         }
         TimerTemplateYaml.write(yaml, item.getTimers());
+        yaml.set(FURNITURE, item.getFurnitureId());
         if (!item.getComponents().isEmpty()) {
             yaml.createSection(ComponentYaml.SECTION, ComponentYaml.write(item.getComponents(), getPlugin().getComponentEditor().components()));
         }

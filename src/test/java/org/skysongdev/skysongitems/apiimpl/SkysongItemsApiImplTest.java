@@ -19,6 +19,7 @@ import org.skysongdev.skysongitems.utils.TraitRegistry;
 import org.skysongdev.skysongitems.utils.TagRegistry;
 
 import java.time.Clock;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -73,7 +74,7 @@ class SkysongItemsApiImplTest extends MockBukkitTest {
         TraitRegistry traits = new TraitRegistry();
         Updater updater = new Updater();
         ItemTransformer transformer = new ItemTransformer(TransformationRules::empty, tags, traits, ignored -> { },
-                updater::upgrade);
+                updater::upgrade, Optional::empty);
         return new SkysongItemsApiImpl(new ItemAccessImpl.Writers(tags, traits, new ItemEditor(tags, traits),
                 new ComponentEditor(EditableComponents.builtIn()), new TimerClocks(new RealTimeClock(Clock.systemUTC())),
                 new TimerActions()), updater, transformer);

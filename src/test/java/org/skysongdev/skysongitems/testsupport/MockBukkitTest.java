@@ -2,12 +2,14 @@ package org.skysongdev.skysongitems.testsupport;
 
 import org.bukkit.plugin.InvalidDescriptionException;
 import org.bukkit.plugin.PluginDescriptionFile;
+import org.jetbrains.annotations.Nullable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.plugin.PluginManagerMock;
 import org.skysongdev.skysongitems.SkysongItems;
+import org.skysongdev.skysongitems.integration.CraftEngineItemIds;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -39,8 +41,14 @@ public abstract class MockBukkitTest {
      * does, but with its books in an in-memory database (see {@link TestSkysongItems}).
      */
     protected SkysongItems loadTestPlugin() {
+        return loadTestPlugin(null);
+    }
+
+    /** Loads and enables the plugin as {@link #loadTestPlugin()} does, with this stand-in for CraftEngine. */
+    protected SkysongItems loadTestPlugin(@Nullable CraftEngineItemIds craftEngine) {
         PluginManagerMock plugins = server.getPluginManager();
-        SkysongItems plugin = (SkysongItems) plugins.loadPlugin(TestSkysongItems.class, pluginDescription(), new Object[0]);
+        TestSkysongItems plugin = (TestSkysongItems) plugins.loadPlugin(TestSkysongItems.class, pluginDescription(), new Object[0]);
+        plugin.useCraftEngine(craftEngine);
         // MockBukkit.loadWith leaves out the permissions plugin.yml declares, so they are added here.
         plugins.addPermissions(plugin.getDescription().getPermissions());
         plugins.enablePlugin(plugin);

@@ -126,6 +126,13 @@ public record ItemPart(Kind kind, @Nullable String tagId) {
                 copy.copyItemModel();
             }
         },
+        /** The CraftEngine id, such as a furniture's; removed when the new form has none. */
+        FURNITURE("furniture") {
+            @Override
+            void copy(PartCopy copy, ItemPart part) {
+                // Done by PartCopy.copyFurnitureId on the finished stack, as CraftEngine makes a new one.
+            }
+        },
         /** The custom model data. */
         CMD("cmd") {
             @Override
