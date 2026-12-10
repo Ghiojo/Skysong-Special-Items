@@ -6,6 +6,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.components.SavedComponents;
 import org.skysongdev.skysongitems.timer.ItemTimerStore;
 import org.skysongdev.skysongitems.timer.TimerTemplate;
@@ -30,6 +31,7 @@ public class SkysongItem {
     private CustomModelData customModelData;
     private SavedComponents components = SavedComponents.NONE;
     private List<TimerTemplate> timers = List.of();
+    private @Nullable String furnitureId;
 
     public SkysongItem(String name, ArrayList<String> lore, String type, NamespacedKey itemModel, String deleted, String traits, Map<NamespacedKey, String> tagValues) {
         this.name = name;
@@ -54,6 +56,19 @@ public class SkysongItem {
         this.customModelData = other.customModelData;
         this.timers = other.timers;
         this.components = other.components;
+        this.furnitureId = other.furnitureId;
+    }
+
+    /** Returns a copy of this item that makes items with this CraftEngine furniture id, or none for null. */
+    public SkysongItem withFurnitureId(@Nullable String furnitureId) {
+        SkysongItem copy = new SkysongItem(this);
+        copy.furnitureId = furnitureId;
+        return copy;
+    }
+
+    /** The CraftEngine id, such as a furniture's, that items made from this one carry; null for none. */
+    public @Nullable String getFurnitureId() {
+        return furnitureId;
     }
 
     /** Returns a copy of this item that starts these timers on every item made from it. */
@@ -111,6 +126,7 @@ public class SkysongItem {
         // Saved as spans, never dates: each item made from this one starts its own clock.
         this.timers = TimerTemplate.allOf(ItemTimerStore.read(dataContainer));
         this.components = getPlugin().getComponentEditor().saved(item);
+        this.furnitureId = getPlugin().getCraftEngine().flatMap(craftEngine -> craftEngine.idOf(item)).orElse(null);
     }
 
     public String getName() {

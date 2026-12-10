@@ -14,18 +14,22 @@ import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.Nullable;
+import org.skysongdev.skysongitems.integration.CraftEngineItemIds;
 import org.skysongdev.skysongitems.timer.ItemTimer;
 import org.skysongdev.skysongitems.timer.ItemTimerStore;
 import org.skysongdev.skysongitems.timer.TimerOrigin;
 import org.skysongdev.skysongitems.timer.TimerTemplate;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
 /** Builds item stacks from {@link SkysongItem} templates. */
 public final class ItemFactory {
+    private static boolean warnedWithoutCraftEngine;
+
     private ItemFactory() {
     }
 
@@ -42,13 +46,34 @@ public final class ItemFactory {
      * now when they are on the origin's clock.
      */
     public static ItemStack create(SkysongItem template, @Nullable TimerOrigin origin) {
-        ItemStack item = build(template);
+        ItemStack item = withFurnitureId(build(template), template.getFurnitureId());
         if (!template.getComponents().isEmpty()) {
             getPlugin().getComponentEditor().apply(item, template.getComponents(), getPlugin().getLogger()::warning);
         }
         List<ItemTimer> timers = startedTimers(template, origin);
         if (!timers.isEmpty()) {
             ItemTimerStore.write(item, timers);
+        }
+        return item;
+    }
+
+    /**
+     * The item with the template's CraftEngine id, when it has one and CraftEngine is
+     * installed. Without CraftEngine the id stays in the saved item, off the items made,
+     * and the first such item logs a warning.
+     */
+    private static ItemStack withFurnitureId(ItemStack item, @Nullable String furnitureId) {
+        if (furnitureId == null) {
+            return item;
+        }
+        Optional<CraftEngineItemIds> craftEngine = getPlugin().getCraftEngine();
+        if (craftEngine.isPresent()) {
+            return craftEngine.get().withId(item, furnitureId);
+        }
+        if (!warnedWithoutCraftEngine) {
+            warnedWithoutCraftEngine = true;
+            getPlugin().getLogger().warning("Saved items have furniture ids, such as " + furnitureId
+                    + ", but CraftEngine is not installed, so the items made from them have none.");
         }
         return item;
     }

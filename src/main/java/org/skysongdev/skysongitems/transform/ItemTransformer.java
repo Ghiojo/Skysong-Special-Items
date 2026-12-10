@@ -11,6 +11,7 @@ import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.api.TransformResult;
 import org.skysongdev.skysongitems.api.event.ItemTransformEvent;
+import org.skysongdev.skysongitems.integration.CraftEngineItemIds;
 import org.skysongdev.skysongitems.timer.ItemTimer;
 import org.skysongdev.skysongitems.timer.ItemTimerStore;
 import org.skysongdev.skysongitems.timer.TimerOrigin;
@@ -59,6 +60,7 @@ public final class ItemTransformer {
     private final TraitRegistry traits;
     private final Consumer<Player> permissionItemSync;
     private final UnaryOperator<ItemStack> upgrader;
+    private final Supplier<Optional<CraftEngineItemIds>> craftEngine;
 
     /**
      * @param rules              looked up on each use, since /si reload replaces them
@@ -66,14 +68,17 @@ public final class ItemTransformer {
      * @param traits             which traits are kept on transform
      * @param permissionItemSync grants and revokes the player's permission-item permissions after the change
      * @param upgrader           brings an item up to the current item version, as {@code /si update} does
+     * @param craftEngine        edits CraftEngine ids for the {@code furniture} part, empty without CraftEngine
      */
     public ItemTransformer(Supplier<TransformationRules> rules, TagRegistry tags, TraitRegistry traits,
-                           Consumer<Player> permissionItemSync, UnaryOperator<ItemStack> upgrader) {
+                           Consumer<Player> permissionItemSync, UnaryOperator<ItemStack> upgrader,
+                           Supplier<Optional<CraftEngineItemIds>> craftEngine) {
         this.rules = rules;
         this.tags = tags;
         this.traits = traits;
         this.permissionItemSync = permissionItemSync;
         this.upgrader = upgrader;
+        this.craftEngine = craftEngine;
     }
 
     /**
@@ -176,6 +181,10 @@ public final class ItemTransformer {
         result.setItemMeta(meta);
         if (lists(rule, ItemPart.Kind.CMD)) {
             PartCopy.copyCustomModelData(target, result);
+        }
+        Optional<CraftEngineItemIds> furnitureIds = craftEngine.get();
+        if (furnitureIds.isPresent() && lists(rule, ItemPart.Kind.FURNITURE)) {
+            result = PartCopy.copyFurnitureId(target, result, furnitureIds.get());
         }
         // Redraws the name and lore from what the item now stores.
         ItemLoreRenderer.refresh(result);

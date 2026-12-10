@@ -51,7 +51,7 @@ class ItemPartsTransformTest extends MockBukkitTest {
     void setUp() {
         plugin = loadTestPlugin();
         transformer = new ItemTransformer(TransformationRules::empty, plugin.getTagRegistry(), plugin.getTraitRegistry(), ignored -> { },
-                plugin.getUpdater()::upgrade);
+                plugin.getUpdater()::upgrade, plugin::getCraftEngine);
     }
 
     private static SkysongItem nightBlade() {

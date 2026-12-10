@@ -74,7 +74,7 @@ class ItemTransformerTest extends MockBukkitTest {
         rules = rulesFor(rule("day_blade", form("Night Blade", "night_blade", Map.of(ARCROT, "3"))),
                 rule("night_blade", form("Day Blade", "day_blade", Map.of(FICTIS, "1"))));
         transformer = new ItemTransformer(() -> rules, plugin.getTagRegistry(), plugin.getTraitRegistry(), synced::add,
-                plugin.getUpdater()::upgrade);
+                plugin.getUpdater()::upgrade, plugin::getCraftEngine);
     }
 
     private static SkysongItem form(String name, String materialId, Map<NamespacedKey, String> tags) {

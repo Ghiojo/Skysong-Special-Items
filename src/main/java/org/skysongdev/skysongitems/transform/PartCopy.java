@@ -10,6 +10,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.skysongdev.skysongitems.integration.CraftEngineItemIds;
 import org.skysongdev.skysongitems.utils.ItemData;
 import org.skysongdev.skysongitems.utils.ItemKeys;
 import org.skysongdev.skysongitems.utils.TagRegistry;
@@ -171,6 +172,16 @@ final class PartCopy {
 
     void copyItemModel() {
         meta.setItemModel(targetMeta.getItemModel());
+    }
+
+    /**
+     * The item with the new form's CraftEngine id, or without one when the new form has
+     * none. Done on the finished stack, as CraftEngine hands back a new one.
+     */
+    static ItemStack copyFurnitureId(ItemStack target, ItemStack item, CraftEngineItemIds craftEngine) {
+        return craftEngine.idOf(target)
+                .map(id -> craftEngine.withId(item, id))
+                .orElseGet(() -> craftEngine.withoutId(item));
     }
 
     /**

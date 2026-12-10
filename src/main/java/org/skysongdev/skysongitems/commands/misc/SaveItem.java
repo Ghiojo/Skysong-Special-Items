@@ -6,6 +6,7 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemKeys;
@@ -83,9 +84,18 @@ public class SaveItem implements TabExecutor {
         }
         ItemTemplateRepository.save(item, target.folder(), target.name());
         send(player, "<green>Item saved successfully as " + id + "!" + (exists ? " It replaced the old file." : ""));
+        warnIfFurnitureNotLoaded(player, item.getFurnitureId());
         SkysongItems.getPlugin().fixFilePaths();
         // A transformation may point to the item just saved, as its new or updated form.
         SkysongItems.getPlugin().reloadTransformations();
+    }
+
+    /** Warns, as /si furniture set does, that the saved furniture id names nothing CraftEngine has loaded. */
+    private static void warnIfFurnitureNotLoaded(Player player, @Nullable String furnitureId) {
+        if (furnitureId != null && SkysongItems.getPlugin().getCraftEngine()
+                .filter(craftEngine -> !craftEngine.isLoaded(furnitureId)).isPresent()) {
+            send(player, "<yellow>CraftEngine has no item " + furnitureId + " loaded; the id was saved anyway.");
+        }
     }
 
     /**
