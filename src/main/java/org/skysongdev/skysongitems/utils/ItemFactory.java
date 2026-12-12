@@ -43,7 +43,8 @@ public final class ItemFactory {
 
     /**
      * Builds the item a template describes, its timers counted from the origin instead of
-     * now when they are on the origin's clock.
+     * now when they are on the origin's clock. The lore is drawn last, from everything the
+     * item then stores, so it shows its trait lines and trait lists.
      */
     public static ItemStack create(SkysongItem template, @Nullable TimerOrigin origin) {
         ItemStack item = withFurnitureId(build(template), template.getFurnitureId());
@@ -54,6 +55,7 @@ public final class ItemFactory {
         if (!timers.isEmpty()) {
             ItemTimerStore.write(item, timers);
         }
+        ItemLoreRenderer.refresh(item);
         return item;
     }
 
