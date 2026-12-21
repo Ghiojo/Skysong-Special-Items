@@ -9,6 +9,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
+import org.skysongdev.skysongitems.integration.TBPSkysongIntegration;
 import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemLoreRenderer;
 import org.skysongdev.skysongitems.utils.ItemFactory;
@@ -16,7 +17,17 @@ import org.skysongdev.skysongitems.utils.ItemKeys;
 
 import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
+/**
+ * Checks Skysong ingredients going into cauldrons, and hands out Skysong brew results as
+ * clean items: a result built from a Skysong template is swapped for a fresh copy of it,
+ * and other Skysong items get their lore redrawn.
+ */
 public class SkysongItemReloader implements Listener {
+    private final TBPSkysongIntegration items;
+
+    public SkysongItemReloader(TBPSkysongIntegration items) {
+        this.items = items;
+    }
 
     @EventHandler
     public void onCauldronInsertion(CauldronInsertEvent event){
@@ -33,29 +44,23 @@ public class SkysongItemReloader implements Listener {
 
     @EventHandler
     public void onCauldronExtract(CauldronExtractEvent event){
-        ItemStack item = event.getItemResult().get();
-        if(ItemFactory.isSkysongItem(item)){
-            item = ItemLoreRenderer.refresh(item);
-        }
-
-        event.setItemResult(item);
+        event.setItemResult(cleaned(event.getItemResult().get()));
     }
 
     @EventHandler
     public void onDistilleryExtract(DistilleryExtractEvent event){
-        ItemStack item = event.getTransactionSession().getResult().itemStack();
-        if(ItemFactory.isSkysongItem(item)){
-            item = ItemLoreRenderer.refresh(item);
-        }
+        ItemStack item = cleaned(event.getTransactionSession().getResult().itemStack());
         event.getTransactionSession().setResult(new ItemSource.ItemBasedSource(item));
     }
 
     @EventHandler
     public void onBarrelExtract(BarrelExtractEvent event){
-        ItemStack item = event.getTransactionSession().getResult().itemStack();
-        if(ItemFactory.isSkysongItem(item)){
-            item = ItemLoreRenderer.refresh(item);
-        }
+        ItemStack item = cleaned(event.getTransactionSession().getResult().itemStack());
         event.getTransactionSession().setResult(new ItemSource.ItemBasedSource(item));
+    }
+
+    private ItemStack cleaned(ItemStack item) {
+        return items.freshCopy(item).orElseGet(() ->
+                ItemFactory.isSkysongItem(item) ? ItemLoreRenderer.refresh(item) : item);
     }
 }

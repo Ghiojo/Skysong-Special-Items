@@ -50,6 +50,12 @@ public final class ItemKeys {
     /** The lore lines other plugins add to the item, see {@code ExtraLore}. */
     public static final NamespacedKey EXTRA_LORE = named("extra_lore");
 
+    /**
+     * The TheBrewingProject id ({@code skysong:<id>}) an item was built for as a brew result,
+     * so the result can be swapped for a clean copy of the template once it is taken out.
+     */
+    public static final NamespacedKey BREWED_FROM = named("brewed_from");
+
     /** Model key owned by the FurnitureLib plugin, not by this one. */
     public static final NamespacedKey FURNITURE_MODEL = new NamespacedKey("furniturelib", "model");
 
@@ -57,7 +63,7 @@ public final class ItemKeys {
     private static final Set<NamespacedKey> OWN_KEYS = Set.of(MAX_CHARGES, CHARGES, CAN_ADD_CHARGES,
             MAX_ITEM_HP, ITEM_HP, VERSION, LORE,
             NAME, DELETED_LINES, TRAITS, LEGACY_TRAITS, PERMISSION, SHIFT_RIGHT_CLICKABLE, MATERIAL_ID, ON_CONSUMPTION, DYE_COLOR,
-            DISABLED, BOUND_BOOK, RIGHT_CLICKABLE, DM_ONLY, TIMERS, EXTRA_LORE);
+            DISABLED, BOUND_BOOK, RIGHT_CLICKABLE, DM_ONLY, TIMERS, EXTRA_LORE, BREWED_FROM);
 
     private ItemKeys() {
     }
