@@ -5,6 +5,7 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
+import org.skysongdev.skysongitems.commands.brewing.ScoopCommand;
 import org.skysongdev.skysongitems.commands.books.BookCommand;
 import org.skysongdev.skysongitems.commands.components.ComponentCommand;
 import org.skysongdev.skysongitems.commands.charges.ChargesCommand;
@@ -60,6 +61,7 @@ public class SkysongItemsCommand extends SubcommandRouter {
         TimerCommand timerCommand = new TimerCommand();
         ExtraLoreCommand extraLoreCommand = new ExtraLoreCommand();
         ComponentCommand componentCommand = new ComponentCommand();
+        ScoopCommand scoopCommand = new ScoopCommand();
 
         registerItemEdit(Subcommand.builder("disable", new DisableFunc()).alias("dis").playerOnly());
         // Each book subcommand checks its own permission; anyone may view a bound description.
@@ -86,6 +88,7 @@ public class SkysongItemsCommand extends SubcommandRouter {
         registerItemEdit(Subcommand.builder("timer", timerCommand).tabCompleter(timerCommand).playerOnly());
         registerItemEdit(Subcommand.builder("extralore", extraLoreCommand).tabCompleter(extraLoreCommand).playerOnly());
         registerItemEdit(Subcommand.builder("component", componentCommand).alias("comp").tabCompleter(componentCommand).playerOnly());
+        registerItemEdit(Subcommand.builder("scoop", scoopCommand).tabCompleter(scoopCommand));
     }
 
     /** Applies the held item's due timers first, so every subcommand sees the item as it is now. */

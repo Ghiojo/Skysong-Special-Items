@@ -24,6 +24,8 @@ import org.skysongdev.skysongitems.integration.CraftEngineItemIds;
 import org.skysongdev.skysongitems.integration.LuckPermsIntegration;
 import org.skysongdev.skysongitems.integration.SoftDependency;
 import org.skysongdev.skysongitems.listeners.*;
+import org.skysongdev.skysongitems.api.BrewScoop;
+import org.skysongdev.skysongitems.brewing.ScoopRegistry;
 import org.skysongdev.skysongitems.messages.MessageFile;
 import org.skysongdev.skysongitems.registration.RegistrationListener;
 import org.skysongdev.skysongitems.registration.RegistryLoader;
@@ -77,6 +79,7 @@ public class SkysongItems extends JavaPlugin {
     private LuckPermsIntegration luckPerms;
     private BrewingProjectIntegration brewingProject;
     private MessageFile messages;
+    private final ScoopRegistry scoops = new ScoopRegistry();
     /** Saved item ids by the {@code material_id} they carry, see {@link #fixFilePaths()}. */
     private Map<String, List<String>> savedItemsByMaterialId = Map.of();
     private CraftEngineItemIds craftEngine;
@@ -221,6 +224,31 @@ public class SkysongItems extends JavaPlugin {
         }
     }
 
+    /** The scoops that take brews out of TheBrewingProject cauldrons, from config.yml. */
+    public ScoopRegistry getScoops() {
+        return scoops;
+    }
+
+    /** Adds or replaces the scoop and saves config.yml. */
+    public void putScoop(BrewScoop scoop) {
+        scoops.put(scoop, getConfig());
+        saveConfig();
+    }
+
+    /** Removes the scoop and saves config.yml, returning whether there was one. */
+    public boolean removeScoop(String name) {
+        boolean removed = scoops.remove(name, getConfig());
+        if (removed) {
+            saveConfig();
+        }
+        return removed;
+    }
+
+    /** Re-reads the scoops from config.yml, as last loaded. */
+    public void reloadScoops() {
+        scoops.load(getConfig(), getLogger());
+    }
+
     /** The permissions needed to use items, by material id, from materials.yml. */
     public MaterialPermissions getMaterialPermissions() {
         return materialPermissions;
@@ -263,6 +291,7 @@ public class SkysongItems extends JavaPlugin {
         }
         saveDefaultConfig();
         reloadMessages();
+        reloadScoops();
 
         craftEngine = openCraftEngine();
 

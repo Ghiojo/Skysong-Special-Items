@@ -49,7 +49,7 @@ class SkysongItemsCommandTest extends MockBukkitTest {
     private static final List<String> ALL_SUBCOMMAND_NAMES = List.of(
             "disable", "dis", "book", "updatelore", "tag", "trait", "prop", "property", "details", "update", "reload",
             "rename", "charges", "hp", "loaditem", "saveitem", "setmodel", "cmd", "furniture", "ceid", "transform", "timer", "extralore",
-            "component", "comp");
+            "component", "comp", "scoop");
     /** Subcommands anyone may run, in registration order; every other one needs the item edit permission. */
     private static final List<String> SUBCOMMANDS_WITHOUT_PERMISSION = List.of("book", "trait", "prop", "property", "details", "update");
 
@@ -226,7 +226,7 @@ class SkysongItemsCommandTest extends MockBukkitTest {
     void tabCompletionFiltersByTypedPrefix() {
         player.addAttachment(MockBukkit.createMockPlugin(), ITEM_EDIT_PERMISSION, true);
 
-        assertEquals(List.of("saveitem", "setmodel"), tabComplete("s"));
+        assertEquals(List.of("saveitem", "setmodel", "scoop"), tabComplete("s"));
     }
 
     @Test

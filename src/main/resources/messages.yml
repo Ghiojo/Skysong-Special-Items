@@ -12,3 +12,22 @@ material-denied:
   display: actionbar
   lines:
     - "<red>You do not have the experience required to use this item!"
+
+# Shown when a player right-clicks a TheBrewingProject cauldron with a scoop, or a
+# glass bottle, that may not take out the brew in it. Set scoops with /si scoop.
+scoop-wrong-recipe:
+  display: actionbar
+  lines:
+    - "<red>You can't take this brew out with that."
+
+# Shown when a player uses a scoop without the permission /si scoop permission sets.
+scoop-no-permission:
+  display: actionbar
+  lines:
+    - "<red>You don't know how to use this scoop yet."
+
+# Shown when a scoop has too little HP or too few charges left to take a brew out.
+scoop-worn-out:
+  display: actionbar
+  lines:
+    - "<red>This scoop is too worn out to use."
