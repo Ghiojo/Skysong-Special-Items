@@ -260,15 +260,23 @@ public class ScoopCommand implements TabExecutor {
     private List<String> options(String action, int position) {
         return switch (position) {
             case 1 -> ACTIONS;
-            case 2 -> "list".equals(action) ? List.of() : names(action);
+            case 2 -> names(action);
             case 3 -> thirdArgument(action);
-            case 4 -> "recipe".equals(action) ? recipeNames.get() : List.of();
-            case 5 -> "wear".equals(action) ? List.of("consume") : List.of();
-            default -> List.of();
+            default -> lastArgument(action, position);
         };
     }
 
+    private List<String> lastArgument(String action, int position) {
+        if (position == 4 && "recipe".equals(action)) {
+            return recipeNames.get();
+        }
+        return position == 5 && "wear".equals(action) ? List.of("consume") : List.of();
+    }
+
     private List<String> names(String action) {
+        if ("list".equals(action)) {
+            return List.of();
+        }
         Stream<String> names = scoops.get().all().stream().map(BrewScoop::name);
         return "add".equals(action) ? Stream.concat(Stream.of(BrewScoop.DEFAULT), names).distinct().toList() : names.toList();
     }
