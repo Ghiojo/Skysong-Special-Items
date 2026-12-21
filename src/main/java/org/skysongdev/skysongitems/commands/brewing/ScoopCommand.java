@@ -267,8 +267,14 @@ public class ScoopCommand implements TabExecutor {
 
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
-        String action = args[0].toLowerCase(Locale.ROOT);
-        List<String> options = switch (args.length) {
+        String typed = args[args.length - 1].toLowerCase(Locale.ROOT);
+        return options(args[0].toLowerCase(Locale.ROOT), args.length).stream()
+                .filter(option -> option.toLowerCase(Locale.ROOT).startsWith(typed)).toList();
+    }
+
+    /** What may be typed as the argument at this position, counted from 1, after this action. */
+    private List<String> options(String action, int position) {
+        return switch (position) {
             case 1 -> ACTIONS;
             case 2 -> "list".equals(action) ? List.of() : names(action);
             case 3 -> thirdArgument(action);
@@ -276,8 +282,6 @@ public class ScoopCommand implements TabExecutor {
             case 5 -> "wear".equals(action) ? List.of("consume") : List.of();
             default -> List.of();
         };
-        String typed = args[args.length - 1].toLowerCase(Locale.ROOT);
-        return options.stream().filter(option -> option.toLowerCase(Locale.ROOT).startsWith(typed)).toList();
     }
 
     private List<String> names(String action) {
