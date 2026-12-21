@@ -32,7 +32,7 @@ repositories {
         forRepository {
             maven {
                 name = "breweryteam"
-                url = "https://repo.breweryteam.dev/"
+                url = "https://repo.breweryteam.dev/releases"
             }
         }
         filter { includeGroup 'dev.jsinco.brewery' }
