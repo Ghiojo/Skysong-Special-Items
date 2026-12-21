@@ -27,10 +27,15 @@ repositories {
         name = "jitpack"
         url = "https://jitpack.io"
     }
-    maven {
-        name = "breweryteam"
-        url = "https://repo.breweryteam.dev/"
-        content { includeGroup 'dev.jsinco.brewery' }
+    // TheBrewingProject publishes its API only here, so no other repository is asked for it.
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "breweryteam"
+                url = "https://repo.breweryteam.dev/"
+            }
+        }
+        filter { includeGroup 'dev.jsinco.brewery' }
     }
     maven {
         name = "momirealms"
