@@ -14,8 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
-import org.skysongdev.skysongitems.commands.timer.LaterEdits;
-import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 import org.skysongdev.skysongitems.timer.ItemTimer;
 import org.skysongdev.skysongitems.timer.ItemTimerStore;
@@ -187,7 +185,7 @@ class ItemHpCommandTest extends MockBukkitTest {
 
         run("reduce", "1", "after", "1d");
 
-        assertEquals("[SkysongItems] " + TimingArgs.STAFF_ONLY, nextMessage());
+        assertEquals("[SkysongItems] Only staff can change items over time.", nextMessage());
         assertEquals(6, heldHp());
         assertTrue(heldTimers().isEmpty());
     }
@@ -211,7 +209,7 @@ class ItemHpCommandTest extends MockBukkitTest {
 
         run("set", "2", "24h");
 
-        assertEquals("[SkysongItems] " + LaterEdits.LATER_ONLY, nextMessage());
+        assertEquals("[SkysongItems] Use after <time> or every <time> with this command, such as after 1d.", nextMessage());
         assertEquals(6, heldHp());
     }
 

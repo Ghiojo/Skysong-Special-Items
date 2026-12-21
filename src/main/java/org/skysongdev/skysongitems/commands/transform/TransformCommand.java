@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.transform;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -9,7 +10,6 @@ import org.skysongdev.skysongitems.transform.ItemTransformer;
 import org.skysongdev.skysongitems.transform.Transformation;
 import org.skysongdev.skysongitems.transform.TransformationMessages;
 import org.skysongdev.skysongitems.transform.TransformationRules;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.function.Supplier;
 
@@ -32,7 +32,7 @@ public class TransformCommand implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            send(sender, "<red>Only players can transform the item they hold.");
+            getPlugin().getMessages().send(sender, "transform-only-players-can-transform-item");
             return true;
         }
         // Read before transforming, as the held item then is in its new form.
@@ -48,16 +48,12 @@ public class TransformCommand implements CommandExecutor {
             default -> messages.noTransformation();
         };
         if (message != null) {
-            send(player, message);
+            getPlugin().getMessages().send(player, "transform-result", Placeholder.parsed("message", message));
         }
         return true;
     }
 
     private static String heldMaterialId(Player player) {
         return ItemTransformer.materialIdOf(player.getInventory().getItemInMainHand());
-    }
-
-    private static void send(CommandSender receiver, String message) {
-        receiver.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + message));
     }
 }

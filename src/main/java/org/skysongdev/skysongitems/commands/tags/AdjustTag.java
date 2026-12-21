@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.tags;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -11,7 +12,6 @@ import org.skysongdev.skysongitems.commands.timer.LaterEdits;
 import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.timer.ItemTimerScheduler;
 import org.skysongdev.skysongitems.timer.action.BuiltInTimerActions;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemEditor;
 import org.skysongdev.skysongitems.utils.TagRegistry;
 import org.skysongdev.skysongitems.utils.TagTypes;
@@ -38,7 +38,8 @@ public class AdjustTag implements TabExecutor {
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         Player player = (Player) sender;
         if (args.length < 2) {
-            send(player, "Usage: /si tag " + name() + " <tag> <amount> [time | after <time> | every <time>]");
+            getPlugin().getMessages().send(player, "adjust-tag-usage",
+                    Placeholder.parsed("name", String.valueOf(name())));
             return true;
         }
         TimingArgs timing = TimingArgs.readOrRefuse(player, args, 2, false);
@@ -48,7 +49,7 @@ public class AdjustTag implements TabExecutor {
         getPlugin().getUpdater().UpdateItem(player);
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item.getType().isAir()) {
-            send(player, "You must hold an item in your main hand to use this command.");
+            getPlugin().getMessages().send(player, "common-must-hold-item-main-hand");
             return true;
         }
         String amount = reduce ? ItemTimerScheduler.negated(args[1]) : args[1];
@@ -56,7 +57,7 @@ public class AdjustTag implements TabExecutor {
                 ? LaterEdits.schedule(player, item, timing, BuiltInTimerActions.ADD_TAG, args[0], amount)
                 : getPlugin().getItemEditor().forCommand(player).addTag(item, args[0], amount);
         if (!ItemEditor.Result.DONE.equals(result)) {
-            send(player, "<red>" + failureMessage(result));
+            getPlugin().getMessages().send(player, failureMessage(result));
             return true;
         }
         if (!timing.isLater()) {
@@ -68,7 +69,8 @@ public class AdjustTag implements TabExecutor {
     /** Tells the player the tag's new value and, for a time on its own, stores the undo. */
     private static void confirm(Player player, ItemStack item, String tagId, String amount, TimingArgs timing) {
         getPlugin().syncPermissionItems(player);
-        send(player, "<green>The tag " + tagId + " is now " + currentValue(item, tagId) + ".");
+        getPlugin().getMessages().send(player, "adjust-tag-tag-now", Placeholder.parsed("tag", String.valueOf(tagId)),
+                Placeholder.parsed("value", String.valueOf(currentValue(item, tagId))));
         if (timing.isTimed()) {
             LaterEdits.undoLater(player, item, timing, BuiltInTimerActions.ADD_TAG, tagId, ItemTimerScheduler.negated(amount));
         }
@@ -78,11 +80,12 @@ public class AdjustTag implements TabExecutor {
         return reduce ? "reduce" : "add";
     }
 
+    /** The key of the message telling the player why the tag couldn't be changed. */
     private static String failureMessage(ItemEditor.Result result) {
         return switch (result) {
-            case NOT_NUMERIC -> "This tag doesn't hold numbers.";
-            case NOT_A_NUMBER -> "Invalid amount for this tag! (Requires a number of the tag's kind)";
-            default -> "Invalid Tag!";
+            case NOT_NUMERIC -> "adjust-tag-not-numeric";
+            case NOT_A_NUMBER -> "adjust-tag-not-a-number";
+            default -> "adjust-tag-invalid-tag";
         };
     }
 
@@ -90,10 +93,6 @@ public class AdjustTag implements TabExecutor {
         TagRegistry.RegisteredTag tag = getPlugin().getTagRegistry().find(tagId);
         Object value = item.getPersistentDataContainer().get(tag.key(), tag.type());
         return String.valueOf(value);
-    }
-
-    private static void send(Player player, String message) {
-        player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + message));
     }
 
     /** Offers the registered number tags. */

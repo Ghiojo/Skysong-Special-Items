@@ -11,7 +11,6 @@ import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.commands.timer.LaterEdits;
 import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.timer.action.BuiltInTimerActions;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemData;
 import org.skysongdev.skysongitems.utils.ItemEditor;
 
@@ -24,13 +23,13 @@ public class RemoveTrait implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         if (!(commandSender instanceof Player)) {
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize("This command can only be used by players."));
+            getPlugin().getMessages().send(commandSender, "common-players-only-plain");
             return true;
         }
         Player player = (Player) commandSender;
 
         if(strings.length < 1){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "Usage: /si trait remove <trait> [time | after <time> | every <time>]"));
+            getPlugin().getMessages().send(player, "remove-trait-usage");
             return true;
         }
         TimingArgs timing = TimingArgs.readOrRefuse(player, strings, 1, false);
@@ -40,12 +39,12 @@ public class RemoveTrait implements TabExecutor {
 
         ItemStack itemInMainHand = player.getInventory().getItemInMainHand();
         if (itemInMainHand.getType().isAir()) {
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "You must hold an item in your main hand to use this command."));
+            getPlugin().getMessages().send(player, "common-must-hold-item-main-hand");
             return true;
         }
 
         if(!getPlugin().getTraitRegistry().contains(strings[0])){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "Invalid trait!"));
+            getPlugin().getMessages().send(player, "common-invalid-trait");
             return true;
         }
 
@@ -66,21 +65,21 @@ public class RemoveTrait implements TabExecutor {
         ItemEditor.Result result = getPlugin().getItemEditor().forCommand(player).removeTrait(item, traitId);
         String failure = failureMessage(result);
         if (failure != null) {
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>" + failure));
+            getPlugin().getMessages().send(player, failure);
             return;
         }
         player.updateInventory();
-        player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Trait removed successfully!"));
+        getPlugin().getMessages().send(player, "remove-trait-trait-removed-successfully");
         if (timing.isTimed()) {
             LaterEdits.undoLater(player, item, timing, BuiltInTimerActions.ADD_TRAIT, traitId, null);
         }
     }
 
-    /** What to tell the player when the trait couldn't be removed, or null when it was. */
+    /** The key of the message telling the player why the trait couldn't be removed, or null when it was. */
     private static @Nullable String failureMessage(ItemEditor.Result result) {
         return switch (result) {
-            case NO_TRAITS -> "This item has no traits.";
-            case MISSING -> "This item does not have this trait.";
+            case NO_TRAITS -> "remove-trait-no-traits";
+            case MISSING -> "remove-trait-missing";
             default -> null;
         };
     }

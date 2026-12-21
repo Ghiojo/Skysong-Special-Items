@@ -1,6 +1,5 @@
 package org.skysongdev.skysongitems.commands.books;
 
-import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -9,6 +8,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.skysongdev.skysongitems.database.BookDescriptions;
 import org.skysongdev.skysongitems.database.BookQueries;
+
+import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
 public class SetBookContent implements CommandExecutor {
     private final BookQueries bookQueries;
@@ -28,14 +29,14 @@ public class SetBookContent implements CommandExecutor {
         try{
             id = Integer.parseInt(strings[0]);
         } catch (NumberFormatException e){
-            commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] ID must be numerical!");
+            getPlugin().getMessages().send(commandSender, "common-error-id-must-numerical");
             return true;
         }
 
         if(item.getType() == Material.WRITTEN_BOOK){
             bookDescriptions = new BookDescriptions(item);
         } else{
-            commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] Please hold a written book to save!");
+            getPlugin().getMessages().send(commandSender, "common-error-please-hold-written-book");
             return true;
         }
         bookDescriptions.setId(id);
@@ -43,8 +44,8 @@ public class SetBookContent implements CommandExecutor {
                     books.update(bookDescriptions);
                     return null;
                 },
-                ignored -> commandSender.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "]" + ChatColor.of("GRAY") + "Book has been edited!"),
-                e -> commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] Something went wrong when saving this book! (Check Database)"));
+                ignored -> getPlugin().getMessages().send(commandSender, "set-book-content-book-has-been-edited"),
+                e -> getPlugin().getMessages().send(commandSender, "common-error-something-went-wrong-when"));
         return true;
     }
 }

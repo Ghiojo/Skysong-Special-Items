@@ -3,8 +3,10 @@ package org.skysongdev.skysongitems.messages;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.skysongdev.skysongitems.utils.Constants;
 
 import java.io.File;
 import java.io.InputStream;
@@ -22,7 +24,9 @@ import java.util.random.RandomGenerator;
 
 /**
  * The messages SkysongItems shows players, read from messages.yml. Each message has a
- * display and a list of lines, one of which is picked at random each time it is shown.
+ * display and a list of lines, one of which is picked at random each time it is shown;
+ * a message written as a single string is one line shown in chat. Every line may use
+ * {@code <prefix>} for SkysongItems' chat prefix.
  * A message, or part of one, missing from the server's file uses the bundled text, so
  * the file never has to be edited by hand to pick up new messages.
  */
@@ -31,6 +35,8 @@ public final class MessageFile {
     public static final String FILE_NAME = "messages.yml";
     private static final String DISPLAY = "display";
     private static final String LINES = "lines";
+    /** The placeholder every line may use for SkysongItems' chat prefix. */
+    private static final String PREFIX = "prefix";
 
     private final Map<String, Message> messages;
     private final RandomGenerator random;
@@ -63,6 +69,9 @@ public final class MessageFile {
     }
 
     private static Optional<Message> readMessage(YamlConfiguration yaml, String key, Logger logger) {
+        if (yaml.isString(key)) {
+            return Optional.of(new Message(MessageDisplay.CHAT, List.of(yaml.getString(key))));
+        }
         List<String> lines = yaml.isString(key + "." + LINES)
                 ? List.of(yaml.getString(key + "." + LINES))
                 : yaml.getStringList(key + "." + LINES);
@@ -92,7 +101,8 @@ public final class MessageFile {
     public Component line(String key, TagResolver... placeholders) {
         List<String> lines = message(key).lines();
         String line = lines.get(random.nextInt(lines.size()));
-        return miniMessage.deserialize(line, placeholders);
+        return miniMessage.deserialize(line, TagResolver.resolver(TagResolver.resolver(placeholders),
+                Placeholder.parsed(PREFIX, Constants.pluginTag)));
     }
 
     /**

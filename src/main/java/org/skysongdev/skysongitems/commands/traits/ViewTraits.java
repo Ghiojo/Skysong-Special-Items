@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.traits;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -32,7 +33,7 @@ public class ViewTraits implements TabExecutor {
             proptype = strings[0];
 
         if(item == null || item.getType() == Material.AIR){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize("<red>Please hold the item you wish to lore!"));
+            getPlugin().getMessages().send(commandSender, "lore-hold-item");
             return true;
         }
 
@@ -41,12 +42,12 @@ public class ViewTraits implements TabExecutor {
 
         List<String> shownTraits = shownTraits(data);
         if(shownTraits.isEmpty()){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize("<red>This item has no traits!"));
+            getPlugin().getMessages().send(commandSender, "view-traits-item-has-no-traits");
             return true;
         }
 
         if(!(getPlugin().getTraitRegistry().getTraitTypes().contains(proptype)) && !(proptype.equalsIgnoreCase("all"))){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize("<red>Invalid trait type!"));
+            getPlugin().getMessages().send(commandSender, "view-traits-invalid-trait-type");
             return true;
         }
 
@@ -63,13 +64,15 @@ public class ViewTraits implements TabExecutor {
                 }
                 if(bufferString.length() > 0) {
                     bufferString.replace(0, bufferString.length(), bufferString.substring(0, bufferString.length() - 2)) ;
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize("<gold><u><b>" + prop));
+                    getPlugin().getMessages().send(commandSender, "view-traits-type-header",
+                            Placeholder.parsed("type", String.valueOf(prop)));
                     commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(bufferString.toString()));
                     bufferString.replace(0, bufferString.length(), "");
                 }
             }
         } else {
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize("<gold><u><b>" + proptype));
+            getPlugin().getMessages().send(commandSender, "view-traits-type-header",
+                    Placeholder.parsed("type", String.valueOf(proptype)));
             for(String string : shownTraits){
                 if(!Objects.equals(getPlugin().getTraitRegistry().get(string).getPropType(), proptype)){
                     continue;

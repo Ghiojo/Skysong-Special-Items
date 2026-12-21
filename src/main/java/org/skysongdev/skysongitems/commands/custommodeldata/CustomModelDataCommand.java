@@ -5,7 +5,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.Arrays;
 import java.util.List;
@@ -23,7 +22,7 @@ public class CustomModelDataCommand implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String @NotNull [] strings) {
         if(strings.length < 1){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<gray>Usage: /si cmd <sub-command>"));
+            getPlugin().getMessages().send(commandSender, "cmd-usage");
             return true;
         }
         String[] subArgs = Arrays.copyOfRange(strings, 1, strings.length);

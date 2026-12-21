@@ -9,7 +9,6 @@ import org.bukkit.inventory.ItemStack;
 import org.skysongdev.skysongitems.commands.timer.LaterEdits;
 import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.timer.action.BuiltInTimerActions;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
@@ -24,7 +23,7 @@ public class RemoveCharges implements CommandExecutor {
         getPlugin().getUpdater().UpdateItem(player);
         ItemStack item = player.getInventory().getItemInMainHand();
         if(item == null || item.getType() == Material.AIR){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Please hold the item you wish to lore!"));
+            getPlugin().getMessages().send(commandSender, "common-please-hold-item-wish-lore");
             return true;
         }
         if (timing.isLater()) {

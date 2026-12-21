@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.components;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.inventory.ItemStack;
 import org.skysongdev.skysongitems.components.ComponentEditor;
 import org.skysongdev.skysongitems.components.ComponentEntries;
@@ -26,12 +27,12 @@ final class ComponentEntryEdits {
     }
 
     /**
-     * Runs the edit and returns the lines to show the player.
+     * Runs the edit and returns the messages to show the player.
      *
      * @param args the words after {@code entry}
      * @throws InvalidComponentValue when the component, entry or number isn't one
      */
-    static List<String> run(ComponentEditor editor, ItemStack item, String[] args) {
+    static List<ComponentMessage> run(ComponentEditor editor, ItemStack item, String[] args) {
         String action = args.length < 2 ? "" : args[0].toLowerCase(Locale.ROOT);
         if (!ACTIONS.contains(action)) {
             throw new InvalidComponentValue(USAGE);
@@ -42,11 +43,13 @@ final class ComponentEntryEdits {
         return switch (action) {
             case ADD -> {
                 editor.addEntry(item, componentId, rest);
-                yield List.of("Added to " + componentId + ": " + entries.entries(item).getLast());
+                yield List.of(ComponentMessage.of("component-entry-added", ComponentMessage.component(componentId),
+                        Placeholder.unparsed("entry", entries.entries(item).getLast())));
             }
             case REMOVE -> {
                 editor.removeEntry(item, componentId, number(rest));
-                yield List.of("Removed entry " + rest.get(0) + " from " + componentId + ".");
+                yield List.of(ComponentMessage.of("component-entry-removed", ComponentMessage.component(componentId),
+                        Placeholder.unparsed("number", rest.get(0))));
             }
             default -> numbered(componentId, entries.entries(item));
         };
@@ -61,14 +64,15 @@ final class ComponentEntryEdits {
     }
 
     /** The entries numbered from 1, under a heading, or a line saying there are none. */
-    static List<String> numbered(String componentId, List<String> entries) {
+    static List<ComponentMessage> numbered(String componentId, List<String> entries) {
         if (entries.isEmpty()) {
-            return List.of(componentId + " has no entries.");
+            return List.of(ComponentMessage.of("component-entries-none", ComponentMessage.component(componentId)));
         }
-        List<String> lines = new ArrayList<>();
-        lines.add(componentId + " entries:");
+        List<ComponentMessage> lines = new ArrayList<>();
+        lines.add(ComponentMessage.of("component-entries", ComponentMessage.component(componentId)));
         for (int i = 0; i < entries.size(); i++) {
-            lines.add("  " + (i + 1) + ". " + entries.get(i));
+            lines.add(ComponentMessage.of("component-entries-entry", Placeholder.unparsed("number", String.valueOf(i + 1)),
+                    Placeholder.unparsed("entry", entries.get(i))));
         }
         return lines;
     }

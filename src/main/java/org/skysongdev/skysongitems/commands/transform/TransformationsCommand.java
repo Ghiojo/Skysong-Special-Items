@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.transform;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -14,7 +15,6 @@ import org.skysongdev.skysongitems.transform.ItemTransformer;
 import org.skysongdev.skysongitems.utils.ItemEditor;
 import org.skysongdev.skysongitems.transform.Transformation;
 import org.skysongdev.skysongitems.transform.TransformationRules;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.List;
 import java.util.Locale;
@@ -55,46 +55,57 @@ public class TransformationsCommand implements TabExecutor {
             case "list" -> list(sender, rules.get());
             case "check" -> check(sender, rules.get());
             case "after", "every" -> schedule(sender, args);
-            default -> send(sender, USAGE);
+            default -> getPlugin().getMessages().send(sender, "transformations-usage");
         }
         return true;
     }
 
     private static void list(CommandSender sender, TransformationRules rules) {
         List<Transformation> all = rules.all();
-        send(sender, all.isEmpty() ? "No transformations are loaded." : all.size() + " transformations:");
+        if (all.isEmpty()) {
+            getPlugin().getMessages().send(sender, "transformations-none");
+        } else {
+            getPlugin().getMessages().send(sender, "transformations-transformations",
+                    Placeholder.parsed("size", String.valueOf(all.size())));
+        }
         for (Transformation rule : all) {
-            send(sender, "<gold>" + rule.fromId() + "<gray> -> <gold>" + rule.targetMaterialId()
-                    + "<gray> (" + rule.targetId() + ")");
+            getPlugin().getMessages().send(sender, "transformations-list-entry",
+                    Placeholder.parsed("from_id", String.valueOf(rule.fromId())),
+                    Placeholder.parsed("target_material_id", String.valueOf(rule.targetMaterialId())),
+                    Placeholder.parsed("target_id", String.valueOf(rule.targetId())));
         }
         for (String problem : rules.problems()) {
-            send(sender, "<yellow>" + problem);
+            getPlugin().getMessages().send(sender, "transformations-problem",
+                    Placeholder.parsed("problem", String.valueOf(problem)));
         }
     }
 
     private static void check(CommandSender sender, TransformationRules rules) {
         if (!(sender instanceof Player player)) {
-            send(sender, "<red>Only players can check the item they hold.");
+            getPlugin().getMessages().send(sender, "transformations-only-players-can-check-item");
             return;
         }
         String materialId = ItemTransformer.materialIdOf(player.getInventory().getItemInMainHand());
         if (materialId == null) {
-            send(player, "This item has no material_id, so it cannot transform.");
+            getPlugin().getMessages().send(player, "transformations-item-has-no-material-id");
             return;
         }
         Optional<Transformation> rule = rules.find(materialId);
         if (rule.isEmpty()) {
-            send(player, "This item is in the form <gold>" + materialId + "<gray>, which has no transformation.");
+            getPlugin().getMessages().send(player, "transformations-item-form-which-has-no",
+                    Placeholder.parsed("material_id", String.valueOf(materialId)));
             return;
         }
-        send(player, "This item is in the form <gold>" + materialId + "<gray> and transforms into <gold>"
-                + rule.get().targetMaterialId() + "<gray> (" + rule.get().targetId() + ").");
+        getPlugin().getMessages().send(player, "transformations-item-form-and-transforms-into",
+                Placeholder.parsed("material_id", String.valueOf(materialId)),
+                Placeholder.parsed("target_material_id", String.valueOf(rule.get().targetMaterialId())),
+                Placeholder.parsed("target_id", String.valueOf(rule.get().targetId())));
     }
 
     /** Stores a timer on the held item that transforms it later, or again and again. */
     private static void schedule(CommandSender sender, String[] args) {
         if (!(sender instanceof Player player)) {
-            send(sender, "<red>Only players can time the item they hold.");
+            getPlugin().getMessages().send(sender, "transformations-only-players-can-time-item");
             return;
         }
         TimingArgs timing = TimingArgs.readOrRefuse(player, args, 0, true);
@@ -105,12 +116,8 @@ public class TransformationsCommand implements TabExecutor {
         TimerAction transform = getPlugin().getTimerActions().find(TransformTimerAction.ID).orElseThrow();
         if (held.getType().isAir()
                 || !ItemEditor.Result.DONE.equals(LaterEdits.schedule(player, held, timing, transform, null, null))) {
-            send(player, "<red>This item has no transformation to time.");
+            getPlugin().getMessages().send(player, "transformations-item-has-no-transformation-time");
         }
-    }
-
-    private static void send(CommandSender receiver, String message) {
-        receiver.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + message));
     }
 
     @Override

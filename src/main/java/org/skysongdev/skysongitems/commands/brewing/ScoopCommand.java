@@ -1,5 +1,8 @@
 package org.skysongdev.skysongitems.commands.brewing;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -11,7 +14,7 @@ import org.skysongdev.skysongitems.api.BrewScoop;
 import org.skysongdev.skysongitems.brewing.ScoopItems;
 import org.skysongdev.skysongitems.brewing.ScoopRegistry;
 import org.skysongdev.skysongitems.integration.BrewingProjectIntegration;
-import org.skysongdev.skysongitems.utils.Constants;
+import org.skysongdev.skysongitems.messages.MessageFile;
 import org.skysongdev.skysongitems.utils.ItemFactory;
 import org.skysongdev.skysongitems.utils.ItemKeys;
 
@@ -83,7 +86,7 @@ public class ScoopCommand implements TabExecutor {
             case "recipe" -> recipe(sender, args);
             case "permission" -> permission(sender, args);
             case "wear" -> wear(sender, args);
-            default -> send(sender, USAGE);
+            default -> messages().send(sender, "scoop-usage");
         }
         return true;
     }
@@ -91,28 +94,43 @@ public class ScoopCommand implements TabExecutor {
     private void list(CommandSender sender) {
         List<BrewScoop> all = scoops.get().all();
         if (all.isEmpty()) {
-            send(sender, "There are no scoops, so every brew comes out with a glass bottle.");
+            messages().send(sender, "scoop-list-none");
             return;
         }
-        send(sender, "Scoops:");
+        messages().send(sender, "scoop-list-header");
         for (BrewScoop scoop : all) {
-            String recipes = scoop.recipes().isEmpty() ? "nothing" : String.join(", ", scoop.recipes().stream().sorted().toList());
-            send(sender, "<gold>" + scoop.name() + "<gray> (" + scoop.item() + "): " + recipes
-                    + (scoop.permission() == null ? "" : ", needs " + scoop.permission())
-                    + (scoop.wear() == null ? "" : ", wears " + describe(scoop.wear())));
+            Component permission = scoop.permission() == null ? Component.empty()
+                    : messages().line("scoop-list-needs", Placeholder.unparsed("permission", scoop.permission()));
+            Component wear = scoop.wear() == null ? Component.empty()
+                    : messages().line("scoop-list-wears", describe(scoop.wear()));
+            messages().send(sender, "scoop-list-entry", Placeholder.unparsed("name", scoop.name()),
+                    Placeholder.unparsed("item", scoop.item()), recipes(scoop.recipes()),
+                    Placeholder.component("permission", permission), Placeholder.component("wear", wear));
         }
     }
 
-    private static String describe(BrewScoop.Wear wear) {
-        return wear.cost() + " " + wear.uses().name().toLowerCase(Locale.ROOT)
-                + (wear.consumeWhenEmpty() ? ", used up at 0" : "");
+    /** The {@code <wear>} placeholder: how much each use takes off, and whether the scoop is used up at 0. */
+    private static TagResolver describe(BrewScoop.Wear wear) {
+        return Placeholder.component("wear", messages().line(
+                wear.consumeWhenEmpty() ? "scoop-wear-consumed" : "scoop-wear",
+                Placeholder.unparsed("cost", String.valueOf(wear.cost())),
+                Placeholder.unparsed("uses", wear.uses().name().toLowerCase(Locale.ROOT))));
     }
 
-    // MiniMessage would read <name> and the like as tags, so their brackets are escaped.
+    /** The {@code <recipes>} placeholder: the recipes in alphabetical order, or that there are none. */
+    private static TagResolver recipes(Set<String> recipes) {
+        return recipes.isEmpty() ? Placeholder.component("recipes", messages().line("scoop-recipes-none"))
+                : Placeholder.unparsed("recipes", String.join(", ", recipes.stream().sorted().toList()));
+    }
+
+    private static MessageFile messages() {
+        return getPlugin().getMessages();
+    }
+
     private void add(CommandSender sender, String[] args) {
         String name = args.length < 2 ? "" : args[1].toLowerCase(Locale.ROOT);
         if (!NAME.matcher(name).matches()) {
-            send(sender, "<red>Usage: /si scoop add \\<name> \\<hand | held | minecraft:\\<material> | skysong:\\<material_id>>");
+            messages().send(sender, "scoop-usage-add");
             return;
         }
         Optional<String> item = BrewScoop.DEFAULT.equals(name) ? Optional.of("minecraft:glass_bottle")
@@ -125,8 +143,11 @@ public class ScoopCommand implements TabExecutor {
                 .map(old -> new BrewScoop(name, item.get(), old.recipes(), old.permission(), old.wear()))
                 .orElseGet(() -> new BrewScoop(name, item.get(), Set.of(), null, null));
         save.accept(scoop);
-        send(sender, "<green>Scoop " + name + (existing.isPresent() ? " changed" : " added") + " (" + scoop.item() + ")."
-                + (scoop.recipes().isEmpty() ? " Add recipes with /si scoop recipe " + name + " add \\<recipe>." : ""));
+        messages().send(sender, existing.isPresent() ? "scoop-changed" : "scoop-added",
+                Placeholder.unparsed("name", name), Placeholder.unparsed("item", scoop.item()));
+        if (scoop.recipes().isEmpty()) {
+            messages().send(sender, "scoop-add-recipes-hint", Placeholder.unparsed("name", name));
+        }
     }
 
     /** The scoop item typed, with {@value #HELD} standing for the item in the player's main hand. */
@@ -138,7 +159,7 @@ public class ScoopCommand implements TabExecutor {
         try {
             ScoopItems.requireValid(item);
         } catch (IllegalArgumentException e) {
-            send(sender, "<red>Give the scoop's item: hand, held, minecraft:\\<material> or skysong:\\<material_id>.");
+            messages().send(sender, "scoop-bad-item");
             return Optional.empty();
         }
         return Optional.of(item.contains(":") || BrewScoop.HAND.equals(item) ? item : "minecraft:" + item);
@@ -146,7 +167,7 @@ public class ScoopCommand implements TabExecutor {
 
     private static Optional<String> heldItem(CommandSender sender) {
         if (!(sender instanceof Player player) || player.getInventory().getItemInMainHand().isEmpty()) {
-            send(sender, "<red>Hold the scoop's item in your main hand to use held.");
+            messages().send(sender, "scoop-hold-item");
             return Optional.empty();
         }
         ItemStack held = player.getInventory().getItemInMainHand();
@@ -155,7 +176,7 @@ public class ScoopCommand implements TabExecutor {
         }
         String materialId = held.getPersistentDataContainer().get(ItemKeys.MATERIAL_ID, PersistentDataType.STRING);
         if (materialId == null) {
-            send(sender, "<red>This SkysongItems item has no material_id, so it can't be a scoop.");
+            messages().send(sender, "scoop-no-material-id");
             return Optional.empty();
         }
         return Optional.of("skysong:" + materialId);
@@ -163,46 +184,42 @@ public class ScoopCommand implements TabExecutor {
 
     private void remove(CommandSender sender, String[] args) {
         if (args.length < 2) {
-            send(sender, "<red>Usage: /si scoop remove \\<name>");
+            messages().send(sender, "scoop-usage-remove");
             return;
         }
         String name = args[1].toLowerCase(Locale.ROOT);
         if (delete.test(name)) {
-            send(sender, "<green>Scoop " + name + " removed.");
+            messages().send(sender, "scoop-removed", Placeholder.unparsed("name", name));
         } else {
-            send(sender, "<red>There is no scoop called " + name + ".");
+            messages().send(sender, "scoop-not-found", Placeholder.unparsed("name", name));
         }
     }
 
     private void recipe(CommandSender sender, String[] args) {
         String change = args.length < 4 ? "" : args[2].toLowerCase(Locale.ROOT);
         if (!"add".equals(change) && !"remove".equals(change)) {
-            send(sender, "<red>Usage: /si scoop recipe \\<name> \\<add | remove> \\<recipe>");
+            messages().send(sender, "scoop-usage-recipe");
             return;
         }
         named(sender, args[1]).ifPresent(old -> {
             Set<String> recipes = new HashSet<>(old.recipes());
             boolean changed = "add".equals(change) ? recipes.add(args[3]) : recipes.remove(args[3]);
             save.accept(new BrewScoop(old.name(), old.item(), recipes, old.permission(), old.wear()));
-            send(sender, (changed ? "<green>Scoop " + old.name() + " now takes out "
-                    : "<yellow>Nothing changed: scoop " + old.name() + " takes out ") + listed(recipes) + ".");
+            messages().send(sender, changed ? "scoop-recipes-changed" : "scoop-recipes-unchanged",
+                    Placeholder.unparsed("name", old.name()), recipes(recipes));
         });
-    }
-
-    private static String listed(Set<String> recipes) {
-        return recipes.isEmpty() ? "nothing" : String.join(", ", recipes.stream().sorted().toList());
     }
 
     private void permission(CommandSender sender, String[] args) {
         if (args.length < 3) {
-            send(sender, "<red>Usage: /si scoop permission \\<name> \\<permission | none>");
+            messages().send(sender, "scoop-usage-permission");
             return;
         }
         named(sender, args[1]).ifPresent(old -> {
             String permission = NONE.equalsIgnoreCase(args[2]) ? null : args[2];
             save.accept(new BrewScoop(old.name(), old.item(), old.recipes(), permission, old.wear()));
-            send(sender, permission == null ? "<green>Anyone may use scoop " + old.name() + "."
-                    : "<green>Scoop " + old.name() + " now needs " + permission + ".");
+            messages().send(sender, permission == null ? "scoop-permission-cleared" : "scoop-permission-set",
+                    Placeholder.unparsed("name", old.name()), Placeholder.unparsed("permission", String.valueOf(permission)));
         });
     }
 
@@ -210,7 +227,7 @@ public class ScoopCommand implements TabExecutor {
         Optional<BrewScoop> scoop = args.length < 3 ? Optional.empty() : named(sender, args[1]);
         if (scoop.isEmpty()) {
             if (args.length < 3) {
-                send(sender, "<red>Usage: /si scoop wear \\<name> \\<hp | charges> \\<cost> [consume] or /si scoop wear \\<name> none");
+                messages().send(sender, "scoop-usage-wear");
             }
             return;
         }
@@ -220,8 +237,11 @@ public class ScoopCommand implements TabExecutor {
             return;
         }
         save.accept(new BrewScoop(old.name(), old.item(), old.recipes(), old.permission(), wear.orElse(null)));
-        send(sender, wear.map(value -> "<green>Scoop " + old.name() + " now wears " + describe(value) + " each use.")
-                .orElse("<green>Scoop " + old.name() + " no longer wears down."));
+        if (wear.isPresent()) {
+            messages().send(sender, "scoop-wear-set", Placeholder.unparsed("name", old.name()), describe(wear.get()));
+        } else {
+            messages().send(sender, "scoop-wear-cleared", Placeholder.unparsed("name", old.name()));
+        }
     }
 
     private static Optional<BrewScoop.Wear> readWear(CommandSender sender, String[] args) {
@@ -231,7 +251,7 @@ public class ScoopCommand implements TabExecutor {
             boolean consume = args.length >= 5 && "consume".equalsIgnoreCase(args[4]);
             return Optional.of(new BrewScoop.Wear(meter, cost, consume));
         } catch (IllegalArgumentException e) {
-            send(sender, "<red>Give hp or charges, then a cost of at least 1, then consume to use the scoop up at 0.");
+            messages().send(sender, "scoop-bad-wear");
             return Optional.empty();
         }
     }
@@ -240,13 +260,9 @@ public class ScoopCommand implements TabExecutor {
         String name = typed.toLowerCase(Locale.ROOT);
         Optional<BrewScoop> scoop = scoops.get().get(name);
         if (scoop.isEmpty()) {
-            send(sender, "<red>There is no scoop called " + name + ". Add it with /si scoop add " + name + ".");
+            messages().send(sender, "scoop-not-found-add", Placeholder.unparsed("name", name));
         }
         return scoop;
-    }
-
-    private static void send(CommandSender sender, String message) {
-        sender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + message));
     }
 
     @Override

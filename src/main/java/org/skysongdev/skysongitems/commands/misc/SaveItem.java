@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.misc;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -17,6 +18,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
+
+import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
 /**
  * {@code /si saveitem [folder] [name] [-o]}: saves the held item as a template in
@@ -36,7 +39,7 @@ public class SaveItem implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         if(!commandSender.hasPermission("skysongitems.save")) {
-            send(commandSender, "<red>You do not have permission to use this command.");
+            getPlugin().getMessages().send(commandSender, "common-no-permission");
             return false;
         }
         if(!(commandSender instanceof Player player))
@@ -45,7 +48,7 @@ public class SaveItem implements TabExecutor {
         if(target == null)
             return true;
         if(player.getInventory().getItemInMainHand().getType().isAir()) {
-            send(player, "<red>Please hold an item in your main hand!");
+            getPlugin().getMessages().send(player, "save-item-please-hold-item-main-hand");
             return false;
         }
         updateIfOutdated(player);
@@ -58,17 +61,17 @@ public class SaveItem implements TabExecutor {
         boolean replace = Arrays.asList(strings).contains(REPLACE_FLAG);
         String[] args = Arrays.stream(strings).filter(arg -> !REPLACE_FLAG.equals(arg)).toArray(String[]::new);
         if(args.length > 2) {
-            send(player, "<red>Usage: /si saveitem [folder] [name] [-o]");
+            getPlugin().getMessages().send(player, "save-item-usage");
             return null;
         }
         String folder = args.length == 0 || TOP_LEVEL.equals(args[0]) ? "" : args[0];
         if(!ItemTemplateRepository.isValidFolder(folder)) {
-            send(player, "<red>Folder names may only use a-z, 0-9, _ and -, with / between folders.");
+            getPlugin().getMessages().send(player, "save-item-folder-names-may-only-use");
             return null;
         }
         String name = args.length == 2 ? args[1] : null;
         if(name != null && !ItemTemplateRepository.isValidName(name)) {
-            send(player, "<red>File names may only use a-z, 0-9, _ and -.");
+            getPlugin().getMessages().send(player, "save-item-file-names-may-only-use");
             return null;
         }
         return new Target(folder, name, replace);
@@ -79,11 +82,13 @@ public class SaveItem implements TabExecutor {
         String id = ItemTemplateRepository.savedItemId(item, target.folder(), target.name());
         boolean exists = ItemTemplateRepository.savedItemFile(id).isFile();
         if(exists && !target.replace()) {
-            send(player, "<red>An item is already saved as " + id + ". Add " + REPLACE_FLAG + " to replace it.");
+            getPlugin().getMessages().send(player, "save-item-item-already-saved-as-add",
+                    Placeholder.parsed("id", String.valueOf(id)));
             return;
         }
         ItemTemplateRepository.save(item, target.folder(), target.name());
-        send(player, "<green>Item saved successfully as " + id + "!" + (exists ? " It replaced the old file." : ""));
+        getPlugin().getMessages().send(player, exists ? "save-item-replaced" : "save-item-saved",
+                Placeholder.parsed("id", id));
         warnIfFurnitureNotLoaded(player, item.getFurnitureId());
         SkysongItems.getPlugin().fixFilePaths();
         // A transformation may point to the item just saved, as its new or updated form.
@@ -94,7 +99,8 @@ public class SaveItem implements TabExecutor {
     private static void warnIfFurnitureNotLoaded(Player player, @Nullable String furnitureId) {
         if (furnitureId != null && SkysongItems.getPlugin().getCraftEngine()
                 .filter(craftEngine -> !craftEngine.isLoaded(furnitureId)).isPresent()) {
-            send(player, "<yellow>CraftEngine has no item " + furnitureId + " loaded; the id was saved anyway.");
+            getPlugin().getMessages().send(player, "save-item-craftengine-has-no-item-loaded",
+                    Placeholder.parsed("furniture_id", String.valueOf(furnitureId)));
         }
     }
 
@@ -129,7 +135,4 @@ public class SaveItem implements TabExecutor {
         }
     }
 
-    private static void send(CommandSender receiver, String message) {
-        receiver.sendMessage(SkysongItems.getPlugin().getMiniMessage().deserialize(Constants.pluginTag + message));
-    }
 }

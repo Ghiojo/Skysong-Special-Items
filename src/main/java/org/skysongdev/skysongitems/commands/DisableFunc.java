@@ -1,6 +1,5 @@
 package org.skysongdev.skysongitems.commands;
 
-import net.md_5.bungee.api.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -11,6 +10,8 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.skysongdev.skysongitems.utils.ItemKeys;
 
+import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
+
 public class DisableFunc implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender commandSender, Command command, String s, String[] strings) {
@@ -20,7 +21,7 @@ public class DisableFunc implements CommandExecutor {
         try{
             item.getItemMeta();
         }catch(Exception e){
-            commandSender.sendMessage(ChatColor.of("RED").toString() + "[ERROR] Please hold an item!");
+            getPlugin().getMessages().send(commandSender, "disable-func-error-please-hold-item");
             return true;
         }
         ItemMeta buffer = item.getItemMeta();
@@ -29,16 +30,16 @@ public class DisableFunc implements CommandExecutor {
         if (dataContainer.has(ItemKeys.DISABLED, PersistentDataType.BOOLEAN)) {
             if(dataContainer.get(ItemKeys.DISABLED, PersistentDataType.BOOLEAN)){
                 dataContainer.set(ItemKeys.DISABLED, PersistentDataType.BOOLEAN, false);
-                player.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("GRAY") + "Item functions have been " + ChatColor.of("GREEN") + "enabled");
+                getPlugin().getMessages().send(player, "disable-func-enabled");
             }
             else{
                 dataContainer.set(ItemKeys.DISABLED, PersistentDataType.BOOLEAN, true);
-                player.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("GRAY") + "Item functions have been " + ChatColor.of("RED") + "disabled");
+                getPlugin().getMessages().send(player, "disable-func-disabled");
             }
 
         } else {
             dataContainer.set(ItemKeys.DISABLED, PersistentDataType.BOOLEAN, true);
-            player.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("GRAY") + "Item functions have been " + ChatColor.of("RED") + "disabled");
+            getPlugin().getMessages().send(player, "disable-func-disabled");
         }
         item.setItemMeta(buffer);
 

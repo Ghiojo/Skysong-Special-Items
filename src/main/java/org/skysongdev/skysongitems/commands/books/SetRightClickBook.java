@@ -1,6 +1,5 @@
 package org.skysongdev.skysongitems.commands.books;
 
-import net.md_5.bungee.api.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -11,6 +10,8 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.skysongdev.skysongitems.utils.ItemKeys;
 
+import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
+
 public class SetRightClickBook implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender commandSender, Command command, String s, String[] strings) {
@@ -19,7 +20,7 @@ public class SetRightClickBook implements CommandExecutor {
         try{
             item.getItemMeta().getLore();
         }catch(Exception e){
-            commandSender.sendMessage(ChatColor.of("RED").toString() + "[ERROR] Please hold an item in your hand!");
+            getPlugin().getMessages().send(commandSender, "common-error-please-hold-item-hand");
             return true;
         }
 
@@ -28,21 +29,21 @@ public class SetRightClickBook implements CommandExecutor {
         PersistentDataContainer container = meta.getPersistentDataContainer();
 
         if(!container.has(ItemKeys.BOUND_BOOK, PersistentDataType.INTEGER)){
-            commandSender.sendMessage(ChatColor.of("RED").toString() + "[ERROR] This item has no book bound to it!");
+            getPlugin().getMessages().send(commandSender, "common-error-item-has-no-book");
             return true;
         }
 
         if(container.has(ItemKeys.RIGHT_CLICKABLE, PersistentDataType.BOOLEAN)){
             if(container.get(ItemKeys.RIGHT_CLICKABLE, PersistentDataType.BOOLEAN)){
                 container.set(ItemKeys.RIGHT_CLICKABLE, PersistentDataType.BOOLEAN, false);
-                player.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("GRAY") + "Opening Descriptions on right click for this item has been " + ChatColor.of("RED") + "disabled");
+                getPlugin().getMessages().send(player, "set-right-click-book-disabled");
             }else{
                 container.set(ItemKeys.RIGHT_CLICKABLE, PersistentDataType.BOOLEAN, true);
-                player.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("GRAY") + "Opening Descriptions on right click for this item has been " + ChatColor.of("GREEN") + "enabled");
+                getPlugin().getMessages().send(player, "set-right-click-book-enabled");
             }
         } else{
             container.set(ItemKeys.RIGHT_CLICKABLE, PersistentDataType.BOOLEAN, true);
-            player.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("GRAY") + "Opening Descriptions on right click for this item has been " + ChatColor.of("GREEN") + "enabled");
+            getPlugin().getMessages().send(player, "set-right-click-book-enabled");
         }
 
         item.setItemMeta(meta);

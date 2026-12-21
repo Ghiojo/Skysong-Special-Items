@@ -17,7 +17,6 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.event.ItemChangeCause;
 import org.skysongdev.skysongitems.api.event.ItemChargesChangeEvent;
-import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 import org.skysongdev.skysongitems.testsupport.RecordedItemEvents;
 import org.skysongdev.skysongitems.timer.ItemTimer;
@@ -166,7 +165,7 @@ class ChargesCommandsTest extends MockBukkitTest {
 
         run(new AddCharges(), "2", "every", "1d");
 
-        assertEquals("[SkysongItems] " + TimingArgs.STAFF_ONLY, nextMessage());
+        assertEquals("[SkysongItems] Only staff can change items over time.", nextMessage());
         assertFalse(ItemTimerStore.hasTimers(player.getInventory().getItemInMainHand().getPersistentDataContainer()));
     }
 

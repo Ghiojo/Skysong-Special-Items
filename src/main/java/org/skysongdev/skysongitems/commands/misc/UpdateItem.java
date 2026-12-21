@@ -8,7 +8,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.skysongdev.skysongitems.events.ItemEditEvent;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
@@ -23,7 +22,7 @@ public class UpdateItem implements CommandExecutor {
         getPlugin().getUpdater().UpdateItem(player);
 
         if (player.getInventory().getItemInMainHand().getType() == Material.AIR) {
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Please hold the item you wish to update!"));
+            getPlugin().getMessages().send(commandSender, "update-item-please-hold-item-wish-update");
             return true;
         }
 

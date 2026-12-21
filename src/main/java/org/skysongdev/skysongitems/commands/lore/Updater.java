@@ -23,7 +23,7 @@ public class Updater {
     public void UpdateItem(Player player){
         ItemStack item = player.getInventory().getItemInMainHand();
         if(item == null || item.getType() == Material.AIR){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Please hold an item!"));
+            getPlugin().getMessages().send(player, "updater-please-hold-item");
             return;
         }
         if(isCurrent(item))

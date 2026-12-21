@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.traits;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -11,7 +12,6 @@ import org.skysongdev.skysongitems.commands.timer.LaterEdits;
 import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.timer.ItemTimerScheduler;
 import org.skysongdev.skysongitems.timer.action.BuiltInTimerActions;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemEditor;
 import org.skysongdev.skysongitems.utils.Trait;
 
@@ -24,7 +24,7 @@ public class AddTrait implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(commandSender instanceof Player)) {
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize("This command can only be used by players."));
+            getPlugin().getMessages().send(commandSender, "common-players-only-plain");
             return true;
         }
         Player player = (Player) commandSender;
@@ -32,7 +32,7 @@ public class AddTrait implements TabExecutor {
 
 
         if(args.length < 1){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "Usage: /si trait add <trait> [time | after <time> | every <time>]"));
+            getPlugin().getMessages().send(player, "add-trait-usage");
             return true;
         }
         TimingArgs timing = TimingArgs.readOrRefuse(player, args, 1, false);
@@ -43,13 +43,14 @@ public class AddTrait implements TabExecutor {
         getPlugin().getUpdater().UpdateItem(player);
         ItemStack itemInMainHand = player.getInventory().getItemInMainHand();
         if (itemInMainHand.getType().isAir()) {
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "You must hold an item in your main hand to use this command."));
+            getPlugin().getMessages().send(player, "common-must-hold-item-main-hand");
             return true;
         }
 
         if(!getPlugin().getTraitRegistry().contains(args[0])){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "Invalid trait!"));
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "Valid traits: " + getPlugin().getTraitRegistry().getAll().stream().map(Trait::getId).toList()));
+            getPlugin().getMessages().send(player, "common-invalid-trait");
+            getPlugin().getMessages().send(player, "add-trait-valid-traits",
+                    Placeholder.parsed("traits", String.valueOf(getPlugin().getTraitRegistry().getAll().stream().map(Trait::getId).toList())));
             return true;
         }
 
@@ -61,18 +62,20 @@ public class AddTrait implements TabExecutor {
         boolean timerChanged = ItemTimerScheduler.replaceOrCancel(itemInMainHand, timing.forTiming(),
                 BuiltInTimerActions.REMOVE_TRAIT.id(), args[0]);
         player.updateInventory();
-        player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + confirmation(added, timerChanged, timing)));
+        getPlugin().getMessages().send(player, confirmation(added, timerChanged, timing),
+                Placeholder.parsed("for_time", timing.forText()));
         return true;
     }
 
+    /** The key of the message telling the player what changed. */
     private static String confirmation(boolean added, boolean timerChanged, TimingArgs timing) {
         if (added) {
-            return "Trait added" + timing.forText() + "!";
+            return "add-trait-added";
         }
         if (!timerChanged) {
-            return "This item already has this trait!";
+            return "add-trait-already-has";
         }
-        return timing.isTimed() ? "This item already has this trait; it now lasts" + timing.forText() + "." : "This item's trait is now permanent.";
+        return timing.isTimed() ? "add-trait-now-lasts" : "add-trait-now-permanent";
     }
 
     @Override

@@ -6,7 +6,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.skysongdev.skysongitems.SkysongItems;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
@@ -16,7 +15,7 @@ public class ReloadCommand implements CommandExecutor {
         Player player = (Player) commandSender;
 
         if (!player.hasPermission("skysongitems.reload")) {
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>You don't have permission to use this command!"));
+            getPlugin().getMessages().send(player, "reload-dont-have-permission-use");
             return true;
         }
         getPlugin().reloadConfig();
@@ -26,7 +25,7 @@ public class ReloadCommand implements CommandExecutor {
         getPlugin().reloadRegistries();
         getPlugin().getMaterialPermissions().load(getPlugin().getDataFolder(), getPlugin().getLogger());
 
-        player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Config reloaded!"));
+        getPlugin().getMessages().send(player, "reload-config-reloaded");
         // Reload item files
         SkysongItems.getPlugin().fixFilePaths();
 

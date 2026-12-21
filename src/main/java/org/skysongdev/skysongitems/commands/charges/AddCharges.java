@@ -11,7 +11,6 @@ import org.skysongdev.skysongitems.commands.HeldStack;
 import org.skysongdev.skysongitems.commands.timer.LaterEdits;
 import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.timer.action.BuiltInTimerActions;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemEditor;
 
 import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
@@ -30,7 +29,7 @@ public class AddCharges implements CommandExecutor {
      */
     void run(CommandSender commandSender, String[] strings, boolean oneItem) {
         if(strings.length < 1){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Please type in lore for the item!"));
+            getPlugin().getMessages().send(commandSender, "common-please-type-lore-for-item");
             return;
         }
         Player player = (Player) commandSender;
@@ -41,12 +40,12 @@ public class AddCharges implements CommandExecutor {
         getPlugin().getUpdater().UpdateItem(player);
         ItemStack item = player.getInventory().getItemInMainHand();
         if(item == null || item.getType() == Material.AIR){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Please hold the item you wish to lore!"));
+            getPlugin().getMessages().send(commandSender, "common-please-hold-item-wish-lore");
             return;
         }
         Integer num = parse(strings[0]);
         if(num == null){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Please type in a valid number!"));
+            getPlugin().getMessages().send(commandSender, "common-please-type-valid-number");
             return;
         }
         ItemEditor.Result result = oneItem
@@ -92,9 +91,9 @@ public class AddCharges implements CommandExecutor {
 
     private static void report(Player player, ItemEditor.Result result) {
         if(ItemEditor.Result.NOT_CHARGED.equals(result)){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>This item doesn't use charges!"));
+            getPlugin().getMessages().send(player, "common-item-doesnt-use-charges");
         } else if(ItemEditor.Result.ADDING_LOCKED.equals(result)){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>You cannot add charges to this item!"));
+            getPlugin().getMessages().send(player, "add-charges-cannot-add-charges-item");
         } else {
             player.updateInventory();
         }

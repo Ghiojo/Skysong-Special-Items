@@ -54,6 +54,19 @@ class MessageFileTest extends MockBukkitTest {
     }
 
     @Test
+    void aMessageWrittenAsOneStringIsOneChatLineWithThePrefix() throws IOException {
+        MessageFile messages = load("""
+                denied: '<prefix>Not <name>'
+                """);
+        PlayerMock player = server.addPlayer();
+
+        messages.send(player, "denied", Placeholder.unparsed("name", "yet"));
+
+        assertEquals("[SkysongItems] Not yet", plain(player.nextComponentMessage()));
+        assertNull(player.nextActionBar());
+    }
+
+    @Test
     void eachLineOfTheListGetsPicked() throws IOException {
         MessageFile messages = load("""
                 denied:

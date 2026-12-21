@@ -10,6 +10,8 @@ import org.skysongdev.skysongitems.timer.TimerDescriptions;
 
 import java.util.function.Supplier;
 
+import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
+
 /**
  * {@code /timers} (alias {@code /itemtimers}): shows players the timers on the item they hold,
  * read only. Due timers are applied first, so the list is what is still to come.
@@ -26,7 +28,7 @@ public class PlayerTimersCommand implements CommandExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if (!(sender instanceof Player player)) {
-            TimerListing.send(sender, "<red>Only players can see the timers of the item they hold.");
+            getPlugin().getMessages().send(sender, "timers-players-only");
             return true;
         }
         triggers.checkHeldItem(player);
