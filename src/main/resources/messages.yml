@@ -1,0 +1,14 @@
+# Messages SkysongItems shows players. Lines use MiniMessage.
+#
+# display: actionbar (just above the hotbar) or chat.
+# lines:   one line is picked at random every time the message is shown.
+#
+# A message left out of this file uses the text SkysongItems ships with,
+# so you only need to keep the messages you change.
+
+# Shown when a player tries to put an item into a TheBrewingProject cauldron
+# without the permission materials.yml sets for its material_id.
+material-denied:
+  display: actionbar
+  lines:
+    - "<red>You do not have the experience required to use this item!"

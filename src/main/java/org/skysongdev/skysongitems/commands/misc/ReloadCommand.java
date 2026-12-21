@@ -20,6 +20,7 @@ public class ReloadCommand implements CommandExecutor {
             return true;
         }
         getPlugin().reloadConfig();
+        getPlugin().reloadMessages();
 
         getPlugin().reloadRegistries();
         getPlugin().getMaterialPermissions().load(getPlugin().getDataFolder(), getPlugin().getLogger());

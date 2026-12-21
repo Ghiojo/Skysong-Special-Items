@@ -59,6 +59,14 @@ public interface SkysongItemsApi extends ItemAccess {
     @NotNull ItemTemplates templates();
 
     /**
+     * The messages SkysongItems shows players, from its messages.yml. Reflects the file as
+     * last loaded, so it follows {@code /si reload}.
+     *
+     * @since 1.28.0
+     */
+    @NotNull Messages messages();
+
+    /**
      * The transformations {@code /transform} uses to turn a held item into its next form.
      *
      * @since 1.5.0
