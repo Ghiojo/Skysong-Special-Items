@@ -3,6 +3,7 @@ package org.skysongdev.skysongitems.utils;
 import org.bukkit.Color;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.jetbrains.annotations.Nullable;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.inventory.ItemStack;
 import org.skysongdev.skysongitems.components.ComponentYaml;
@@ -164,6 +165,15 @@ public final class ItemTemplateRepository {
             getPlugin().getLogger().log(Level.WARNING, "Could not list the saved items: " + e.getMessage(), e);
             return List.of();
         }
+    }
+
+    /**
+     * The {@code material_id} a template file stores, or null when it has none. Reads only the
+     * file's tags, so it works before tags and traits are registered.
+     */
+    public static @Nullable String materialIdOf(File file) {
+        YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
+        return readTagValues(yaml, file).get(ItemKeys.MATERIAL_ID);
     }
 
     /** What a saved template of this item holds: a skull or potion item for those materials. */

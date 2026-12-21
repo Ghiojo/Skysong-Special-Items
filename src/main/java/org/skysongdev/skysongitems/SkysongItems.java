@@ -48,6 +48,10 @@ import org.skysongdev.skysongitems.utils.TagRegistry;
 
 import java.io.File;
 import java.time.Clock;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 // Not final: MockBukkit loads a plugin through a generated subclass of its main class.
@@ -66,6 +70,8 @@ public class SkysongItems extends JavaPlugin {
     // Each integration is null when its plugin is not installed.
     private LuckPermsIntegration luckPerms;
     private BrewingProjectIntegration brewingProject;
+    /** Saved item ids by the {@code material_id} they carry, see {@link #fixFilePaths()}. */
+    private Map<String, List<String>> savedItemsByMaterialId = Map.of();
     private CraftEngineItemIds craftEngine;
     // Null when LuckPerms is not installed, as permission items then grant nothing.
     private PermissionItemListener permissionItemListener;
@@ -290,10 +296,27 @@ public class SkysongItems extends JavaPlugin {
         }
     }
 
-    /** Re-reads the ids of the saved items, subfolders included, for /si loaditem. */
+    /**
+     * Re-reads the ids of the saved items, subfolders included, for /si loaditem, and which
+     * saved items carry each {@code material_id}.
+     */
     public void fixFilePaths(){
         Constants.itemFileNames.clear();
         Constants.itemFileNames.addAll(ItemTemplateRepository.savedItemIds());
+        Map<String, List<String>> byMaterialId = new HashMap<>();
+        for (String id : Constants.itemFileNames) {
+            String materialId = ItemTemplateRepository.materialIdOf(ItemTemplateRepository.savedItemFile(id));
+            if (materialId != null) {
+                byMaterialId.computeIfAbsent(materialId, key -> new ArrayList<>()).add(id);
+            }
+        }
+        byMaterialId.replaceAll((materialId, ids) -> List.copyOf(ids));
+        savedItemsByMaterialId = Map.copyOf(byMaterialId);
+    }
+
+    /** The ids of the saved items whose {@code material_id} is this one, in alphabetical order. */
+    public List<String> savedItemIdsWithMaterialId(String materialId) {
+        return materialId == null ? List.of() : savedItemsByMaterialId.getOrDefault(materialId, List.of());
     }
 
     @Override
