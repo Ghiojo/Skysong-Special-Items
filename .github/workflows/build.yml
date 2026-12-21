@@ -32,7 +32,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4.4.3
 
-      # `build` runs the three test suites, so a failing test fails this step.
+      # `build` runs the four test suites, so a failing test fails this step.
       # `jacocoTestReport` then writes their combined coverage report.
       - name: Build and run tests
         run: ./gradlew build jacocoTestReport --no-daemon

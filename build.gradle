@@ -28,6 +28,11 @@ repositories {
         url = "https://jitpack.io"
     }
     maven {
+        name = "breweryteam"
+        url = "https://repo.breweryteam.dev/"
+        content { includeGroup 'dev.jsinco.brewery' }
+    }
+    maven {
         name = "momirealms"
         url = "https://repo.momirealms.net/releases/"
     }
@@ -37,7 +42,7 @@ dependencies {
     implementation project(':api')
     compileOnly "io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT"
     compileOnly 'net.luckperms:api:5.4'
-    compileOnly 'com.github.BreweryTeam:TheBrewingProject:v2.8.2'
+    compileOnly 'dev.jsinco.brewery:thebrewingproject-bukkit:3.5.3'
     compileOnly 'net.momirealms:craft-engine-core:26.9'
     compileOnly 'net.momirealms:craft-engine-bukkit:26.9'
     // Downloaded by the server at startup through the `libraries` list in plugin.yml.
@@ -104,21 +109,46 @@ testing {
                 }
             }
         }
+        // Runs on a mock server with TheBrewingProject's API, reusing the main suite's test helpers.
+        brewingProjectTest(JvmTestSuite) {
+            useJUnitJupiter('6.0.3')
+            dependencies {
+                implementation project()
+                implementation sourceSets.test.output
+                implementation 'dev.jsinco.brewery:thebrewingproject-bukkit:3.5.3'
+                implementation 'org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.116.3'
+                implementation 'io.papermc.paper:paper-api:1.21.11-R0.1-SNAPSHOT'
+                implementation 'com.zaxxer:HikariCP:6.3.0'
+                implementation 'com.h2database:h2:2.3.232'
+                implementation 'org.mockito:mockito-core:5.14.2'
+                runtimeOnly 'org.junit.platform:junit-platform-launcher:6.0.3'
+            }
+            targets {
+                all {
+                    testTask.configure {
+                        testLogging {
+                            events 'failed'
+                            exceptionFormat 'full'
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
 tasks.named('check') {
-    dependsOn(testing.suites.luckPermsTest, testing.suites.craftEngineTest)
+    dependsOn(testing.suites.luckPermsTest, testing.suites.craftEngineTest, testing.suites.brewingProjectTest)
 }
 
-// Coverage of the plugin and api classes by all three test suites together.
+// Coverage of the plugin and api classes by all four test suites together.
 // Run `./gradlew jacocoTestReport` and open build/reports/jacoco/test/html/index.html.
 jacoco {
     toolVersion = '0.8.16'
 }
 
 tasks.named('jacocoTestReport', JacocoReport) {
-    def suiteTasks = [tasks.named('test'), tasks.named('luckPermsTest'), tasks.named('craftEngineTest')]
+    def suiteTasks = [tasks.named('test'), tasks.named('luckPermsTest'), tasks.named('craftEngineTest'), tasks.named('brewingProjectTest')]
     dependsOn(suiteTasks)
     executionData.from(suiteTasks.collect { suite ->
         suite.map { it.extensions.getByType(JacocoTaskExtension).destinationFile }
