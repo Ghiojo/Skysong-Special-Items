@@ -1,6 +1,5 @@
 package org.skysongdev.skysongitems.integration;
 
-import dev.jsinco.brewery.bukkit.TheBrewingProject;
 import dev.jsinco.brewery.bukkit.api.TheBrewingProjectApi;
 import org.bukkit.plugin.Plugin;
 import org.skysongdev.skysongitems.integration.listeners.SkysongItemReloader;
@@ -24,7 +23,7 @@ public final class BrewingProjectIntegration {
 
     /** Connects to TheBrewingProject's API and starts listening to its brewing events. */
     public void enable(Plugin plugin) {
-        api = TheBrewingProject.getInstance();
+        api = plugin.getServer().getServicesManager().load(TheBrewingProjectApi.class);
         plugin.getServer().getPluginManager().registerEvents(new SkysongItemReloader(), plugin);
     }
 

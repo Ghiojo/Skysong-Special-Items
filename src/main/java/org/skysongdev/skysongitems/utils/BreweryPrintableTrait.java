@@ -5,7 +5,6 @@ import dev.jsinco.brewery.api.brew.BrewScore;
 import dev.jsinco.brewery.api.recipe.Recipe;
 import dev.jsinco.brewery.api.recipe.RecipeRegistry;
 import dev.jsinco.brewery.bukkit.api.TheBrewingProjectApi;
-import dev.jsinco.brewery.bukkit.brew.BrewAdapter;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.ComponentBuilder;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -27,9 +26,9 @@ public class BreweryPrintableTrait extends PrintableTrait{
         Component base = getPlugin().getMiniMessage().deserialize(printable.split(";")[0]);
         Component end = getPlugin().getMiniMessage().deserialize(printable.split(";")[1]);
 
-        Optional<Brew> itemBrew = BrewAdapter.fromItem(item);
-        Brew brew = itemBrew.get();
         TheBrewingProjectApi tbp = getPlugin().getBrewingProject().orElseThrow().getApi();
+        Optional<Brew> itemBrew = tbp.getBrewManager().fromItem(item);
+        Brew brew = itemBrew.get();
         RecipeRegistry<ItemStack> registry = tbp.getRecipeRegistry();
         Optional<Recipe<ItemStack>> recipe = brew.closestRecipe(registry);
         if(recipe.isPresent()){
