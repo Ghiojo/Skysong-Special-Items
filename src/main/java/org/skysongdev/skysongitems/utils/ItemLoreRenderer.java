@@ -2,7 +2,6 @@ package org.skysongdev.skysongitems.utils;
 
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -133,12 +132,11 @@ public final class ItemLoreRenderer {
         if (getPlugin().getBrewingProject().isEmpty()) {
             return;
         }
-        if (trait.getBrewedPrinting(item) == null) {
-            Bukkit.getLogger().warning("BreweryPrintableTrait " + trait.getId() + " returned null for brewed printing. Skipping.");
-            return;
+        // Null when the brew matches no recipe: there is no score to print.
+        Component printing = trait.getBrewedPrinting(item);
+        if (printing != null) {
+            lore.add(printing);
         }
-        Bukkit.getLogger().warning("Adding lore for BreweryPrintableTrait " + trait.getId() + ": " + trait.getBrewedPrinting(item));
-        lore.add(trait.getBrewedPrinting(item));
     }
 
     /** Rebuilds the display name from the stored name, prefixed by the tag of each rename trait. */

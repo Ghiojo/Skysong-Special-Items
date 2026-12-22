@@ -7,46 +7,58 @@ import dev.jsinco.brewery.bukkit.api.integration.ItemIntegration;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.RegisteredServiceProvider;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.utils.ItemFactory;
+import org.skysongdev.skysongitems.utils.ItemKeys;
+import org.skysongdev.skysongitems.utils.ItemTemplateRepository;
 import org.skysongdev.skysongitems.utils.SkysongItem;
 import org.skysongdev.skysongitems.utils.TextParser;
-import org.skysongdev.skysongitems.utils.ItemTemplateRepository;
 
 import java.io.File;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import org.skysongdev.skysongitems.utils.ItemKeys;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
+/**
+ * Lets TheBrewingProject use Skysong items, as {@code skysong:<id>} in its recipes. An id
+ * names a template file, {@code brewing/<id>.yml} in the plugin's data folder, and a
+ * Skysong item counts as that ingredient when its {@code material_id} is the id.
+ *
+ * <p>TheBrewingProject asks {@link #getItemId} about every item a player uses on a
+ * cauldron, so that lookup reads the item's tags in place and logs nothing.
+ */
 public class TBPSkysongIntegration implements ItemIntegration {
-    CompletableFuture<Void> initialized = new CompletableFuture<>();
+    private static final String NAMESPACE = "skysong";
+    private static final String BREWING_FOLDER = "brewing";
+
+    private final CompletableFuture<Void> initialized = new CompletableFuture<>();
+    /** Ids already reported as missing, so each is logged once and not on every lookup. */
+    private final Set<String> reportedMissing = ConcurrentHashMap.newKeySet();
+
     @Override
-    public Optional<ItemStack> createItem(String s) {
-        //Grabs an item file with that name from the "brewing" folder in the plugin's
-        //data folder, and then returns the item stack by generating the item from that file.
-        //If the file doesn't exist, return Optional.empty()
-        String fileName = s.replace("skysong:", "");
-        File itemFile = getPlugin().getDataFolder().toPath().resolve("brewing").resolve(fileName + ".yml").toFile();
-        if (itemFile.exists()) {
-            SkysongItem skysongitem = ItemTemplateRepository.load(itemFile);
-            Bukkit.getLogger().warning("Item file found for id: " + s + ". Generating item...");
-            return Optional.of(ItemFactory.create(skysongitem));
+    public Optional<ItemStack> createItem(String id) {
+        File itemFile = templateFile(id);
+        if (!itemFile.exists()) {
+            reportMissing(id, itemFile);
+            return Optional.empty();
         }
-        Bukkit.getLogger().warning("Item file not found for id: " + s);
-        return Optional.empty();
+        return Optional.of(ItemFactory.create(ItemTemplateRepository.load(itemFile)));
     }
 
     @Override
-    public boolean isIngredient(String s) {
-        //Checks if an item file with that name exists in the "brewing" folder in the plugin's
-        getPlugin().getLogger().warning("Checking if " + s + " is an ingredient");
-        File itemFile = getPlugin().getDataFolder().toPath().resolve("brewing").resolve(s + ".yml").toFile();
-        getPlugin().getLogger().warning("Ingredient file " + itemFile.getAbsolutePath() + " exists: " + itemFile.exists());
-        return itemFile.exists();
+    public boolean isIngredient(String id) {
+        File itemFile = templateFile(id);
+        if (!itemFile.exists()) {
+            reportMissing(id, itemFile);
+            return false;
+        }
+        return true;
     }
 
     @Override
@@ -55,28 +67,24 @@ public class TBPSkysongIntegration implements ItemIntegration {
     }
 
     @Override
-    public @Nullable Component displayName(String s) {
-        getPlugin().getLogger().warning("Getting display name for " + s);
-        File itemFile = getPlugin().getDataFolder().toPath().resolve("brewing").resolve(s + ".yml").toFile();
-        if (itemFile.exists()) {
-            SkysongItem skysongitem = ItemTemplateRepository.load(itemFile);
-            String name = TextParser.translateColorCodes(skysongitem.getName());
-            name = TextParser.translateHexColorCodes("&#", "", name);
-            return getPlugin().getMiniMessage().deserialize(name);
+    public @Nullable Component displayName(String id) {
+        File itemFile = templateFile(id);
+        if (!itemFile.exists()) {
+            return null;
         }
-        return null;
+        SkysongItem skysongitem = ItemTemplateRepository.load(itemFile);
+        String name = TextParser.translateColorCodes(skysongitem.getName());
+        name = TextParser.translateHexColorCodes("&#", "", name);
+        return getPlugin().getMiniMessage().deserialize(name);
     }
 
+    /** The item's {@code material_id}, or null when it has none, read without copying its meta. */
     @Override
     public @Nullable String getItemId(ItemStack itemStack) {
-        //checks for the item's id in its corresponding material_id tag. If it doesn't have one, return null
-        getPlugin().getLogger().warning("Getting item id for " + itemStack);
-        if(itemStack.getItemMeta() != null && itemStack.getItemMeta().getPersistentDataContainer().has(ItemKeys.MATERIAL_ID)){
-            getPlugin().getLogger().warning("Found material id key for item: " + itemStack.getItemMeta().getPersistentDataContainer().get(ItemKeys.MATERIAL_ID, getPlugin().getTagRegistry().getType(ItemKeys.MATERIAL_ID)));
-            return (String) itemStack.getItemMeta().getPersistentDataContainer().get(ItemKeys.MATERIAL_ID, getPlugin().getTagRegistry().getType(ItemKeys.MATERIAL_ID));
+        if (itemStack == null || itemStack.isEmpty()) {
+            return null;
         }
-        getPlugin().getLogger().warning("No material id key found. meta" + itemStack.getItemMeta() + " pdc " + itemStack.getItemMeta().getPersistentDataContainer());
-        return null;
+        return itemStack.getPersistentDataContainer().get(ItemKeys.MATERIAL_ID, PersistentDataType.STRING);
     }
 
     @Override
@@ -90,7 +98,7 @@ public class TBPSkysongIntegration implements ItemIntegration {
 
     @Override
     public String getId() {
-        return "skysong";
+        return NAMESPACE;
     }
 
     @Override
@@ -111,4 +119,15 @@ public class TBPSkysongIntegration implements ItemIntegration {
         }
     }
 
+    private static File templateFile(String id) {
+        String fileName = id.startsWith(NAMESPACE + ":") ? id.substring(NAMESPACE.length() + 1) : id;
+        return getPlugin().getDataFolder().toPath().resolve(BREWING_FOLDER).resolve(fileName + ".yml").toFile();
+    }
+
+    private void reportMissing(String id, File itemFile) {
+        if (reportedMissing.add(id)) {
+            getPlugin().getLogger().warning("TheBrewingProject uses skysong:" + id
+                    + ", but there is no item file " + itemFile.getPath());
+        }
+    }
 }
