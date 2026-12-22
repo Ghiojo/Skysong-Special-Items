@@ -24,6 +24,7 @@ import org.skysongdev.skysongitems.integration.CraftEngineItemIds;
 import org.skysongdev.skysongitems.integration.LuckPermsIntegration;
 import org.skysongdev.skysongitems.integration.SoftDependency;
 import org.skysongdev.skysongitems.listeners.*;
+import org.skysongdev.skysongitems.messages.MessageFile;
 import org.skysongdev.skysongitems.registration.RegistrationListener;
 import org.skysongdev.skysongitems.registration.RegistryLoader;
 import org.skysongdev.skysongitems.commands.timer.PlayerTimersCommand;
@@ -47,12 +48,17 @@ import org.skysongdev.skysongitems.utils.TraitRegistry;
 import org.skysongdev.skysongitems.utils.TagRegistry;
 
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.Random;
 
 // Not final: MockBukkit loads a plugin through a generated subclass of its main class.
 public class SkysongItems extends JavaPlugin {
@@ -70,6 +76,7 @@ public class SkysongItems extends JavaPlugin {
     // Each integration is null when its plugin is not installed.
     private LuckPermsIntegration luckPerms;
     private BrewingProjectIntegration brewingProject;
+    private MessageFile messages;
     /** Saved item ids by the {@code material_id} they carry, see {@link #fixFilePaths()}. */
     private Map<String, List<String>> savedItemsByMaterialId = Map.of();
     private CraftEngineItemIds craftEngine;
@@ -195,6 +202,25 @@ public class SkysongItems extends JavaPlugin {
         return componentEditor;
     }
 
+    /** The messages players are shown, from messages.yml. */
+    public MessageFile getMessages() {
+        return messages;
+    }
+
+    /** Re-reads messages.yml, creating it from the bundled file first if it does not exist. */
+    public void reloadMessages() {
+        File file = new File(getDataFolder(), MessageFile.FILE_NAME);
+        if (!file.exists()) {
+            saveResource(MessageFile.FILE_NAME, false);
+        }
+        try (InputStream bundled = getResource(MessageFile.FILE_NAME)) {
+            messages = MessageFile.load(file, Objects.requireNonNull(bundled, "messages.yml is missing from the jar"),
+                    getLogger(), new Random());
+        } catch (IOException e) {
+            throw new UncheckedIOException("Could not read the bundled messages.yml", e);
+        }
+    }
+
     /** The permissions needed to use items, by material id, from materials.yml. */
     public MaterialPermissions getMaterialPermissions() {
         return materialPermissions;
@@ -236,6 +262,7 @@ public class SkysongItems extends JavaPlugin {
             brewingProject.enable(this);
         }
         saveDefaultConfig();
+        reloadMessages();
 
         craftEngine = openCraftEngine();
 

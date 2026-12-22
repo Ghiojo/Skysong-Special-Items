@@ -10,7 +10,6 @@ import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.skysongdev.skysongitems.integration.TBPSkysongIntegration;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemLoreRenderer;
 import org.skysongdev.skysongitems.utils.ItemFactory;
 import org.skysongdev.skysongitems.utils.ItemKeys;
@@ -38,7 +37,7 @@ public class SkysongItemReloader implements Listener {
         String itemId = item.getItemMeta().getPersistentDataContainer().get(ItemKeys.MATERIAL_ID, PersistentDataType.STRING);
         if(!getPlugin().getMaterialPermissions().canUse(event.getPlayer(), itemId)){
             event.setCancelled(true);
-            event.getPlayer().sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>You do not have the experience required to use this item!"));
+            getPlugin().getMessages().send(event.getPlayer(), "material-denied");
         }
     }
 
