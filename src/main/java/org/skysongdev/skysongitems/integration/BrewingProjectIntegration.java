@@ -24,7 +24,7 @@ public final class BrewingProjectIntegration {
     /** Connects to TheBrewingProject's API and starts listening to its brewing events. */
     public void enable(Plugin plugin) {
         api = plugin.getServer().getServicesManager().load(TheBrewingProjectApi.class);
-        plugin.getServer().getPluginManager().registerEvents(new SkysongItemReloader(), plugin);
+        plugin.getServer().getPluginManager().registerEvents(new SkysongItemReloader(itemIntegration), plugin);
     }
 
     /**
