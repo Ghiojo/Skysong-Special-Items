@@ -6,6 +6,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -21,6 +22,15 @@ public interface ItemTemplates {
      * {@code sword} or {@code weapons/sword} for one saved into a folder. Immutable.
      */
     Set<String> ids();
+
+    /**
+     * The ids of the saved templates whose {@code material_id} tag is this one, in
+     * alphabetical order, as TheBrewingProject recipes look them up for {@code skysong:<id>}.
+     * Empty when none has it. Immutable.
+     *
+     * @since 1.27.0
+     */
+    @NotNull List<String> idsWithMaterialId(@Nullable String materialId);
 
     /**
      * Creates the item a saved template describes, like {@code /si loaditem} does.

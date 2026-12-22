@@ -21,6 +21,7 @@ import org.skysongdev.skysongitems.utils.SkysongItem;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -36,6 +37,12 @@ final class ItemTemplatesImpl implements ItemTemplates {
     public Set<String> ids() {
         StoredValues.requireMainThread();
         return Set.copyOf(Constants.itemFileNames);
+    }
+
+    @Override
+    public @NotNull List<String> idsWithMaterialId(String materialId) {
+        StoredValues.requireMainThread();
+        return SkysongItems.getPlugin().savedItemIdsWithMaterialId(materialId);
     }
 
     @Override
