@@ -6,7 +6,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.skysongdev.skysongitems.SkysongItems;
-import org.skysongdev.skysongitems.brewing.RecordedLogs;
+import org.skysongdev.skysongitems.testsupport.RecordedLogs;
 import org.skysongdev.skysongitems.testsupport.MockBukkitTest;
 import org.skysongdev.skysongitems.testsupport.TaggedItems;
 import org.skysongdev.skysongitems.utils.ItemKeys;

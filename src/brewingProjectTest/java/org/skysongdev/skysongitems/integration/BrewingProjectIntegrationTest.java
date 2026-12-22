@@ -36,7 +36,7 @@ class BrewingProjectIntegrationTest extends MockBukkitTest {
     void enableUsesTheRegisteredApi() {
         BrewingProjectIntegration integration = new BrewingProjectIntegration();
 
-        integration.enable(MockBukkit.createMockPlugin("SkysongTest"));
+        integration.enable(loadTestPlugin());
 
         assertSame(api, integration.getApi());
     }

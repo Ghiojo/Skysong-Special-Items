@@ -86,3 +86,21 @@ traits:
     name: "Spell"
     description: "This is an item meant to represent a spell in Skysong's system"
     tag: "<gray>[<gold>Spell<gray>]"
+
+# Scoops that take brews out of TheBrewingProject cauldrons, set with /si scoop
+# (no need to edit this by hand). A recipe no scoop lists comes out with a glass
+# bottle as usual; a listed recipe comes out only with its scoops, and with a
+# bottle too when the "default" scoop lists it. Example of what /si scoop writes:
+#
+# brewing:
+#   scoops:
+#     default:              # the glass bottle
+#       recipes: [herbal_tonic]
+#     hand:
+#       item: hand          # an empty main hand
+#       recipes: [animal_glue]
+#       permission: skysong.scoop.hand
+#     ladle:
+#       item: skysong:ladle # a SkysongItems item, by material_id
+#       recipes: [animal_glue, herbal_tonic]
+#       wear: { uses: charges, cost: 1, consume_when_empty: true }

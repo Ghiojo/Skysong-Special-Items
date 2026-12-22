@@ -21,6 +21,11 @@ public final class TaggedItems {
         return new TaggedItems(Material.STONE, amount);
     }
 
+    /** Starts one item of this material. */
+    public static TaggedItems of(Material material) {
+        return new TaggedItems(material, 1);
+    }
+
     /** Stores a value under the key. */
     public <P, C> TaggedItems with(NamespacedKey key, PersistentDataType<P, C> type, C value) {
         meta.getPersistentDataContainer().set(key, type, value);

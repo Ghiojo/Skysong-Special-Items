@@ -21,6 +21,7 @@ public class ReloadCommand implements CommandExecutor {
         }
         getPlugin().reloadConfig();
         getPlugin().reloadMessages();
+        getPlugin().reloadScoops();
 
         getPlugin().reloadRegistries();
         getPlugin().getMaterialPermissions().load(getPlugin().getDataFolder(), getPlugin().getLogger());

@@ -59,6 +59,13 @@ public interface SkysongItemsApi extends ItemAccess {
     @NotNull ItemTemplates templates();
 
     /**
+     * The scoops that take brews out of TheBrewingProject cauldrons, as {@code /si scoop} sets them.
+     *
+     * @since 1.29.0
+     */
+    @NotNull BrewingScoops brewing();
+
+    /**
      * The messages SkysongItems shows players, from its messages.yml. Reflects the file as
      * last loaded, so it follows {@code /si reload}.
      *

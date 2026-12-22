@@ -1,4 +1,4 @@
-package org.skysongdev.skysongitems.brewing;
+package org.skysongdev.skysongitems.testsupport;
 
 import java.util.ArrayList;
 import java.util.List;

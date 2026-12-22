@@ -12,5 +12,11 @@ public enum ItemChangeCause {
     /** Another plugin wrote to the item through the SkysongItems API. */
     API,
     /** A timer on the item came due, such as a trait given for 24 hours running out. */
-    TIMER
+    TIMER,
+    /**
+     * A scoop wore down taking a brew out of a TheBrewingProject cauldron.
+     *
+     * @since 1.29.0
+     */
+    SCOOPED
 }
