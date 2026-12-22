@@ -5,7 +5,6 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.Arrays;
 import java.util.List;
@@ -37,7 +36,7 @@ public class TraitsCommand implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender sender, @NotNull Command command, @NotNull String label, @NotNull String[] args) {
         if(args.length < 1){
-            sender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<gray>Usage: /si trait <sub-command>"));
+            getPlugin().getMessages().send(sender, "traits-usage");
             return true;
         }
         String[] subArgs = Arrays.copyOfRange(args, 1, args.length);
@@ -47,21 +46,21 @@ public class TraitsCommand implements TabExecutor {
                 if(sender.hasPermission(EDIT_PERMISSION)){
                     addTrait.onCommand(sender, command, label, subArgs);
                 } else{
-                    sender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>You do not have permission to use this command."));
+                    getPlugin().getMessages().send(sender, "common-no-permission");
                 }
                 break;
             case "remove":
                 if(sender.hasPermission(EDIT_PERMISSION)){
                     removeTrait.onCommand(sender, command, label, subArgs);
                 } else{
-                    sender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>You do not have permission to use this command."));
+                    getPlugin().getMessages().send(sender, "common-no-permission");
                 }
                 break;
             case "view":
                 viewTraits.onCommand(sender, command, label, subArgs);
                 break;
             default:
-                sender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid sub-command!"));
+                getPlugin().getMessages().send(sender, "traits-invalid-sub-command");
                 break;
         }
 

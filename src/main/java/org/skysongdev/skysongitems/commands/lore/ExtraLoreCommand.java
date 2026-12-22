@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.lore;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.Component;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -8,7 +9,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ExtraLore;
 import org.skysongdev.skysongitems.utils.ItemLoreRenderer;
 
@@ -41,7 +41,7 @@ public class ExtraLoreCommand implements TabExecutor {
         Player player = (Player) sender;
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item.getType().isAir()) {
-            send(player, "You must hold an item in your main hand to use this command.");
+            getPlugin().getMessages().send(player, "common-must-hold-item-main-hand");
             return true;
         }
         String action = args.length == 0 ? LIST : args[0].toLowerCase(Locale.ROOT);
@@ -50,19 +50,22 @@ public class ExtraLoreCommand implements TabExecutor {
         } else if (CLEAR.equals(action) && args.length == 2) {
             clear(player, item, args[1].toLowerCase(Locale.ROOT));
         } else {
-            send(player, USAGE);
+            getPlugin().getMessages().send(player, "extra-lore-usage");
         }
         return true;
     }
 
     private static void list(Player player, ExtraLore extras) {
         if (extras.isEmpty()) {
-            send(player, "No plugin has put lore lines on this item.");
+            getPlugin().getMessages().send(player, "extra-lore-no-plugin-has-put-lore");
             return;
         }
         for (ExtraLore.Entry entry : extras.entries()) {
             String spacing = entry.joined() ? ", joined" : "";
-            send(player, "<gold>" + entry.owner() + "<gray> (" + entry.position() + spacing + "):");
+            getPlugin().getMessages().send(player, "extra-lore-list-entry",
+                    Placeholder.parsed("owner", String.valueOf(entry.owner())),
+                    Placeholder.parsed("position", String.valueOf(entry.position())),
+                    Placeholder.parsed("spacing", String.valueOf(spacing)));
             entry.lines().forEach(line -> player.sendMessage(Component.text("  ").append(line)));
         }
     }
@@ -75,21 +78,19 @@ public class ExtraLoreCommand implements TabExecutor {
             removed |= ExtraLore.remove(meta.getPersistentDataContainer(), each);
         }
         if (!removed) {
-            send(player, "<red>No lore lines from " + owner + " on this item.");
+            getPlugin().getMessages().send(player, "extra-lore-no-lore-lines-from-on",
+                    Placeholder.parsed("owner", String.valueOf(owner)));
             return;
         }
         item.setItemMeta(meta);
         ItemLoreRenderer.redraw(item);
         player.getInventory().setItemInMainHand(item);
-        send(player, "<green>Removed the lore lines from " + owner + ".");
+        getPlugin().getMessages().send(player, "extra-lore-removed-lore-lines-from",
+                Placeholder.parsed("owner", String.valueOf(owner)));
     }
 
     private static List<String> ownersOn(ItemStack item) {
         return ExtraLore.read(item.getPersistentDataContainer()).entries().stream().map(ExtraLore.Entry::owner).toList();
-    }
-
-    private static void send(Player player, String message) {
-        player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + message));
     }
 
     @Override

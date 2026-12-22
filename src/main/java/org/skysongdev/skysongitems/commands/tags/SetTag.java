@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.tags;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -12,7 +13,6 @@ import org.skysongdev.skysongitems.commands.timer.LaterEdits;
 import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.timer.ItemTimerScheduler;
 import org.skysongdev.skysongitems.timer.action.BuiltInTimerActions;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemEditor;
 
 import java.util.ArrayList;
@@ -24,13 +24,13 @@ public class SetTag implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         if (!(commandSender instanceof Player)) {
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize("This command can only be used by players."));
+            getPlugin().getMessages().send(commandSender, "common-players-only-plain");
             return true;
         }
         Player player = (Player) commandSender;
 
         if(strings.length < 2){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "Usage: /si tag set <tag> <value> [time | after <time> | every <time>]"));
+            getPlugin().getMessages().send(player, "set-tag-usage");
             return true;
         }
         TimingArgs timing = TimingArgs.readOrRefuse(player, strings, 2, false);
@@ -41,7 +41,7 @@ public class SetTag implements TabExecutor {
         getPlugin().getUpdater().UpdateItem(player);
         ItemStack itemInMainHand = player.getInventory().getItemInMainHand();
         if (itemInMainHand.getType().isAir()) {
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "You must hold an item in your main hand to use this command."));
+            getPlugin().getMessages().send(player, "common-must-hold-item-main-hand");
             return true;
         }
 
@@ -49,7 +49,7 @@ public class SetTag implements TabExecutor {
                 ? LaterEdits.schedule(player, itemInMainHand, timing, BuiltInTimerActions.SET_TAG, strings[0], strings[1])
                 : getPlugin().getItemEditor().forCommand(player).setTag(itemInMainHand, strings[0], strings[1]);
         if(!ItemEditor.Result.DONE.equals(result)){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + failureMessage(result)));
+            getPlugin().getMessages().send(player, failureMessage(result));
             return true;
         }
         if (timing.isLater()) {
@@ -58,17 +58,21 @@ public class SetTag implements TabExecutor {
         ItemTimerScheduler.replaceOrCancel(itemInMainHand, timing.forTiming(), BuiltInTimerActions.REMOVE_TAG.id(), strings[0]);
         getPlugin().syncPermissionItems(player);
 
-        player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>The tag "+ strings[0] +" set to " + strings[1] + timing.forText() + " successfully!"));
+        getPlugin().getMessages().send(player, "set-tag-tag-set-successfully",
+                Placeholder.parsed("tag", strings[0]),
+                Placeholder.parsed("value", strings[1]),
+                Placeholder.parsed("for_time", String.valueOf(timing.forText())));
 
         return true;
     }
 
 
+    /** The key of the message telling the player why the tag couldn't be set. */
     private static String failureMessage(ItemEditor.Result result) {
         return switch (result) {
-            case NOT_A_NUMBER -> "Invalid value for tag! (Requires a Number)";
-            case NOT_A_BOOLEAN -> "Invalid value for tag! (Requires True or False)";
-            default -> "Invalid Tag!";
+            case NOT_A_NUMBER -> "set-tag-not-a-number";
+            case NOT_A_BOOLEAN -> "set-tag-not-a-boolean";
+            default -> "remove-tag-invalid-tag";
         };
     }
 

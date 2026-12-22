@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.hp;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -13,7 +14,6 @@ import org.skysongdev.skysongitems.commands.timer.LaterEdits;
 import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.timer.TimerAction;
 import org.skysongdev.skysongitems.timer.action.BuiltInTimerActions;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemEditor;
 
 import java.util.List;
@@ -62,7 +62,7 @@ public class ItemHpCommand implements TabExecutor {
         getPlugin().getUpdater().UpdateItem(player);
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item.getType() == Material.AIR) {
-            send(sender, "<red>Please hold the item you wish to edit!");
+            getPlugin().getMessages().send(sender, "item-hp-please-hold-item-wish-edit");
             return true;
         }
         run(player, item, new Edit(subcommand, typed, timing), oneItem);
@@ -92,14 +92,14 @@ public class ItemHpCommand implements TabExecutor {
     /** The subcommand typed, or null when the sender was told it can't be run. */
     private static @Nullable String allowedSubcommand(CommandSender sender, String[] args) {
         if (args.length < 1) {
-            send(sender, "<red>Usage: " + USAGE);
+            getPlugin().getMessages().send(sender, "item-hp-usage", Placeholder.parsed("usage", String.valueOf(USAGE)));
             return null;
         }
         String subcommand = args[0].toLowerCase(Locale.ROOT);
         if (!subcommandsFor(sender).contains(subcommand)) {
-            send(sender, STAFF_SUBCOMMANDS.contains(subcommand)
-                    ? "You don't have permissions to do that command!"
-                    : "<red>Unknown subcommand! Usage: " + USAGE);
+            getPlugin().getMessages().send(sender, STAFF_SUBCOMMANDS.contains(subcommand)
+                    ? "common-no-permission-for-command" : "item-hp-unknown-subcommand",
+                    Placeholder.parsed("usage", USAGE));
             return null;
         }
         return subcommand;
@@ -121,7 +121,7 @@ public class ItemHpCommand implements TabExecutor {
     private static ItemEditor.Result editAmount(Player player, ItemStack item, Edit edit) {
         Integer amount = edit.args().length < 2 ? null : parse(edit.args()[1]);
         if (amount == null) {
-            send(player, "<red>Please type in a valid number!");
+            getPlugin().getMessages().send(player, "common-please-type-valid-number");
             return ItemEditor.Result.INVALID_AMOUNT;
         }
         ItemEditor.Result result = edit.timing().isLater()
@@ -138,9 +138,10 @@ public class ItemHpCommand implements TabExecutor {
     /** Tells the player why an edit failed; says nothing when it worked. */
     private static void reportFailure(Player player, ItemEditor.Result result, String typedAmount) {
         if (ItemEditor.Result.NO_HP.equals(result)) {
-            send(player, "<red>This item doesn't have HP!");
+            getPlugin().getMessages().send(player, "item-hp-item-doesnt-have-hp");
         } else if (ItemEditor.Result.INVALID_AMOUNT.equals(result)) {
-            send(player, "<red>\"" + typedAmount + "\" is out of range!");
+            getPlugin().getMessages().send(player, "item-hp-out-range",
+                    Placeholder.parsed("typed_amount", String.valueOf(typedAmount)));
         }
     }
 
@@ -194,10 +195,6 @@ public class ItemHpCommand implements TabExecutor {
 
     private static List<String> subcommandsFor(CommandSender sender) {
         return sender.hasPermission(STAFF_PERMISSION) ? STAFF_SUBCOMMANDS : PLAYER_SUBCOMMANDS;
-    }
-
-    private static void send(CommandSender sender, String message) {
-        sender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + message));
     }
 
     @Override

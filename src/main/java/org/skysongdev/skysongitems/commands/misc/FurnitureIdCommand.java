@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.misc;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -7,7 +8,6 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.skysongdev.skysongitems.integration.CraftEngineItemIds;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.List;
 import java.util.Locale;
@@ -55,12 +55,12 @@ public class FurnitureIdCommand implements TabExecutor {
         Player player = (Player) commandSender;
         Optional<CraftEngineItemIds> ids = craftEngine.get();
         if (ids.isEmpty()) {
-            send(player, "<red>CraftEngine is not installed, so items cannot be given a CraftEngine id.");
+            getPlugin().getMessages().send(player, "furniture-id-craftengine-not-installed-so-items");
             return true;
         }
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item.getType().isAir()) {
-            send(player, "You must hold an item in your main hand to use this command.");
+            getPlugin().getMessages().send(player, "common-must-hold-item-main-hand");
             return true;
         }
 
@@ -69,7 +69,7 @@ public class FurnitureIdCommand implements TabExecutor {
             case "" -> show(player, ids.get(), item);
             case "set" -> set(player, ids.get(), item, strings);
             case "remove" -> remove(player, ids.get(), item);
-            default -> send(player, USAGE);
+            default -> getPlugin().getMessages().send(player, "furniture-id-usage");
         }
         return true;
     }
@@ -77,37 +77,35 @@ public class FurnitureIdCommand implements TabExecutor {
     private static void show(Player player, CraftEngineItemIds ids, ItemStack item) {
         Optional<String> id = ids.idOf(item);
         if (id.isEmpty()) {
-            send(player, "This item has no CraftEngine id.");
+            getPlugin().getMessages().send(player, "furniture-id-none");
             return;
         }
-        send(player, "This item's CraftEngine id is <gold>" + id.get() + "<gray>.");
+        getPlugin().getMessages().send(player, "furniture-id-shown",
+                Placeholder.parsed("id", String.valueOf(id.get())));
     }
 
     private static void set(Player player, CraftEngineItemIds ids, ItemStack item, String[] args) {
         if (args.length < 2 || !ID.matcher(args[1]).matches()) {
-            send(player, "<red>Usage: /si furniture set \\<namespace:id> (lowercase, for example skysong:oak_table)");
+            getPlugin().getMessages().send(player, "furniture-id-usage-set");
             return;
         }
         String id = args[1];
         player.getInventory().setItemInMainHand(ids.withId(item, id));
-        send(player, "<green>CraftEngine id set to " + id + ".");
+        getPlugin().getMessages().send(player, "furniture-id-craftengine-id-set",
+                Placeholder.parsed("id", String.valueOf(id)));
         if (!ids.isLoaded(id)) {
-            send(player, "<yellow>CraftEngine has no item with the id " + id
-                    + " loaded, so the item will not place as furniture until it does.");
+            getPlugin().getMessages().send(player, "furniture-id-craftengine-has-no-item-with",
+                    Placeholder.parsed("id", String.valueOf(id)));
         }
     }
 
     private static void remove(Player player, CraftEngineItemIds ids, ItemStack item) {
         if (ids.idOf(item).isEmpty()) {
-            send(player, "<red>This item has no CraftEngine id.");
+            getPlugin().getMessages().send(player, "furniture-id-none-to-remove");
             return;
         }
         player.getInventory().setItemInMainHand(ids.withoutId(item));
-        send(player, "<green>CraftEngine id removed.");
-    }
-
-    private static void send(Player player, String message) {
-        player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + message));
+        getPlugin().getMessages().send(player, "furniture-id-craftengine-id-removed");
     }
 
     @Override

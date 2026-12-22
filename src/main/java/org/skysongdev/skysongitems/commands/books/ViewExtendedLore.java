@@ -1,6 +1,5 @@
 package org.skysongdev.skysongitems.commands.books;
 
-import net.md_5.bungee.api.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -8,6 +7,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.skysongdev.skysongitems.utils.ItemKeys;
+
+import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
 public class ViewExtendedLore implements CommandExecutor {
     private final OpenBook openBook;
@@ -23,16 +24,16 @@ public class ViewExtendedLore implements CommandExecutor {
         try{
             item.getItemMeta().getLore();
         }catch(Exception e){
-            commandSender.sendMessage(ChatColor.of("RED").toString() + "[ERROR] Please hold an item in your main hand!");
+            getPlugin().getMessages().send(commandSender, "view-extended-lore-error-please-hold-item-main");
             return true;
         }
         if(!item.getItemMeta().getPersistentDataContainer().has(ItemKeys.BOUND_BOOK, PersistentDataType.INTEGER)){
-            commandSender.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("GRAY").toString() + "This item doesn't have an extended description");
+            getPlugin().getMessages().send(commandSender, "view-extended-lore-item-doesnt-have-extended");
             return true;
         }
         if(item.getItemMeta().getPersistentDataContainer().has(ItemKeys.DM_ONLY, PersistentDataType.BOOLEAN) && item.getItemMeta().getPersistentDataContainer().get(ItemKeys.DM_ONLY, PersistentDataType.BOOLEAN)){
             if(!commandSender.hasPermission("skysongspecialitems.dm")){
-                commandSender.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("RED").toString() + "You do not have permission to view this lore");
+                getPlugin().getMessages().send(commandSender, "common-no-permission-to-view-lore");
                 return true;
             }
         }

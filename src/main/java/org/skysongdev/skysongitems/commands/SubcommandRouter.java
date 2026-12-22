@@ -1,6 +1,6 @@
 package org.skysongdev.skysongitems.commands;
 
-import net.md_5.bungee.api.ChatColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
@@ -8,7 +8,6 @@ import org.bukkit.command.TabExecutor;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.Arrays;
 import java.util.List;
@@ -51,22 +50,23 @@ public class SubcommandRouter implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         if (strings.length < 1) {
-            commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] Too Little arguments! (Usage: " + usage + " (subcommand))");
+            getPlugin().getMessages().send(commandSender, "subcommand-router-error-too-little-arguments-usage",
+                    Placeholder.unparsed("usage", String.valueOf(usage)));
             return true;
         }
 
         Optional<Subcommand> found = registry.find(strings[0]);
         if (found.isEmpty()) {
-            sendTagged(commandSender, "Please introduce valid arguments!");
+            getPlugin().getMessages().send(commandSender, "subcommand-router-please-introduce-valid-arguments");
             return true;
         }
         Subcommand subcommand = found.get();
         if (!subcommand.canRun(commandSender)) {
-            sendTagged(commandSender, "You don't have permissions to do that command!");
+            getPlugin().getMessages().send(commandSender, "common-no-permission-for-command");
             return true;
         }
         if (subcommand.isPlayerOnly() && !(commandSender instanceof Player)) {
-            sendTagged(commandSender, "<red>This command can only be used by players!");
+            getPlugin().getMessages().send(commandSender, "common-players-only");
             return true;
         }
         subcommand.executor().onCommand(commandSender, command, s, argumentsAfterName(strings));
@@ -97,10 +97,6 @@ public class SubcommandRouter implements TabExecutor {
                 .filter(subcommand -> subcommand.canRun(sender))
                 .flatMap(subcommand -> subcommand.names().stream())
                 .toList();
-    }
-
-    private static void sendTagged(CommandSender sender, String message) {
-        sender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + message));
     }
 
     private static String[] argumentsAfterName(String[] args) {

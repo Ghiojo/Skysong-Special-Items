@@ -1,6 +1,6 @@
 package org.skysongdev.skysongitems.commands.books;
 
-import net.md_5.bungee.api.ChatColor;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -9,10 +9,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
-import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.database.BookQueries;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemKeys;
+
+import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
 public class BindBook implements CommandExecutor {
     private final BookQueries bookQueries;
@@ -27,19 +27,19 @@ public class BindBook implements CommandExecutor {
         Player player = (Player) commandSender;
         ItemStack item = player.getInventory().getItemInMainHand();
         if(strings.length < 1){
-            commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] Too little arguments!");
+            getPlugin().getMessages().send(commandSender, "common-error-too-little-arguments");
             return true;
         }
         try{
             id = Integer.parseInt(strings[0]);
         } catch (NumberFormatException e){
-            commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] ID must be numerical!");
+            getPlugin().getMessages().send(commandSender, "common-error-id-must-numerical");
             return true;
         }
         try{
             item.getItemMeta().getLore();
         }catch(Exception e){
-            commandSender.sendMessage(ChatColor.of("RED").toString() + "[ERROR] Please hold the item you wish to assign a book to!");
+            getPlugin().getMessages().send(commandSender, "common-error-please-hold-item-wish");
             return true;
         }
 
@@ -47,7 +47,7 @@ public class BindBook implements CommandExecutor {
         bookQueries.submit(books -> books.findById(id) != null,
                 found -> bindIfFound(player, item, id, found),
                 e -> {
-                    commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] There's an SQL error! (Check Console)");
+                    getPlugin().getMessages().send(commandSender, "common-error-theres-sql-error");
                     e.printStackTrace();
                 });
         return true;
@@ -58,13 +58,14 @@ public class BindBook implements CommandExecutor {
             return;
         }
         if(!found){
-            player.sendMessage(ChatColor.of("RED") + "[ERROR] Couldn't find a book with this id!");
+            getPlugin().getMessages().send(player, "common-error-couldnt-find-book");
             return;
         }
         ItemMeta buffer = item.getItemMeta();
         PersistentDataContainer itemDataContainer = buffer.getPersistentDataContainer();
         itemDataContainer.set(ItemKeys.BOUND_BOOK, PersistentDataType.INTEGER, id);
         item.setItemMeta(buffer);
-        player.sendMessage(SkysongItems.getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Book with id " + id + " bound successfully!"));
+        getPlugin().getMessages().send(player, "bind-book-book-with-id-bound-successfully",
+                Placeholder.parsed("id", String.valueOf(id)));
     }
 }

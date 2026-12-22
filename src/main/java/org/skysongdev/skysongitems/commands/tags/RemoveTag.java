@@ -12,7 +12,6 @@ import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.commands.timer.LaterEdits;
 import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.timer.action.BuiltInTimerActions;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemEditor;
 
 import java.util.ArrayList;
@@ -24,13 +23,13 @@ public class RemoveTag implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
         if (!(commandSender instanceof Player)) {
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize("This command can only be used by players."));
+            getPlugin().getMessages().send(commandSender, "common-players-only-plain");
             return true;
         }
         Player player = (Player) commandSender;
 
         if(strings.length < 1){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "Usage: /si tag remove <tag> [after <time> | every <time>]"));
+            getPlugin().getMessages().send(player, "remove-tag-usage");
             return true;
         }
         TimingArgs timing = TimingArgs.readOrRefuse(player, strings, 1, true);
@@ -40,12 +39,12 @@ public class RemoveTag implements TabExecutor {
 
         ItemStack itemInMainHand = player.getInventory().getItemInMainHand();
         if (itemInMainHand.getType().isAir()) {
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "You must hold an item in your main hand to use this command."));
+            getPlugin().getMessages().send(player, "common-must-hold-item-main-hand");
             return true;
         }
 
         if(!getPlugin().getTagRegistry().contains(strings[0])){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "Invalid Tag!"));
+            getPlugin().getMessages().send(player, "remove-tag-invalid-tag");
             return true;
         }
 
@@ -58,12 +57,12 @@ public class RemoveTag implements TabExecutor {
             return true;
         }
         if(ItemEditor.Result.MISSING.equals(getPlugin().getItemEditor().forCommand(player).removeTag(updatedItem, strings[0]))){
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>This item does not have this tag."));
+            getPlugin().getMessages().send(player, "remove-tag-item-does-not-have-tag");
             return true;
         }
         getPlugin().syncPermissionItems(player);
 
-        player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Tag removed successfully!"));
+        getPlugin().getMessages().send(player, "remove-tag-tag-removed-successfully");
 
         return true;
     }

@@ -1,6 +1,6 @@
 package org.skysongdev.skysongitems.commands.components;
 
-import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -12,7 +12,6 @@ import org.skysongdev.skysongitems.components.ComponentEditor;
 import org.skysongdev.skysongitems.components.ComponentEntries;
 import org.skysongdev.skysongitems.components.EditableComponent;
 import org.skysongdev.skysongitems.components.InvalidComponentValue;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.Arrays;
 import java.util.List;
@@ -68,9 +67,9 @@ public class ComponentCommand implements TabExecutor {
         if (LIST.equals(action)) {
             list(player);
         } else if (!ACTIONS.contains(action) || (!VIEW.equals(action) && args.length < 2)) {
-            send(player, USAGE);
+            getPlugin().getMessages().send(player, "component-usage");
         } else if (item.getType().isAir()) {
-            send(player, "<red>Hold the item you want to edit in your main hand.");
+            getPlugin().getMessages().send(player, "component-hold-item-want-edit-main");
         } else {
             run(player, item, action, args);
         }
@@ -85,47 +84,50 @@ public class ComponentCommand implements TabExecutor {
         String componentId = args[1].toLowerCase(Locale.ROOT);
         ComponentEditor edits = editor.get().editedBy(player, ItemChangeCause.COMMAND);
         try {
-            List<String> done = switch (action) {
+            List<ComponentMessage> done = switch (action) {
                 case SET -> set(edits, item, componentId, Arrays.asList(args).subList(2, args.length));
                 case RESET -> List.of(reset(edits, item, componentId));
                 case REMOVE -> List.of(remove(edits, item, componentId));
                 default -> ComponentEntryEdits.run(edits, item, Arrays.copyOfRange(args, 1, args.length));
             };
             player.getInventory().setItemInMainHand(item);
-            send(player, "<green>" + escape(done.get(0)));
-            done.subList(1, done.size()).forEach(line -> player.sendMessage(MiniMessage.miniMessage()
-                    .deserialize("<gray>" + escape(line))));
+            done.forEach(message -> message.sendTo(player));
         } catch (InvalidComponentValue e) {
-            send(player, "<red>" + escape(e.getMessage()));
+            getPlugin().getMessages().send(player, "component-error", Placeholder.unparsed("error", e.getMessage()));
         }
     }
 
-    private static List<String> set(ComponentEditor edits, ItemStack item, String componentId, List<String> words) {
+    private static List<ComponentMessage> set(ComponentEditor edits, ItemStack item, String componentId, List<String> words) {
         Optional<String> note = edits.set(item, componentId, words);
-        Optional<String> value = edits.component(componentId).describeOn(item);
-        String done = componentId + " set" + value.filter(text -> !text.isEmpty()).map(text -> " to " + text).orElse("") + ".";
-        return note.map(text -> List.of(done, text)).orElse(List.of(done));
+        Optional<String> value = edits.component(componentId).describeOn(item).filter(text -> !text.isEmpty());
+        ComponentMessage done = value
+                .map(text -> ComponentMessage.of("component-set-to", ComponentMessage.component(componentId),
+                        Placeholder.unparsed("value", text)))
+                .orElseGet(() -> ComponentMessage.of("component-set", ComponentMessage.component(componentId)));
+        return note.map(text -> List.of(done, ComponentMessage.of("component-note", Placeholder.unparsed("note", text))))
+                .orElse(List.of(done));
     }
 
-    private static String reset(ComponentEditor edits, ItemStack item, String componentId) {
+    private static ComponentMessage reset(ComponentEditor edits, ItemStack item, String componentId) {
         edits.reset(item, componentId);
-        return componentId + " is back to the material's default.";
+        return ComponentMessage.of("component-reset", ComponentMessage.component(componentId));
     }
 
-    private static String remove(ComponentEditor edits, ItemStack item, String componentId) {
+    private static ComponentMessage remove(ComponentEditor edits, ItemStack item, String componentId) {
         edits.remove(item, componentId);
-        return componentId + " removed from the item.";
+        return ComponentMessage.of("component-removed", ComponentMessage.component(componentId));
     }
 
     private void view(Player player, ItemStack item) {
         Map<String, String> changed = editor.get().changed(item);
         if (changed.isEmpty()) {
-            send(player, "This item uses its material's default components.");
+            getPlugin().getMessages().send(player, "component-view-defaults");
             return;
         }
-        send(player, "Components changed on this item:");
+        getPlugin().getMessages().send(player, "component-components-changed-on-item");
         changed.forEach((id, value) -> {
-            player.sendMessage(MiniMessage.miniMessage().deserialize("<gray> - <gold>" + id + "<gray>: " + escape(value)));
+            getPlugin().getMessages().send(player, "component-view-entry", Placeholder.parsed("id", String.valueOf(id)),
+                    Placeholder.unparsed("value", value));
             if (editor.get().component(id) instanceof ComponentEntries entries) {
                 showEntries(player, entries.entries(item));
             }
@@ -134,24 +136,19 @@ public class ComponentCommand implements TabExecutor {
 
     private static void showEntries(Player player, List<String> entries) {
         for (int i = 0; i < entries.size(); i++) {
-            player.sendMessage(MiniMessage.miniMessage().deserialize("<gray>     " + (i + 1) + ". " + escape(entries.get(i))));
+            getPlugin().getMessages().send(player, "component-view-entry-line",
+                    Placeholder.parsed("number", String.valueOf((i + 1))),
+                    Placeholder.unparsed("entry", entries.get(i)));
         }
     }
 
     private void list(CommandSender sender) {
-        send(sender, "Editable components:");
+        getPlugin().getMessages().send(sender, "component-editable-components");
         for (EditableComponent<?> component : editor.get().components().all()) {
             String usage = component.usage().isEmpty() ? "no value" : component.usage();
-            sender.sendMessage(MiniMessage.miniMessage().deserialize("<gray> - <gold>" + component.name() + "<gray>: " + escape(usage)));
+            getPlugin().getMessages().send(sender, "component-list-entry",
+                    Placeholder.parsed("name", String.valueOf(component.name())), Placeholder.unparsed("usage", usage));
         }
-    }
-
-    private static String escape(String text) {
-        return MiniMessage.miniMessage().escapeTags(text);
-    }
-
-    private static void send(CommandSender sender, String message) {
-        sender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + message));
     }
 
     @Override

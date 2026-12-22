@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.custommodeldata;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -9,7 +10,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,20 +24,20 @@ public class RemoveCustomModelData implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String @NotNull [] strings) {
         if(strings.length < 2){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Usage: /si cmd remove <strings|floats|flags|colors> <position> [true|false] (true removes the position instead of blanking its value)"));
+            getPlugin().getMessages().send(commandSender, "cmd-remove-usage");
             return true;
         }
         Player player = (Player) commandSender;
 
         if(player.getInventory().getItemInMainHand().getType() == org.bukkit.Material.AIR){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>You must be holding an item to use this command!"));
+            getPlugin().getMessages().send(commandSender, "common-must-holding-item-use-command");
             return true;
         }
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
         ItemMeta meta = itemInHand.getItemMeta();
 
         if(!meta.hasCustomModelDataComponent()){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>This item does not have custom model data!"));
+            getPlugin().getMessages().send(commandSender, "common-item-does-not-have-custom");
             return true;
         }
 
@@ -45,11 +45,11 @@ public class RemoveCustomModelData implements TabExecutor {
         try {
             customModelDataIndex = Integer.parseInt(strings[1]);
         } catch (NumberFormatException e){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Please enter a numeric value."));
+            getPlugin().getMessages().send(commandSender, "common-invalid-value-provided-please-enter");
             return true;
         }
         if(customModelDataIndex < 1){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Custom model data index must be 1 or higher."));
+            getPlugin().getMessages().send(commandSender, "common-invalid-value-provided-custom-model");
             return true;
         }
 
@@ -57,7 +57,7 @@ public class RemoveCustomModelData implements TabExecutor {
         if(strings.length == 3){
             String deleteFlag = strings[2].toLowerCase(Locale.ROOT);
             if(!DELETE_FLAGS.contains(deleteFlag)){
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. If you plan on deleting the position you must put 'true' or 'false' as the value"));
+                getPlugin().getMessages().send(commandSender, "cmd-remove-invalid-value-provided-if-plan");
                 return true;
             }
             deletePosition = deleteFlag.startsWith("t");
@@ -68,7 +68,7 @@ public class RemoveCustomModelData implements TabExecutor {
             case "strings":
                 ArrayList<String> stringList = new ArrayList<>(meta.getCustomModelDataComponent().getStrings());
                 if(customModelDataIndex > stringList.size()){
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Custom model data index is out of bounds."));
+                    getPlugin().getMessages().send(commandSender, "cmd-remove-invalid-value-provided-custom-model");
                     return true;
                 }
                 if(deletePosition){
@@ -79,12 +79,13 @@ public class RemoveCustomModelData implements TabExecutor {
                 customModelDataComponent.setStrings(stringList);
                 meta.setCustomModelDataComponent(customModelDataComponent);
                 itemInHand.setItemMeta(meta);
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully removed string custom model data with index <yellow>" + customModelDataIndex + " <green>from the item!"));
+                getPlugin().getMessages().send(commandSender, "cmd-remove-successfully-removed-string-custom-model",
+                        Placeholder.parsed("index", String.valueOf(customModelDataIndex)));
                 break;
             case "floats":
                 ArrayList<Float> floatList = new ArrayList<>(meta.getCustomModelDataComponent().getFloats());
                 if(customModelDataIndex > floatList.size()){
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Custom model data index is out of bounds."));
+                    getPlugin().getMessages().send(commandSender, "cmd-remove-invalid-value-provided-custom-model");
                     return true;
                 }
                 if(deletePosition){
@@ -95,12 +96,13 @@ public class RemoveCustomModelData implements TabExecutor {
                 customModelDataComponent.setFloats(floatList);
                 meta.setCustomModelDataComponent(customModelDataComponent);
                 itemInHand.setItemMeta(meta);
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully removed float custom model data with index <yellow>" + customModelDataIndex + " <green>from the item!"));
+                getPlugin().getMessages().send(commandSender, "cmd-remove-successfully-removed-float-custom-model",
+                        Placeholder.parsed("index", String.valueOf(customModelDataIndex)));
                 break;
             case "flags":
                 ArrayList<Boolean> flagList = new ArrayList<>(meta.getCustomModelDataComponent().getFlags());
                 if(customModelDataIndex > flagList.size()){
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Custom model data index is out of bounds."));
+                    getPlugin().getMessages().send(commandSender, "cmd-remove-invalid-value-provided-custom-model");
                     return true;
                 }
                 if(deletePosition){
@@ -111,12 +113,13 @@ public class RemoveCustomModelData implements TabExecutor {
                 customModelDataComponent.setFlags(flagList);
                 meta.setCustomModelDataComponent(customModelDataComponent);
                 itemInHand.setItemMeta(meta);
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully removed flag custom model data with index <yellow>" + customModelDataIndex + " <green>from the item!"));
+                getPlugin().getMessages().send(commandSender, "cmd-remove-successfully-removed-flag-custom-model",
+                        Placeholder.parsed("index", String.valueOf(customModelDataIndex)));
                 break;
             case "colors":
                 ArrayList<org.bukkit.Color> colorList = new ArrayList<>(meta.getCustomModelDataComponent().getColors());
                 if(customModelDataIndex > colorList.size()){
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Custom model data index is out of bounds."));
+                    getPlugin().getMessages().send(commandSender, "cmd-remove-invalid-value-provided-custom-model");
                     return true;
                 }
                 if(deletePosition){
@@ -127,10 +130,11 @@ public class RemoveCustomModelData implements TabExecutor {
                 customModelDataComponent.setColors(colorList);
                 meta.setCustomModelDataComponent(customModelDataComponent);
                 itemInHand.setItemMeta(meta);
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully removed color custom model data with index <yellow>" + customModelDataIndex + " <green>from the item!"));
+                getPlugin().getMessages().send(commandSender, "cmd-remove-successfully-removed-color-custom-model",
+                        Placeholder.parsed("index", String.valueOf(customModelDataIndex)));
                 break;
             default:
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid custom model data type. Valid types are: strings, floats, flags, colors."));
+                getPlugin().getMessages().send(commandSender, "common-invalid-custom-model-data-type");
         }
         return true;
     }

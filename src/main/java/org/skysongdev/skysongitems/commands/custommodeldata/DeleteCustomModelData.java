@@ -9,7 +9,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.List;
 
@@ -19,20 +18,20 @@ public class DeleteCustomModelData implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String @NotNull [] strings) {
         if(strings.length != 1){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Usage: /si cmd delete <strings|floats|flags|colors|all>"));
+            getPlugin().getMessages().send(commandSender, "cmd-delete-usage");
             return true;
         }
         Player player = (Player) commandSender;
 
         if(player.getInventory().getItemInMainHand().getType() == org.bukkit.Material.AIR){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>You must be holding an item to use this command!"));
+            getPlugin().getMessages().send(commandSender, "common-must-holding-item-use-command");
             return true;
         }
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
         ItemMeta meta = itemInHand.getItemMeta();
 
         if(!meta.hasCustomModelDataComponent()){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>This item does not have custom model data!"));
+            getPlugin().getMessages().send(commandSender, "common-item-does-not-have-custom");
             return true;
         }
 
@@ -44,7 +43,7 @@ public class DeleteCustomModelData implements TabExecutor {
                 }
                 meta.setCustomModelDataComponent(floatsComponent);
                 itemInHand.setItemMeta(meta);
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully deleted all float custom model data from the item!"));
+                getPlugin().getMessages().send(commandSender, "cmd-delete-successfully-deleted-all-float-custom");
                 break;
             case "strings":
                 CustomModelDataComponent stringsComponent = meta.getCustomModelDataComponent();
@@ -53,7 +52,7 @@ public class DeleteCustomModelData implements TabExecutor {
                 }
                 meta.setCustomModelDataComponent(stringsComponent);
                 itemInHand.setItemMeta(meta);
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully deleted all string custom model data from the item!"));
+                getPlugin().getMessages().send(commandSender, "cmd-delete-successfully-deleted-all-string-custom");
                 break;
             case "flags":
                 CustomModelDataComponent flagsComponent = meta.getCustomModelDataComponent();
@@ -62,7 +61,7 @@ public class DeleteCustomModelData implements TabExecutor {
                 }
                 meta.setCustomModelDataComponent(flagsComponent);
                 itemInHand.setItemMeta(meta);
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully deleted all flag custom model data from the item!"));
+                getPlugin().getMessages().send(commandSender, "cmd-delete-successfully-deleted-all-flag-custom");
                 break;
             case "colors":
                 CustomModelDataComponent colorsComponent = meta.getCustomModelDataComponent();
@@ -71,15 +70,15 @@ public class DeleteCustomModelData implements TabExecutor {
                 }
                 meta.setCustomModelDataComponent(colorsComponent);
                 itemInHand.setItemMeta(meta);
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully deleted all color custom model data from the item!"));
+                getPlugin().getMessages().send(commandSender, "cmd-delete-successfully-deleted-all-color-custom");
                 break;
             case "all":
                 meta.setCustomModelDataComponent(null);
                 itemInHand.setItemMeta(meta);
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully deleted all custom model data from the item!"));
+                getPlugin().getMessages().send(commandSender, "cmd-delete-successfully-deleted-all-custom-model");
                 break;
             default:
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid custom model data type! Valid types are: floats, strings, flags, colors, all"));
+                getPlugin().getMessages().send(commandSender, "cmd-delete-invalid-custom-model-data-type");
         }
         return true;
     }

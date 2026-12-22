@@ -1,6 +1,5 @@
 package org.skysongdev.skysongitems.commands.lore;
 
-import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
@@ -11,7 +10,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
 import org.skysongdev.skysongitems.events.ItemEditEvent;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.ItemData;
 import org.skysongdev.skysongitems.utils.ItemLoreRenderer;
 import org.skysongdev.skysongitems.utils.TextParser;
@@ -36,9 +34,8 @@ import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
  * </ul>
  */
 public class LoreSectionCommand implements CommandExecutor {
-    private static final String HOLD_ITEM = "<red>Please hold the item you wish to lore!";
-    private static final String TAGGED_HOLD_ITEM = Constants.pluginTag + HOLD_ITEM;
-    private static final String NOT_A_NUMBER = ChatColor.of("RED") + "[ERROR] Please type an actual number of line!";
+    private static final String HOLD_ITEM = "lore-hold-item";
+    private static final String TAGGED_HOLD_ITEM = "common-please-hold-item-wish-lore";
     private static final String NEW_LINE_FLAG = "-n";
 
     // Modes of TextParser.manipulateSection.
@@ -128,7 +125,7 @@ public class LoreSectionCommand implements CommandExecutor {
         try {
             line = Integer.parseInt(subArgs[0]);
         } catch (NumberFormatException e) {
-            player.sendMessage(NOT_A_NUMBER);
+            getPlugin().getMessages().send(player, "lore-not-a-number");
             return;
         }
         ItemStack item = heldItem(player, HOLD_ITEM);
@@ -138,11 +135,11 @@ public class LoreSectionCommand implements CommandExecutor {
         editSections(item, sections -> TextParser.deleteLine(section.getIndex(), line, sections));
     }
 
-    /** Returns the item in the player's main hand, or null after sending the message if it is empty. */
+    /** Returns the item in the player's main hand, or null after sending the message with this key if it is empty. */
     private static ItemStack heldItem(Player player, String emptyHandMessage) {
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item.getType() == Material.AIR) {
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(emptyHandMessage));
+            getPlugin().getMessages().send(player, emptyHandMessage);
             return null;
         }
         return item;

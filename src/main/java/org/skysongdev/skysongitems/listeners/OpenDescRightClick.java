@@ -1,6 +1,5 @@
 package org.skysongdev.skysongitems.listeners;
 
-import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
@@ -21,6 +20,8 @@ import java.util.List;
 import java.util.OptionalInt;
 import org.skysongdev.skysongitems.utils.ItemKeys;
 
+import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
+
 public class OpenDescRightClick implements Listener {
     private final BookQueries bookQueries;
 
@@ -39,7 +40,7 @@ public class OpenDescRightClick implements Listener {
         bookQueries.submit(books -> books.findById(idToOpen.getAsInt()),
                 book -> openIfAllowed(player, book, dmOnly),
                 e -> {
-                    player.sendMessage(ChatColor.of("RED") + "[ERROR] There's an SQL error! (Check Console)");
+                    getPlugin().getMessages().send(player, "common-error-theres-sql-error");
                     e.printStackTrace();
                 });
     }
@@ -49,12 +50,12 @@ public class OpenDescRightClick implements Listener {
             return;
         }
         if(book == null){
-            player.sendMessage(ChatColor.of("RED") + "[ERROR] Couldn't find a book with this id!");
+            getPlugin().getMessages().send(player, "common-error-couldnt-find-book");
             return;
         }
 
         if(dmOnly && !player.hasPermission("skysongspecialitems.dm")){
-            player.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("RED").toString() + "You do not have permission to view this lore");
+            getPlugin().getMessages().send(player, "common-no-permission-to-view-lore");
             return;
         }
 

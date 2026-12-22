@@ -1,6 +1,5 @@
 package org.skysongdev.skysongitems.commands.books;
 
-import net.md_5.bungee.api.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -11,6 +10,8 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.skysongdev.skysongitems.utils.ItemKeys;
 
+import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
+
 public class SetDMOnly implements CommandExecutor {
     @Override
     public boolean onCommand(CommandSender commandSender, Command command, String s, String[] strings) {
@@ -19,7 +20,7 @@ public class SetDMOnly implements CommandExecutor {
         try {
             item.getItemMeta().getLore();
         } catch (Exception e) {
-            commandSender.sendMessage(ChatColor.of("RED").toString() + "[ERROR] Please hold an item in your hand!");
+            getPlugin().getMessages().send(commandSender, "common-error-please-hold-item-hand");
             return true;
         }
 
@@ -27,21 +28,21 @@ public class SetDMOnly implements CommandExecutor {
         PersistentDataContainer container = meta.getPersistentDataContainer();
 
         if (!container.has(ItemKeys.BOUND_BOOK, PersistentDataType.INTEGER)) {
-            commandSender.sendMessage(ChatColor.of("RED").toString() + "[ERROR] This item has no book bound to it!");
+            getPlugin().getMessages().send(commandSender, "common-error-item-has-no-book");
             return true;
         }
 
         if (container.has(ItemKeys.DM_ONLY, PersistentDataType.BOOLEAN)) {
             if (container.get(ItemKeys.DM_ONLY, PersistentDataType.BOOLEAN)) {
                 container.set(ItemKeys.DM_ONLY, PersistentDataType.BOOLEAN, false);
-                player.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("GRAY") + "DM only mode has been " + ChatColor.of("RED") + "disabled");
+                getPlugin().getMessages().send(player, "set-dmonly-disabled");
             } else {
                 container.set(ItemKeys.DM_ONLY, PersistentDataType.BOOLEAN, true);
-                player.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("GRAY") + "DM only mode has been " + ChatColor.of("GREEN") + "enabled");
+                getPlugin().getMessages().send(player, "set-dmonly-enabled");
             }
         } else {
             container.set(ItemKeys.DM_ONLY, PersistentDataType.BOOLEAN, true);
-            player.sendMessage(ChatColor.of("DARK_GRAY") + "[" + ChatColor.of("GOLD") + "SkysongItems" + ChatColor.of("DARK_GRAY") + "] " + ChatColor.of("GRAY") + "DM only mode has been " + ChatColor.of("GREEN") + "enabled");
+            getPlugin().getMessages().send(player, "set-dmonly-enabled");
         }
         item.setItemMeta(meta);
 

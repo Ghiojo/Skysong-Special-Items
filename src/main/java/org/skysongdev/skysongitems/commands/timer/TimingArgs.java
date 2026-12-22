@@ -4,7 +4,6 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.timer.TimerClocks;
 import org.skysongdev.skysongitems.timer.Timing;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.List;
 import java.util.Locale;
@@ -23,10 +22,10 @@ import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
  * @param badTime the text typed where the time goes when it isn't one, or null
  */
 public record TimingArgs(@Nullable Kind kind, @Nullable Timing timing, @Nullable String badTime) {
-    /** The message for a time that isn't one. */
-    public static final String BAD_TIME = "Invalid time! Use a number and a unit, such as 30m, 24h, 7d, 1mo or 1d12h.";
-    /** The message for a time typed by a player who isn't staff. */
-    public static final String STAFF_ONLY = "Only staff can change items over time.";
+    /** The key of the message for a time that isn't one. */
+    public static final String BAD_TIME = "timing-bad-time";
+    /** The key of the message for a time typed by a player who isn't staff. */
+    public static final String STAFF_ONLY = "timing-staff-only";
     /** The permission needed to type a time after a command. */
     public static final String TIME_PERMISSION = "skysongspecialitems.cit";
 
@@ -88,7 +87,7 @@ public record TimingArgs(@Nullable Kind kind, @Nullable Timing timing, @Nullable
             refusal = LaterEdits.LATER_ONLY;
         }
         if (refusal != null) {
-            player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>" + refusal));
+            getPlugin().getMessages().send(player, refusal);
             return null;
         }
         return timing;
@@ -104,7 +103,7 @@ public record TimingArgs(@Nullable Kind kind, @Nullable Timing timing, @Nullable
         if (args.length <= ownCount || player.hasPermission(TIME_PERMISSION)) {
             return false;
         }
-        player.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>" + STAFF_ONLY));
+        getPlugin().getMessages().send(player, STAFF_ONLY);
         return true;
     }
 

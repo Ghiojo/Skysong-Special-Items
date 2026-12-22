@@ -1,7 +1,16 @@
 # Messages SkysongItems shows players. Lines use MiniMessage.
 #
-# display: actionbar (just above the hotbar) or chat.
-# lines:   one line is picked at random every time the message is shown.
+# A message is either one line shown in chat:
+#   some-message: '<prefix><green>Done!'
+# or a display and a list of lines:
+#   some-message:
+#     display: actionbar   # actionbar (just above the hotbar) or chat
+#     lines:               # one line is picked at random every time
+#       - '<red>First line'
+#       - '<red>Second line'
+#
+# <prefix> is SkysongItems' chat tag. Other <placeholders> are filled in by the
+# plugin; a message keeps working if you leave one out.
 #
 # A message left out of this file uses the text SkysongItems ships with,
 # so you only need to keep the messages you change.
@@ -31,3 +40,351 @@ scoop-worn-out:
   display: actionbar
   lines:
     - "<red>This scoop is too worn out to use."
+
+# Shared by several commands
+common-players-only-plain: 'This command can only be used by players.'
+common-players-only: '<prefix><red>This command can only be used by players!'
+common-no-permission: '<prefix><red>You do not have permission to use this command.'
+common-no-permission-for-command: '<prefix>You don''t have permissions to do that command!'
+common-error-couldnt-find-book: '<red>[ERROR] Couldn''t find a book with this id!'
+common-error-id-must-numerical: '<red>[ERROR] ID must be numerical!'
+common-error-item-has-no-book: '<red>[ERROR] This item has no book bound to it!'
+common-error-please-hold-item-hand: '<red>[ERROR] Please hold an item in your hand!'
+common-error-please-hold-item-wish: '<red>[ERROR] Please hold the item you wish to assign a book to!'
+common-error-please-hold-written-book: '<red>[ERROR] Please hold a written book to save!'
+common-error-something-went-wrong-when: '<red>[ERROR] Something went wrong when saving this book! (Check Database)'
+common-error-theres-sql-error: '<red>[ERROR] There''s an SQL error! (Check Console)'
+common-error-too-little-arguments: '<red>[ERROR] Too little arguments!'
+common-invalid-color-value-provided-r: '<prefix><red>Invalid color value provided. R, G and B must each be between 0 and 255.'
+common-invalid-custom-model-data-type: '<prefix><red>Invalid custom model data type. Valid types are: strings, floats, flags, colors.'
+common-invalid-trait: '<prefix>Invalid trait!'
+common-invalid-value-provided-custom-model: '<prefix><red>Invalid value provided. Custom model data index must be 1 or higher.'
+common-invalid-value-provided-please-enter: '<prefix><red>Invalid value provided. Please enter a numeric value.'
+common-item-does-not-have-custom: '<prefix><red>This item does not have custom model data!'
+common-item-doesnt-use-charges: '<prefix><red>This item doesn''t use charges!'
+common-must-hold-item-main-hand: '<prefix>You must hold an item in your main hand to use this command.'
+common-must-hold-item-main-hand-command: 'You must hold an item in your main hand to use this command.'
+common-must-holding-item-use-command: '<prefix><red>You must be holding an item to use this command!'
+common-please-hold-item-wish-lore: '<prefix><red>Please hold the item you wish to lore!'
+common-please-type-lore-for-item: '<prefix><red>Please type in lore for the item!'
+common-please-type-valid-number: '<prefix><red>Please type in a valid number!'
+common-no-permission-to-view-lore: '<dark_gray>[<gold>SkysongItems<dark_gray>] <red>You do not have permission to view this lore'
+
+# Add charges
+add-charges-cannot-add-charges-item: '<prefix><red>You cannot add charges to this item!'
+
+# Add custom model data
+cmd-add-custom-model-data-with-id: '<prefix><green>Custom model data with ID <yellow><value> <green>added successfully!'
+cmd-add-invalid-color-format-please-enter: '<prefix><red>Invalid color format. Please enter in R,G,B format.'
+cmd-add-invalid-color-value-provided-please: '<prefix><red>Invalid color value provided. Please enter numeric RGB values in R,G,B format.'
+cmd-add-invalid-custom-model-data-type: '<prefix><red>Invalid custom model data type. Valid types are: string, float, flag, color.'
+cmd-add-invalid-flag-value-provided-please: '<prefix><red>Invalid flag value provided. Please enter true or false.'
+cmd-add-invalid-float-value-provided-please: '<prefix><red>Invalid float value provided. Please enter a numeric value.'
+cmd-add-usage: '<prefix><red>Usage: /si cmd add <string|float|flag|color> <value>'
+
+# Add trait
+add-trait-added: '<prefix>Trait added<for_time>!'
+add-trait-already-has: '<prefix>This item already has this trait!'
+add-trait-now-lasts: '<prefix>This item already has this trait; it now lasts<for_time>.'
+add-trait-now-permanent: '<prefix>This item''s trait is now permanent.'
+add-trait-usage: '<prefix>Usage: /si trait add <trait> [time | after <time> | every <time>]'
+add-trait-valid-traits: '<prefix>Valid traits: <traits>'
+
+# Adjust tag
+adjust-tag-invalid-tag: '<prefix><red>Invalid Tag!'
+adjust-tag-not-numeric: '<prefix><red>This tag doesn''t hold numbers.'
+adjust-tag-not-a-number: '<prefix><red>Invalid amount for this tag! (Requires a number of the tag''s kind)'
+adjust-tag-tag-now: '<prefix><green>The tag <tag> is now <value>.'
+adjust-tag-usage: '<prefix>Usage: /si tag <name> <tag> <amount> [time | after <time> | every <time>]'
+
+# Bind book
+bind-book-book-with-id-bound-successfully: '<prefix><green>Book with id <id> bound successfully!'
+
+# Charges
+charges-error-incorrect-arguments-usage: '<red>[ERROR] Incorrect Arguments! Usage: /si (subcommand) (args)'
+charges-error-too-little-arguments-usage: '<red>[ERROR] Too Little arguments! (Usage: /si (subcommand))'
+
+# Component
+component-error: '<prefix><red><error>'
+component-set: '<prefix><green><component> set.'
+component-set-to: '<prefix><green><component> set to <value>.'
+component-note: '<gray><note>'
+component-reset: '<prefix><green><component> is back to the material''s default.'
+component-removed: '<prefix><green><component> removed from the item.'
+component-entry-added: '<prefix><green>Added to <component>: <entry>'
+component-entry-removed: '<prefix><green>Removed entry <number> from <component>.'
+component-entries-none: '<prefix><green><component> has no entries.'
+component-entries: '<prefix><green><component> entries:'
+component-entries-entry: '<gray>  <number>. <entry>'
+component-components-changed-on-item: '<prefix>Components changed on this item:'
+component-editable-components: '<prefix>Editable components:'
+component-hold-item-want-edit-main: '<prefix><red>Hold the item you want to edit in your main hand.'
+component-view-defaults: '<prefix>This item uses its material''s default components.'
+component-view-entry: '<gray> - <gold><id><gray>: <value>'
+component-view-entry-line: '<gray>     <number>. <entry>'
+component-list-entry: '<gray> - <gold><name><gray>: <usage>'
+component-usage: '<prefix>Usage: /si component (set|reset|remove) (component) [value] | view | list | entry (add|remove|list) (component) ...'
+
+# Custom model data
+cmd-usage: '<prefix><gray>Usage: /si cmd <sub-command>'
+
+# Dbreload
+dbreload-database-reloaded: '<dark_gray>[<gold>SkysongItems<dark_gray>]<gray>Database Reloaded'
+
+# Delete book
+delete-book-error-cannot-find-book-with: '<red>[ERROR] Cannot find book with this id'
+delete-book-book-with-id-has: '<dark_gray>[<gold>SkysongItems<dark_gray>]<gray>Book with id (<id>) has been deleted from the database'
+
+# Delete custom model data
+cmd-delete-invalid-custom-model-data-type: '<prefix><red>Invalid custom model data type! Valid types are: floats, strings, flags, colors, all'
+cmd-delete-successfully-deleted-all-color-custom: '<prefix><green>Successfully deleted all color custom model data from the item!'
+cmd-delete-successfully-deleted-all-custom-model: '<prefix><green>Successfully deleted all custom model data from the item!'
+cmd-delete-successfully-deleted-all-flag-custom: '<prefix><green>Successfully deleted all flag custom model data from the item!'
+cmd-delete-successfully-deleted-all-float-custom: '<prefix><green>Successfully deleted all float custom model data from the item!'
+cmd-delete-successfully-deleted-all-string-custom: '<prefix><green>Successfully deleted all string custom model data from the item!'
+cmd-delete-usage: '<prefix><red>Usage: /si cmd delete <strings|floats|flags|colors|all>'
+
+# Details
+details-item-has-no-traits: 'This item has no traits.'
+details-item-traits: '<#864811>Item traits:'
+
+# Disable func
+disable-func-error-please-hold-item: '<red>[ERROR] Please hold an item!'
+disable-func-disabled: '<prefix>Item functions have been <red>disabled'
+disable-func-enabled: '<prefix>Item functions have been <green>enabled'
+
+# Extra lore
+extra-lore-list-entry: '<prefix><gold><owner><gray> (<position><spacing>):'
+extra-lore-no-lore-lines-from-on: '<prefix><red>No lore lines from <owner> on this item.'
+extra-lore-no-plugin-has-put-lore: '<prefix>No plugin has put lore lines on this item.'
+extra-lore-removed-lore-lines-from: '<prefix><green>Removed the lore lines from <owner>.'
+extra-lore-usage: '<prefix>Usage: /si extralore [list | clear \<plugin|all>]'
+
+# Furniture id
+furniture-id-craftengine-has-no-item-with: '<prefix><yellow>CraftEngine has no item with the id <id> loaded, so the item will not place as furniture until it does.'
+furniture-id-craftengine-id-removed: '<prefix><green>CraftEngine id removed.'
+furniture-id-craftengine-id-set: '<prefix><green>CraftEngine id set to <id>.'
+furniture-id-craftengine-not-installed-so-items: '<prefix><red>CraftEngine is not installed, so items cannot be given a CraftEngine id.'
+furniture-id-none: '<prefix>This item has no CraftEngine id.'
+furniture-id-none-to-remove: '<prefix><red>This item has no CraftEngine id.'
+furniture-id-shown: '<prefix>This item''s CraftEngine id is <gold><id><gray>.'
+furniture-id-usage-set: '<prefix><red>Usage: /si furniture set \<namespace:id> (lowercase, for example skysong:oak_table)'
+furniture-id-usage: '<prefix>Usage: /si furniture [set \<namespace:id> | remove]'
+
+# Item hp
+item-hp-unknown-subcommand: '<prefix><red>Unknown subcommand! Usage: <usage>'
+item-hp-item-doesnt-have-hp: '<prefix><red>This item doesn''t have HP!'
+item-hp-out-range: '<prefix><red>"<typed_amount>" is out of range!'
+item-hp-please-hold-item-wish-edit: '<prefix><red>Please hold the item you wish to edit!'
+item-hp-usage: '<prefix><red>Usage: <usage>'
+
+# Later edits
+later-edits-timer-set: '<prefix><green>Timer set: <timer> <when>.'
+later-edits-undone-after: '<prefix><green>Undone after <time>: <timer>.'
+
+# List books
+list-books-list-set-10-books-number: 'List of set of 10 books number <index>'
+list-books-divider: '<gold>==============================================='
+list-books-entry: '<white><name>(<id>)'
+list-books-there-are-no-books-on: '<red>There are no books on the database!'
+list-books-there-are-no-books-set: '<red>There are no books in this set'
+list-books-view-more-books-type-si:
+  lines:
+    - '<gold>===============================================
+
+      To view more books, type /si book list <number>'
+
+# List custom model data
+cmd-list-custom-model-data-colors: '<prefix><green>Custom Model Data Colors: <yellow>'
+cmd-list-custom-model-data-flags: '<prefix><green>Custom Model Data Flags: <yellow>'
+cmd-list-custom-model-data-floats: '<prefix><green>Custom Model Data Floats: <yellow>'
+cmd-list-custom-model-data-strings: '<prefix><green>Custom Model Data Strings: <yellow>'
+cmd-list-invalid-custom-model-data-type: '<prefix><red>Invalid custom model data type provided! Valid types are: strings, floats, flags, colors.'
+cmd-list-entry: '<prefix><gold><number>) <yellow><value>'
+cmd-list-usage: '<prefix><red>Usage: /si cmd list <strings|floats|flags|colors>'
+
+# Load item
+load-item-error-loading-item: '<prefix><red>Error loading item: <message>'
+load-item-inventory-full: '<prefix><red>Your inventory is full!'
+load-item-item-loaded-successfully: '<prefix><green>Item loaded successfully!'
+load-item-item-not-found: '<prefix><red>Item not found!'
+load-item-usage: '<prefix><red>Usage: /loaditem <item_name>'
+
+# Reload
+reload-config-reloaded: '<prefix><green>Config reloaded!'
+reload-dont-have-permission-use: '<prefix><red>You don''t have permission to use this command!'
+
+# Remove custom model data
+cmd-remove-invalid-value-provided-custom-model: '<prefix><red>Invalid value provided. Custom model data index is out of bounds.'
+cmd-remove-invalid-value-provided-if-plan: '<prefix><red>Invalid value provided. If you plan on deleting the position you must put ''true'' or ''false'' as the value'
+cmd-remove-successfully-removed-color-custom-model: '<prefix><green>Successfully removed color custom model data with index <yellow><index> <green>from the item!'
+cmd-remove-successfully-removed-flag-custom-model: '<prefix><green>Successfully removed flag custom model data with index <yellow><index> <green>from the item!'
+cmd-remove-successfully-removed-float-custom-model: '<prefix><green>Successfully removed float custom model data with index <yellow><index> <green>from the item!'
+cmd-remove-successfully-removed-string-custom-model: '<prefix><green>Successfully removed string custom model data with index <yellow><index> <green>from the item!'
+cmd-remove-usage: '<prefix><red>Usage: /si cmd remove <strings|floats|flags|colors> <position> [true|false] (true removes the position instead of blanking its value)'
+
+# Remove tag
+remove-tag-invalid-tag: '<prefix>Invalid Tag!'
+remove-tag-item-does-not-have-tag: '<prefix><red>This item does not have this tag.'
+remove-tag-tag-removed-successfully: '<prefix><green>Tag removed successfully!'
+remove-tag-usage: '<prefix>Usage: /si tag remove <tag> [after <time> | every <time>]'
+
+# Remove trait
+remove-trait-no-traits: '<prefix><red>This item has no traits.'
+remove-trait-missing: '<prefix><red>This item does not have this trait.'
+remove-trait-trait-removed-successfully: '<prefix><green>Trait removed successfully!'
+remove-trait-usage: '<prefix>Usage: /si trait remove <trait> [time | after <time> | every <time>]'
+
+# Rename
+rename-please-type-items-name: '<prefix><red>Please type in the item''s name!'
+
+# Save book
+save-book-book-has-been-saved: '<dark_gray>[<gold>SkysongItems<dark_gray>]<gray>Book has been saved to the database with the ID (<book_save_id>)'
+
+# Save item
+save-item-saved: '<prefix><green>Item saved successfully as <id>!'
+save-item-replaced: '<prefix><green>Item saved successfully as <id>! It replaced the old file.'
+save-item-craftengine-has-no-item-loaded: '<prefix><yellow>CraftEngine has no item <furniture_id> loaded; the id was saved anyway.'
+save-item-file-names-may-only-use: '<prefix><red>File names may only use a-z, 0-9, _ and -.'
+save-item-folder-names-may-only-use: '<prefix><red>Folder names may only use a-z, 0-9, _ and -, with / between folders.'
+save-item-item-already-saved-as-add: '<prefix><red>An item is already saved as <id>. Add -o to replace it.'
+save-item-please-hold-item-main-hand: '<prefix><red>Please hold an item in your main hand!'
+save-item-usage: '<prefix><red>Usage: /si saveitem [folder] [name] [-o]'
+
+# Scoop
+scoop-usage: '<prefix>Usage: /si scoop <list | add | remove | recipe | permission | wear>'
+scoop-usage-add: '<prefix><red>Usage: /si scoop add \<name> \<hand | held | minecraft:\<material> | skysong:\<material_id>>'
+scoop-usage-remove: '<prefix><red>Usage: /si scoop remove \<name>'
+scoop-usage-recipe: '<prefix><red>Usage: /si scoop recipe \<name> \<add | remove> \<recipe>'
+scoop-usage-permission: '<prefix><red>Usage: /si scoop permission \<name> \<permission | none>'
+scoop-usage-wear: '<prefix><red>Usage: /si scoop wear \<name> \<hp | charges> \<cost> [consume] or /si scoop wear \<name> none'
+scoop-list-none: '<prefix>There are no scoops, so every brew comes out with a glass bottle.'
+scoop-list-header: '<prefix>Scoops:'
+scoop-list-entry: '<prefix><gold><name><gray> (<item>): <recipes><permission><wear>'
+scoop-list-needs: ', needs <permission>'
+scoop-list-wears: ', wears <wear>'
+scoop-recipes-none: 'nothing'
+scoop-wear: '<cost> <uses>'
+scoop-wear-consumed: '<cost> <uses>, used up at 0'
+scoop-added: '<prefix><green>Scoop <name> added (<item>).'
+scoop-changed: '<prefix><green>Scoop <name> changed (<item>).'
+scoop-add-recipes-hint: '<prefix>Add recipes with /si scoop recipe <name> add \<recipe>.'
+scoop-bad-item: '<prefix><red>Give the scoop''s item: hand, held, minecraft:\<material> or skysong:\<material_id>.'
+scoop-hold-item: '<prefix><red>Hold the scoop''s item in your main hand to use held.'
+scoop-no-material-id: '<prefix><red>This SkysongItems item has no material_id, so it can''t be a scoop.'
+scoop-removed: '<prefix><green>Scoop <name> removed.'
+scoop-not-found: '<prefix><red>There is no scoop called <name>.'
+scoop-not-found-add: '<prefix><red>There is no scoop called <name>. Add it with /si scoop add <name>.'
+scoop-recipes-changed: '<prefix><green>Scoop <name> now takes out <recipes>.'
+scoop-recipes-unchanged: '<prefix><yellow>Nothing changed: scoop <name> takes out <recipes>.'
+scoop-permission-set: '<prefix><green>Scoop <name> now needs <permission>.'
+scoop-permission-cleared: '<prefix><green>Anyone may use scoop <name>.'
+scoop-wear-set: '<prefix><green>Scoop <name> now wears <wear> each use.'
+scoop-wear-cleared: '<prefix><green>Scoop <name> no longer wears down.'
+scoop-bad-wear: '<prefix><red>Give hp or charges, then a cost of at least 1, then consume to use the scoop up at 0.'
+
+# Set addable
+set-addable-disabled: '<prefix><light_gray>Item charge adding is now <red>disabled'
+set-addable-enabled: '<prefix><light_gray>Item charge adding is now <green>enabled'
+
+# Set book content
+set-book-content-book-has-been-edited: '<dark_gray>[<gold>SkysongItems<dark_gray>]<gray>Book has been edited!'
+
+# Set charges
+set-charges-negative: '<prefix> <red>"<amount>" is negative!'
+
+# Set custom model data
+cmd-set-invalid-boolean: '<prefix><red>Invalid value provided. Please enter a boolean value (true/false).'
+cmd-set-invalid-color: '<prefix><red>Invalid value provided. Please enter a color in the format R,G,B (e.g. 255,0,0 for red).'
+cmd-set-successfully-set-custom-model-data: '<prefix><green>Successfully set <type> custom model data with index <yellow><index> <green>to <yellow><value><green>!'
+cmd-set-usage: '<prefix><red>Usage: /si cmd set <strings|floats|flags|colors> <position> <value>'
+
+# Set dmonly
+set-dmonly-disabled: '<prefix>DM only mode has been <red>disabled'
+set-dmonly-enabled: '<prefix>DM only mode has been <green>enabled'
+
+# Set item model
+set-item-model-command-can-only-used-by: 'This command can only be used by players!'
+set-item-model-item-model-set-successfully: 'Item model set successfully to <namespace>:<value>'
+set-item-model-usage: 'Usage: /si setitemmodel \<namespace> \<value>'
+
+# Set max charges
+set-max-charges-negative-or-zero: '<prefix> <red>"<amount>" is negative or zero!'
+
+# Set right click book
+set-right-click-book-disabled: '<prefix>Opening Descriptions on right click for this item has been <red>disabled'
+set-right-click-book-enabled: '<prefix>Opening Descriptions on right click for this item has been <green>enabled'
+
+# Set tag
+set-tag-not-a-number: '<prefix>Invalid value for tag! (Requires a Number)'
+set-tag-not-a-boolean: '<prefix>Invalid value for tag! (Requires True or False)'
+set-tag-tag-set-successfully: '<prefix><green>The tag <tag> set to <value><for_time> successfully!'
+set-tag-usage: '<prefix>Usage: /si tag set <tag> <value> [time | after <time> | every <time>]'
+
+# Subcommand router
+subcommand-router-error-too-little-arguments-usage: '<red>[ERROR] Too Little arguments! (Usage: <usage> (subcommand))'
+subcommand-router-please-introduce-valid-arguments: '<prefix>Please introduce valid arguments!'
+
+# Tag
+tag-usage: '<prefix><gray>Usage: /si tag <sub-command>'
+
+# Timing args
+timing-bad-time: '<prefix><red>Invalid time! Use a number and a unit, such as 30m, 24h, 7d, 1mo or 1d12h.'
+timing-later-only: '<prefix><red>Use after <time> or every <time> with this command, such as after 1d.'
+timing-staff-only: '<prefix><red>Only staff can change items over time.'
+
+# Traits
+traits-invalid-sub-command: '<prefix><red>Invalid sub-command!'
+traits-usage: '<prefix><gray>Usage: /si trait <sub-command>'
+
+# Transform
+transform-result: '<prefix><message>'
+transform-only-players-can-transform-item: '<prefix><red>Only players can transform the item they hold.'
+
+# Transformations
+transformations-transformations: '<prefix><size> transformations:'
+transformations-none: '<prefix>No transformations are loaded.'
+transformations-item-form-and-transforms-into: '<prefix>This item is in the form <gold><material_id><gray> and transforms into <gold><target_material_id><gray> (<target_id>).'
+transformations-item-form-which-has-no: '<prefix>This item is in the form <gold><material_id><gray>, which has no transformation.'
+transformations-item-has-no-material-id: '<prefix>This item has no material_id, so it cannot transform.'
+transformations-item-has-no-transformation-time: '<prefix><red>This item has no transformation to time.'
+transformations-list-entry: '<prefix><gold><from_id><gray> -> <gold><target_material_id><gray> (<target_id>)'
+transformations-problem: '<prefix><yellow><problem>'
+transformations-only-players-can-check-item: '<prefix><red>Only players can check the item they hold.'
+transformations-only-players-can-time-item: '<prefix><red>Only players can time the item they hold.'
+transformations-usage: '<prefix>Usage: /si transform <list | check | after <time> | every <time>>'
+
+# Unbind book
+unbind-book-bound-books-cleared-from-item: '<prefix>Bound books cleared from this item'
+unbind-book-error-item-does-not-have: '<red>[ERROR] This item does not have a bound book!'
+
+# Update item
+update-item-please-hold-item-wish-update: '<prefix><red>Please hold the item you wish to update!'
+
+# Updater
+updater-please-hold-item: '<prefix><red>Please hold an item!'
+
+# View extended lore
+view-extended-lore-error-please-hold-item-main: '<red>[ERROR] Please hold an item in your main hand!'
+view-extended-lore-item-doesnt-have-extended: '<prefix>This item doesn''t have an extended description'
+
+# View traits
+view-traits-invalid-trait-type: '<red>Invalid trait type!'
+view-traits-item-has-no-traits: '<red>This item has no traits!'
+view-traits-type-header: '<gold><u><b><type>'
+lore-hold-item: '<red>Please hold the item you wish to lore!'
+
+# Timers
+timers-usage: '<prefix>Usage: /si timer <list | clear [number]>'
+timers-none: '<prefix>This item has no timers.'
+timers-hold-item: '<prefix><red>Hold the item whose timers you want to see.'
+timers-header: '<prefix>This item has <count> timers:'
+timers-header-one: '<prefix>This item has <count> timer:'
+timers-entry: '<prefix><gray><timer>'
+timers-cancelled-all: '<prefix><green>Cancelled every timer on this item.'
+timers-bad-number: '<prefix><red>Give a timer number from 1 to <count>, as /si timer list shows.'
+timers-cancelled: '<prefix><green>Cancelled timer <number>.'
+timers-players-only: '<prefix><red>Only players can see the timers of the item they hold.'
+
+# Lore
+lore-not-a-number: '<red>[ERROR] Please type an actual number of line!'

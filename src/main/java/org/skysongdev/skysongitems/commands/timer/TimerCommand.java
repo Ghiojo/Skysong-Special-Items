@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.timer;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -28,7 +29,6 @@ import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
  * Due timers have already run by then, as {@code /si} applies them to the held item first.
  */
 public class TimerCommand implements TabExecutor {
-    private static final String USAGE = "Usage: /si timer <list | clear [number]>";
 
     private final Supplier<TimerDescriptions> descriptions;
 
@@ -48,7 +48,7 @@ public class TimerCommand implements TabExecutor {
         switch (action) {
             case "list" -> TimerListing.send(player, item, descriptions.get());
             case "clear" -> clear(player, item, args.length > 1 ? args[1] : null);
-            default -> TimerListing.send(player, USAGE);
+            default -> getPlugin().getMessages().send(player, "timers-usage");
         }
         return true;
     }
@@ -57,22 +57,23 @@ public class TimerCommand implements TabExecutor {
         List<ItemTimer> timers = item.getType().isAir() ? List.of()
                 : new ArrayList<>(ItemTimerStore.read(item.getPersistentDataContainer()));
         if (timers.isEmpty()) {
-            TimerListing.send(player, TimerListing.NO_TIMERS);
+            getPlugin().getMessages().send(player, TimerListing.NO_TIMERS);
             return;
         }
         if (number == null) {
             ItemTimerStore.write(item, List.of());
-            TimerListing.send(player, "<green>Cancelled every timer on this item.");
+            getPlugin().getMessages().send(player, "timers-cancelled-all");
             return;
         }
         int index = parseIndex(number, timers.size());
         if (index < 0) {
-            TimerListing.send(player, "<red>Give a timer number from 1 to " + timers.size() + ", as /si timer list shows.");
+            getPlugin().getMessages().send(player, "timers-bad-number",
+                    Placeholder.parsed("count", String.valueOf(timers.size())));
             return;
         }
         timers.remove(index);
         ItemTimerStore.write(item, timers);
-        TimerListing.send(player, "<green>Cancelled timer " + number + ".");
+        getPlugin().getMessages().send(player, "timers-cancelled", Placeholder.parsed("number", number));
     }
 
     /** The list position of a timer number from 1 to {@code count}, or -1 for anything else. */

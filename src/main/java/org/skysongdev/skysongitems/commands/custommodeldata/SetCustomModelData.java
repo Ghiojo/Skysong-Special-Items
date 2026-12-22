@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.commands.custommodeldata;
 
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Color;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
@@ -10,7 +11,6 @@ import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.components.CustomModelDataComponent;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,20 +21,20 @@ public class SetCustomModelData implements TabExecutor {
     @Override
     public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String @NotNull [] strings) {
         if(strings.length != 3){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Usage: /si cmd set <strings|floats|flags|colors> <position> <value>"));
+            getPlugin().getMessages().send(commandSender, "cmd-set-usage");
             return true;
         }
         Player player = (Player) commandSender;
 
         if(player.getInventory().getItemInMainHand().getType() == org.bukkit.Material.AIR){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>You must be holding an item to use this command!"));
+            getPlugin().getMessages().send(commandSender, "common-must-holding-item-use-command");
             return true;
         }
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
         ItemMeta meta = itemInHand.getItemMeta();
 
         if(!meta.hasCustomModelDataComponent()){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>This item does not have custom model data!"));
+            getPlugin().getMessages().send(commandSender, "common-item-does-not-have-custom");
             return true;
         }
 
@@ -42,11 +42,11 @@ public class SetCustomModelData implements TabExecutor {
         try {
             customModelDataIndex = Integer.parseInt(strings[1]);
         } catch (NumberFormatException e){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Please enter a numeric value."));
+            getPlugin().getMessages().send(commandSender, "common-invalid-value-provided-please-enter");
             return true;
         }
         if(customModelDataIndex < 1){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Custom model data index must be 1 or higher."));
+            getPlugin().getMessages().send(commandSender, "common-invalid-value-provided-custom-model");
             return true;
         }
 
@@ -68,7 +68,7 @@ public class SetCustomModelData implements TabExecutor {
             case "flags":
                 ArrayList<Boolean> flagList = new ArrayList<>(meta.getCustomModelDataComponent().getFlags());
                 if(!strings[2].equalsIgnoreCase("true") && !strings[2].equalsIgnoreCase("false")){
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Please enter a boolean value (true/false)."));
+                    getPlugin().getMessages().send(commandSender, "cmd-set-invalid-boolean");
                     return true;
                 }
                 if(customModelDataIndex > flagList.size()){
@@ -86,7 +86,7 @@ public class SetCustomModelData implements TabExecutor {
                 try{
                     Float.parseFloat(strings[2]);
                 } catch (Exception e){
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Please enter a numeric value."));
+                    getPlugin().getMessages().send(commandSender, "common-invalid-value-provided-please-enter");
                     return true;
                 }
                 if(customModelDataIndex > floatList.size()){
@@ -103,7 +103,7 @@ public class SetCustomModelData implements TabExecutor {
                 ArrayList<Color> colorList = new ArrayList<>(meta.getCustomModelDataComponent().getColors());
                 String[] rgb = strings[2].split(",");
                 if(rgb.length != 3){
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Please enter a color in the format R,G,B (e.g. 255,0,0 for red)."));
+                    getPlugin().getMessages().send(commandSender, "cmd-set-invalid-color");
                     return true;
                 }
                 int r, g, b;
@@ -112,11 +112,11 @@ public class SetCustomModelData implements TabExecutor {
                     g = Integer.parseInt(rgb[1].trim());
                     b = Integer.parseInt(rgb[2].trim());
                 } catch (NumberFormatException e){
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid value provided. Please enter a color in the format R,G,B (e.g. 255,0,0 for red)."));
+                    getPlugin().getMessages().send(commandSender, "cmd-set-invalid-color");
                     return true;
                 }
                 if(!AddCustomModelData.isColorComponent(r) || !AddCustomModelData.isColorComponent(g) || !AddCustomModelData.isColorComponent(b)){
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid color value provided. R, G and B must each be between 0 and 255."));
+                    getPlugin().getMessages().send(commandSender, "common-invalid-color-value-provided-r");
                     return true;
                 }
                 if(customModelDataIndex > colorList.size()){
@@ -130,12 +130,14 @@ public class SetCustomModelData implements TabExecutor {
                 itemInHand.setItemMeta(meta);
                 break;
             default:
-                commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Invalid custom model data type. Valid types are: strings, floats, flags, colors."));
+                getPlugin().getMessages().send(commandSender, "common-invalid-custom-model-data-type");
                 return true;
         }
 
-        commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<green>Successfully set " + strings[0].toLowerCase()
-                + " custom model data with index <yellow>" + customModelDataIndex + " <green>to <yellow>" + strings[2] + "<green>!"));
+        getPlugin().getMessages().send(commandSender, "cmd-set-successfully-set-custom-model-data",
+                Placeholder.parsed("type", String.valueOf(strings[0].toLowerCase())),
+                Placeholder.parsed("index", String.valueOf(customModelDataIndex)),
+                Placeholder.parsed("value", strings[2]));
         return true;
     }
 

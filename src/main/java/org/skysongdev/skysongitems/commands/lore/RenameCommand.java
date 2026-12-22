@@ -14,7 +14,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.events.ItemEditEvent;
-import org.skysongdev.skysongitems.utils.Constants;
 import org.skysongdev.skysongitems.utils.TextParser;
 
 import java.util.List;
@@ -33,7 +32,7 @@ public class RenameCommand implements TabExecutor {
         StringBuilder bufferString = new StringBuilder();
 
         if(strings.length < 1){
-            commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "<red>Please type in the item's name!"));
+            getPlugin().getMessages().send(commandSender, "rename-please-type-items-name");
             return true;
         }
 

@@ -1,6 +1,5 @@
 package org.skysongdev.skysongitems.commands.charges;
 
-import net.md_5.bungee.api.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabExecutor;
@@ -8,7 +7,6 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.skysongdev.skysongitems.commands.HeldStack;
 import org.skysongdev.skysongitems.commands.timer.TimingArgs;
-import org.skysongdev.skysongitems.utils.Constants;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -37,7 +35,7 @@ public class ChargesCommand implements TabExecutor {
         String[] newArgs = Arrays.copyOfRange(strings, 1, strings.length);
 
         if(strings.length < 1){
-            commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] Too Little arguments! (Usage: /si (subcommand))");
+            getPlugin().getMessages().send(commandSender, "charges-error-too-little-arguments-usage");
             return true;
         }
 
@@ -46,14 +44,14 @@ public class ChargesCommand implements TabExecutor {
                 if(commandSender.hasPermission("skysongspecialitems.cit")){
                     setCharges.onCommand(commandSender, command, s, newArgs);
                 } else {
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "You don't have permissions to do that command!") );
+                    getPlugin().getMessages().send(commandSender, "common-no-permission-for-command");
                 }
                 break;
             case "setmax":
                 if(commandSender.hasPermission("skysongspecialitems.cit")){
                     setMaxCharges.onCommand(commandSender, command, s, newArgs);
                 } else {
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "You don't have permissions to do that command!") );
+                    getPlugin().getMessages().send(commandSender, "common-no-permission-for-command");
                 }
                 break;
             case "add":
@@ -66,18 +64,18 @@ public class ChargesCommand implements TabExecutor {
                 if(commandSender.hasPermission("skysongspecialitems.cit")){
                     removeCharges.onCommand(commandSender, command, s, newArgs);
                 } else {
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "You don't have permissions to do that command!") );
+                    getPlugin().getMessages().send(commandSender, "common-no-permission-for-command");
                 }
                 break;
             case "addable":
                 if(commandSender.hasPermission("skysongspecialitems.cit")){
                     setAddable.onCommand(commandSender, command, s, newArgs);
                 } else {
-                    commandSender.sendMessage(getPlugin().getMiniMessage().deserialize(Constants.pluginTag + "You don't have permissions to do that command!") );
+                    getPlugin().getMessages().send(commandSender, "common-no-permission-for-command");
                 }
                 break;
             default:
-                commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] Incorrect Arguments! Usage: /si (subcommand) (args)");
+                getPlugin().getMessages().send(commandSender, "charges-error-incorrect-arguments-usage");
                 break;
         }
         return true;

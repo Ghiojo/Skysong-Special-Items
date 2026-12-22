@@ -28,18 +28,18 @@ public class DetailsCommand implements CommandExecutor {
         Player player = (Player) commandSender;
         ItemStack itemInMainHand = player.getInventory().getItemInMainHand();
         if (itemInMainHand.getType().isAir()) {
-            player.sendMessage("You must hold an item in your main hand to use this command.");
+            getPlugin().getMessages().send(player, "common-must-hold-item-main-hand-command");
             return true;
         }
 
         ItemData data = ItemData.from(itemInMainHand.getItemMeta());
         String description = data.hasTraits() ? describe(data.getTraits()) : "";
         if (description.isEmpty()) {
-            player.sendMessage("This item has no traits.");
+            getPlugin().getMessages().send(player, "details-item-has-no-traits");
             return true;
         }
 
-        player.sendMessage(getPlugin().getMiniMessage().deserialize("<#864811>Item traits:"));
+        getPlugin().getMessages().send(player, "details-item-traits");
         player.sendMessage(getPlugin().getMiniMessage().deserialize(description));
         return true;
     }

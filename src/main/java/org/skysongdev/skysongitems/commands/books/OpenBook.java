@@ -1,6 +1,5 @@
 package org.skysongdev.skysongitems.commands.books;
 
-import net.md_5.bungee.api.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -15,6 +14,8 @@ import java.sql.SQLException;
 import java.util.Arrays;
 import java.util.List;
 
+import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
+
 public class OpenBook implements CommandExecutor {
     private final BookQueries bookQueries;
 
@@ -28,13 +29,13 @@ public class OpenBook implements CommandExecutor {
         Player player = (Player) commandSender;
 
         if(strings.length < 1){
-            commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] Too little arguments!");
+            getPlugin().getMessages().send(commandSender, "common-error-too-little-arguments");
             return true;
         }
         try{
             id = Integer.parseInt(strings[0]);
         } catch (NumberFormatException e){
-            commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] ID must be numerical!");
+            getPlugin().getMessages().send(commandSender, "common-error-id-must-numerical");
             return true;
         }
 
@@ -49,7 +50,7 @@ public class OpenBook implements CommandExecutor {
             return;
         }
         if(book == null){
-            player.sendMessage(ChatColor.of("RED") + "[ERROR] Couldn't find a book with this id!");
+            getPlugin().getMessages().send(player, "common-error-couldnt-find-book");
             return;
         }
 
@@ -65,7 +66,7 @@ public class OpenBook implements CommandExecutor {
     }
 
     private static void reportSqlError(CommandSender commandSender, SQLException e) {
-        commandSender.sendMessage(ChatColor.of("RED") + "[ERROR] There's an SQL error! (Check Console)");
+        getPlugin().getMessages().send(commandSender, "common-error-theres-sql-error");
         e.printStackTrace();
     }
 }
