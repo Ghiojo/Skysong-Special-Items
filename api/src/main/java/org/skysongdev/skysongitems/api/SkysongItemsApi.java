@@ -66,6 +66,14 @@ public interface SkysongItemsApi extends ItemAccess {
     @NotNull BrewingScoops brewing();
 
     /**
+     * Which Skysong brew results come out of TheBrewingProject without its meta, as
+     * {@code /si brewing meta} sets them.
+     *
+     * @since 1.30.0
+     */
+    @NotNull BrewResults brewResults();
+
+    /**
      * The messages SkysongItems shows players, from its messages.yml. Reflects the file as
      * last loaded, so it follows {@code /si reload}.
      *

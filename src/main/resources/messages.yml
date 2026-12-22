@@ -283,6 +283,16 @@ scoop-wear-set: '<prefix><green>Scoop <name> now wears <wear> each use.'
 scoop-wear-cleared: '<prefix><green>Scoop <name> no longer wears down.'
 scoop-bad-wear: '<prefix><red>Give hp or charges, then a cost of at least 1, then consume to use the scoop up at 0.'
 
+# /si brewing meta: whether a Skysong brew result keeps TheBrewingProject's meta.
+brewing-usage: '<prefix>Usage: /si brewing meta [\<id> [keep | clean]]'
+brewing-meta-none: '<prefix>Every Skysong brew result keeps TheBrewingProject''s name, lore and quality.'
+brewing-meta-list: '<prefix>These brew results come out clean: <ids>'
+brewing-meta-is-clean: '<prefix>skysong:<id> comes out clean, without TheBrewingProject''s meta.'
+brewing-meta-is-kept: '<prefix>skysong:<id> keeps TheBrewingProject''s name, lore and quality.'
+brewing-meta-now-clean: '<prefix><green>skysong:<id> now comes out clean, without TheBrewingProject''s meta.'
+brewing-meta-now-kept: '<prefix><green>skysong:<id> now keeps TheBrewingProject''s name, lore and quality.'
+brewing-meta-unchanged: '<prefix>skysong:<id> was already set to <choice>.'
+
 # Set addable
 set-addable-disabled: '<prefix><light_gray>Item charge adding is now <red>disabled'
 set-addable-enabled: '<prefix><light_gray>Item charge adding is now <green>enabled'

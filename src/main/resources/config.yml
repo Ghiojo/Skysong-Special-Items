@@ -104,3 +104,12 @@ traits:
 #       item: skysong:ladle # a SkysongItems item, by material_id
 #       recipes: [animal_glue, herbal_tonic]
 #       wear: { uses: charges, cost: 1, consume_when_empty: true }
+
+# Skysong brew results (skysong:<id> in a TheBrewingProject recipe) keep
+# TheBrewingProject's name, lore, quality and brew data. The ids listed here come
+# out instead as a clean copy of their item, which stacks with the same item from
+# anywhere else. Set with /si brewing meta <id> <keep | clean>; no need to edit
+# this by hand. Example of what it writes:
+#
+# brewing:
+#   clean_results: [animal_glue]

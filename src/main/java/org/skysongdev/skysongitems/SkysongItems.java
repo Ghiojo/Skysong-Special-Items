@@ -25,6 +25,7 @@ import org.skysongdev.skysongitems.integration.LuckPermsIntegration;
 import org.skysongdev.skysongitems.integration.SoftDependency;
 import org.skysongdev.skysongitems.listeners.*;
 import org.skysongdev.skysongitems.api.BrewScoop;
+import org.skysongdev.skysongitems.brewing.CleanBrewResults;
 import org.skysongdev.skysongitems.brewing.ScoopRegistry;
 import org.skysongdev.skysongitems.messages.MessageFile;
 import org.skysongdev.skysongitems.registration.RegistrationListener;
@@ -80,6 +81,7 @@ public class SkysongItems extends JavaPlugin {
     private BrewingProjectIntegration brewingProject;
     private MessageFile messages;
     private final ScoopRegistry scoops = new ScoopRegistry();
+    private final CleanBrewResults cleanBrewResults = new CleanBrewResults();
     /** Saved item ids by the {@code material_id} they carry, see {@link #fixFilePaths()}. */
     private Map<String, List<String>> savedItemsByMaterialId = Map.of();
     private CraftEngineItemIds craftEngine;
@@ -244,9 +246,24 @@ public class SkysongItems extends JavaPlugin {
         return removed;
     }
 
-    /** Re-reads the scoops from config.yml, as last loaded. */
+    /** Re-reads the scoops and the clean brew results from config.yml, as last loaded. */
     public void reloadScoops() {
         scoops.load(getConfig(), getLogger());
+        cleanBrewResults.load(getConfig());
+    }
+
+    /** The Skysong brew results that come out without TheBrewingProject's meta, from config.yml. */
+    public CleanBrewResults getCleanBrewResults() {
+        return cleanBrewResults;
+    }
+
+    /** Marks the brew result clean or not and saves config.yml, returning whether that changed anything. */
+    public boolean setCleanBrewResult(String id, boolean clean) {
+        boolean changed = cleanBrewResults.set(id, clean, getConfig());
+        if (changed) {
+            saveConfig();
+        }
+        return changed;
     }
 
     /** The permissions needed to use items, by material id, from materials.yml. */
