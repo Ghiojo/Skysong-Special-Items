@@ -53,22 +53,24 @@ public class TBPSkysongIntegration implements ItemIntegration {
         }
         ItemStack item = ItemFactory.create(ItemTemplateRepository.load(itemFile.get()));
         // TheBrewingProject stamps its own name, lore and tags on the result; the mark lets
-        // the extract listeners swap it for a clean copy (see freshCopy).
+        // the extract listeners swap it for a clean copy when the result is listed as clean
+        // (see freshCopy).
         item.editPersistentDataContainer(data -> data.set(ItemKeys.BREWED_FROM, PersistentDataType.STRING, id));
         return Optional.of(item);
     }
 
     /**
      * A clean copy of the brew result, built from the template it was made from, with the
-     * result's amount, or empty when the item is not a Skysong brew result. The copy carries
-     * nothing TheBrewingProject added, so it stacks with the same item from anywhere else.
+     * result's amount, or empty when the item is not a Skysong brew result or its id is not
+     * in {@code brewing.clean_results}. The copy carries nothing TheBrewingProject added, so
+     * it stacks with the same item from anywhere else.
      */
     public Optional<ItemStack> freshCopy(ItemStack brewed) {
         if (brewed == null || brewed.isEmpty()) {
             return Optional.empty();
         }
         String id = brewed.getPersistentDataContainer().get(ItemKeys.BREWED_FROM, PersistentDataType.STRING);
-        if (id == null) {
+        if (id == null || !getPlugin().getCleanBrewResults().isClean(id)) {
             return Optional.empty();
         }
         Optional<File> itemFile = templateFor(id);

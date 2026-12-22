@@ -26,8 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 /**
- * Brew results built from a Skysong template come out of TheBrewingProject as a clean
- * copy of that template, without what TheBrewingProject stamps on them.
+ * Brew results built from a Skysong template keep what TheBrewingProject stamps on them,
+ * unless they are listed in {@code brewing.clean_results}: those come out as a clean copy
+ * of their template.
  */
 class BrewedSkysongItemsTest extends MockBukkitTest {
     private static final NamespacedKey BREW_SCORE = new NamespacedKey("brewery", "score");
@@ -38,11 +39,17 @@ class BrewedSkysongItemsTest extends MockBukkitTest {
     void writeGlueTemplate() throws IOException {
         SkysongItems plugin = loadTestPlugin();
         BrewingTemplates.writeBrewing(plugin, "animal_glue", BrewingTemplates.skysongItem("Animal Glue", "animal_glue"));
+        BrewingTemplates.writeBrewing(plugin, "healing_potion", BrewingTemplates.skysongItem("Healing Potion", "healing_potion"));
+        plugin.setCleanBrewResult("skysong:animal_glue", true);
     }
 
     /** The result as TheBrewingProject hands it out: renamed, new lore, its own tags. */
     private ItemStack stampedResult(int amount) {
-        ItemStack result = integration.createItem("animal_glue").orElseThrow();
+        return stampedResult("animal_glue", amount);
+    }
+
+    private ItemStack stampedResult(String id, int amount) {
+        ItemStack result = integration.createItem(id).orElseThrow();
         result.editMeta(meta -> {
             meta.displayName(Component.text("Animal Glue (brewed)"));
             meta.lore(List.of(Component.text("Quality: Excellent")));
@@ -87,6 +94,20 @@ class BrewedSkysongItemsTest extends MockBukkitTest {
         new SkysongItemReloader(integration).onCauldronExtract(event);
 
         assertTrue(event.getItemResult().get().isSimilar(templateItem()));
+    }
+
+    @Test
+    void unlistedSkysongResultsKeepTheBrewingProjectsMeta() {
+        ItemStack potion = stampedResult("healing_potion", 1);
+        CauldronExtractEvent event = new CauldronExtractEvent(mock(Cauldron.class),
+                new ItemSource.BrewBasedSource(mock(Brew.class), new Brew.State.Other()), new CancelState.Allowed(), null);
+        event.setItemResult(potion);
+
+        new SkysongItemReloader(integration).onCauldronExtract(event);
+
+        ItemStack result = event.getItemResult().get();
+        assertEquals(9.5, result.getPersistentDataContainer().get(BREW_SCORE, PersistentDataType.DOUBLE));
+        assertEquals(Component.text("Animal Glue (brewed)"), result.getItemMeta().displayName());
     }
 
     @Test

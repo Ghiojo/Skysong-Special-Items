@@ -49,7 +49,7 @@ class SkysongItemsCommandTest extends MockBukkitTest {
     private static final List<String> ALL_SUBCOMMAND_NAMES = List.of(
             "disable", "dis", "book", "updatelore", "tag", "trait", "prop", "property", "details", "update", "reload",
             "rename", "charges", "hp", "loaditem", "saveitem", "setmodel", "cmd", "furniture", "ceid", "transform", "timer", "extralore",
-            "component", "comp", "scoop");
+            "component", "comp", "scoop", "brewing");
     /** Subcommands anyone may run, in registration order; every other one needs the item edit permission. */
     private static final List<String> SUBCOMMANDS_WITHOUT_PERMISSION = List.of("book", "trait", "prop", "property", "details", "update");
 

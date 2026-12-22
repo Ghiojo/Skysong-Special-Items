@@ -17,9 +17,9 @@ import org.skysongdev.skysongitems.utils.ItemKeys;
 import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
 /**
- * Checks Skysong ingredients going into cauldrons, and hands out Skysong brew results as
- * clean items: a result built from a Skysong template is swapped for a fresh copy of it,
- * and other Skysong items get their lore redrawn.
+ * Checks Skysong ingredients going into cauldrons, and hands out Skysong brew results: a
+ * result listed in {@code brewing.clean_results} is swapped for a fresh copy of its
+ * template, and other Skysong items keep TheBrewingProject's meta and get their lore redrawn.
  */
 public class SkysongItemReloader implements Listener {
     private final TBPSkysongIntegration items;

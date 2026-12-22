@@ -8,6 +8,7 @@ import org.skysongdev.skysongitems.SkysongItems;
 import org.skysongdev.skysongitems.api.ItemAccess;
 import org.skysongdev.skysongitems.api.ItemComponents;
 import org.skysongdev.skysongitems.api.ItemLore;
+import org.skysongdev.skysongitems.api.BrewResults;
 import org.skysongdev.skysongitems.api.BrewingScoops;
 import org.skysongdev.skysongitems.api.Messages;
 import org.skysongdev.skysongitems.api.ItemCharges;
@@ -28,7 +29,7 @@ import org.skysongdev.skysongitems.transform.ItemTransformer;
  */
 public final class SkysongItemsApiImpl implements SkysongItemsApi {
     /** The API version this implementation provides. See {@link SkysongItemsApi#apiVersion()}. */
-    public static final String API_VERSION = "1.29.0";
+    public static final String API_VERSION = "1.30.0";
 
     private final ItemAccess held;
     private final ItemAccess detached;
@@ -36,6 +37,7 @@ public final class SkysongItemsApiImpl implements SkysongItemsApi {
     private final ItemTransformations transformations;
     private final Messages messages = new MessagesImpl();
     private final BrewingScoops brewing = new BrewingScoopsImpl();
+    private final BrewResults brewResults = new BrewResultsImpl();
 
     /** An API reading through the plugin's tag and trait registries and writing through its item editor. */
     public SkysongItemsApiImpl(SkysongItems plugin) {
@@ -55,6 +57,11 @@ public final class SkysongItemsApiImpl implements SkysongItemsApi {
     @Override
     public @NotNull BrewingScoops brewing() {
         return brewing;
+    }
+
+    @Override
+    public @NotNull BrewResults brewResults() {
+        return brewResults;
     }
 
     @Override
