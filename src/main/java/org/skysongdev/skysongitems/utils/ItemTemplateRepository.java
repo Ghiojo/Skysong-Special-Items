@@ -248,7 +248,7 @@ public final class ItemTemplateRepository {
             yaml.set("potionColor", potionItem.getColor().asRGB());
         }
 
-        if(item.getCustomModelData() != null) {
+        if(item.getCustomModelData() != null && !item.getCustomModelData().isEmpty()) {
             writeCustomModelData(yaml, item.getCustomModelData());
         }
         TimerTemplateYaml.write(yaml, item.getTimers());
@@ -278,6 +278,7 @@ public final class ItemTemplateRepository {
         return new NamespacedKey(model.get(0), model.get(1));
     }
 
+    /** The saved custom model data, or null when the file has none or only empty lists. */
     private static CustomModelData readCustomModelData(YamlConfiguration yaml) {
         List<Color> parsedColors = new ArrayList<>();
         for (String rgb : yaml.getStringList("customModelData.colors")) {
@@ -286,7 +287,8 @@ public final class ItemTemplateRepository {
                 parsedColors.add(color);
             }
         }
-        return new CustomModelData(yaml.getFloatList("customModelData.floats"), yaml.getBooleanList("customModelData.flags"), yaml.getStringList("customModelData.strings"), parsedColors);
+        CustomModelData data = new CustomModelData(yaml.getFloatList("customModelData.floats"), yaml.getBooleanList("customModelData.flags"), yaml.getStringList("customModelData.strings"), parsedColors);
+        return data.isEmpty() ? null : data;
     }
 
     /** Parses an "r,g,b" entry, logging a warning and returning null when it is malformed. */

@@ -126,7 +126,7 @@ public final class ItemFactory {
         item.setItemMeta(meta);
         // A template read from an item that has no custom model data component leaves it unset.
         CustomModelData customModelData = template.getCustomModelData();
-        if (customModelData != null) {
+        if (customModelData != null && !customModelData.isEmpty()) {
             applyCustomModelData(item, customModelData);
         }
         if (potionColor != null) {

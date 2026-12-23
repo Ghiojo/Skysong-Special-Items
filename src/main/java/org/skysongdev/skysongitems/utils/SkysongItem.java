@@ -122,7 +122,7 @@ public class SkysongItem {
             }
         }
 
-        this.customModelData = meta.hasCustomModelDataComponent() ? new CustomModelData(meta.getCustomModelDataComponent()) : null;
+        this.customModelData = meta.hasCustomModelDataComponent() ? CustomModelData.ofComponent(meta.getCustomModelDataComponent()) : null;
         // Saved as spans, never dates: each item made from this one starts its own clock.
         this.timers = TimerTemplate.allOf(ItemTimerStore.read(dataContainer));
         this.components = getPlugin().getComponentEditor().saved(item);
