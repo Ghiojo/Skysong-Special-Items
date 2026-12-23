@@ -1,5 +1,6 @@
 package org.skysongdev.skysongitems.utils;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.Color;
 import org.bukkit.NamespacedKey;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -165,6 +166,37 @@ class ItemTemplateRepositoryTest extends MockBukkitTest {
         assertEquals(List.of(true, false), loaded.getFlags());
         assertEquals(List.of("glow"), loaded.getStrings());
         assertEquals(List.of(Color.fromRGB(10, 20, 30)), loaded.getColors());
+    }
+
+    @Test
+    void savedItemWithoutCustomModelDataLoadsAndBuildsWithoutIt() {
+        SkysongItem loaded = saveAndLoad(item("STONE", null));
+
+        assertNull(loaded.getCustomModelData());
+        assertFalse(ItemFactory.create(loaded).hasData(DataComponentTypes.CUSTOM_MODEL_DATA));
+    }
+
+    @Test
+    void customModelDataSavedAsEmptyListsLoadsAsNone() throws IOException {
+        YamlConfiguration yaml = new YamlConfiguration();
+        yaml.set("name", NAME);
+        yaml.set("type", "STONE");
+        yaml.set("customModelData.floats", List.of());
+        yaml.set("customModelData.flags", List.of());
+        yaml.set("customModelData.strings", List.of());
+        yaml.set("customModelData.colors", List.of());
+        yaml.save(savedFile());
+
+        assertNull(ItemTemplateRepository.load(savedFile()).getCustomModelData());
+    }
+
+    @Test
+    void emptyCustomModelDataIsNotSaved() {
+        CustomModelData empty = new CustomModelData(List.of(), List.of(), List.of(), List.of());
+
+        ItemTemplateRepository.save(item("STONE", null).withCustomModelData(empty));
+
+        assertFalse(YamlConfiguration.loadConfiguration(savedFile()).contains("customModelData"));
     }
 
     @Test
