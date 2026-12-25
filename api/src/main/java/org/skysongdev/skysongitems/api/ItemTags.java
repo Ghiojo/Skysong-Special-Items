@@ -5,6 +5,7 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.Set;
@@ -57,6 +58,23 @@ public interface ItemTags {
     Optional<String> getString(@Nullable ItemStack item, String tagId);
 
     /**
+     * The values of an int array tag on the item, in order. Immutable; an empty array gives
+     * an empty list.
+     *
+     * @since 1.31.0
+     */
+    Optional<List<Integer>> getIntArray(@Nullable ItemStack item, String tagId);
+
+    /** The values of a float array tag on the item, as {@link #getIntArray} gives them. @since 1.31.0 */
+    Optional<List<Float>> getFloatArray(@Nullable ItemStack item, String tagId);
+
+    /** The values of a bool array tag on the item, as {@link #getIntArray} gives them. @since 1.31.0 */
+    Optional<List<Boolean>> getBoolArray(@Nullable ItemStack item, String tagId);
+
+    /** The values of a string array tag on the item, as {@link #getIntArray} gives them. @since 1.31.0 */
+    Optional<List<String>> getStringArray(@Nullable ItemStack item, String tagId);
+
+    /**
      * Adds up an int tag over the items, each value multiplied by its stack's amount, for example a player's inventory.
      * Null, air and items without the tag count as 0.
      *
@@ -70,7 +88,9 @@ public interface ItemTags {
      *
      * @param holder the player holding the item, named in the change event; may be null
      * @param value  an {@code Integer} for an int tag, any {@code Number} for a float tag,
-     *               a {@code Boolean} for a bool tag or a {@code String} for a string tag
+     *               a {@code Boolean} for a bool tag or a {@code String} for a string tag;
+     *               since 1.31.0, a {@code List} of those for an array tag, at most 64
+     *               values, each once for a distinct one
      * @throws IllegalArgumentException when the item is null, air or not a SkysongItems item,
      *                                  the tag doesn't exist or can't be written, or the value
      *                                  doesn't fit the tag's type
@@ -140,6 +160,94 @@ public interface ItemTags {
     }
 
     /**
+     * Adds a value at the end of an array tag on the item, like {@code /si tag add} on an
+     * array tag. A tag the item doesn't have counts as an empty array.
+     *
+     * @param holder the player holding the item, named in the change event; may be null
+     * @param value  a value of the array's {@link TagType#elementType() element type}, as
+     *               {@link #set(Player, ItemStack, String, Object)} takes it
+     * @return whether it was added: false when the tag is {@link #isDistinct distinct} and
+     *         already has the value
+     * @throws IllegalArgumentException when the item is null, air or not a SkysongItems item,
+     *                                  the tag doesn't exist, can't be written or isn't an
+     *                                  array, the value doesn't fit, or the array is full
+     * @since 1.31.0
+     */
+    boolean addElement(@Nullable Player holder, ItemStack item, String tagId, Object value);
+
+    /** Same as {@link #addElement(Player, ItemStack, String, Object)} with no holder. @since 1.31.0 */
+    default boolean addElement(ItemStack item, String tagId, Object value) {
+        return addElement(null, item, tagId, value);
+    }
+
+    /**
+     * Adds a value to an array tag for a while, like {@code /si tag add <tag> <value> <time>}:
+     * its last occurrence is taken back off once the time has passed. These stack.
+     *
+     * @param time how long, as staff type it, such as {@code 24h} or {@code 1d12h}
+     * @return whether it was added; nothing is undone later when it wasn't
+     * @throws IllegalArgumentException as {@link #addElement(Player, ItemStack, String, Object)}
+     *                                  does, or when the time isn't one
+     * @since 1.31.0
+     */
+    boolean addElementFor(@Nullable Player holder, ItemStack item, String tagId, Object value, String time);
+
+    /** Same as {@link #addElementFor(Player, ItemStack, String, Object, String)} with no holder. @since 1.31.0 */
+    default boolean addElementFor(ItemStack item, String tagId, Object value, String time) {
+        return addElementFor(null, item, tagId, value, time);
+    }
+
+    /**
+     * Takes the last occurrence of a value off an array tag on the item, like
+     * {@code /si tag reduce} on an array tag.
+     *
+     * @param holder the player holding the item, named in the change event; may be null
+     * @param value  a value of the array's element type
+     * @return whether the array had the value
+     * @throws IllegalArgumentException as {@link #addElement(Player, ItemStack, String, Object)} does
+     * @since 1.31.0
+     */
+    boolean removeElement(@Nullable Player holder, ItemStack item, String tagId, Object value);
+
+    /** Same as {@link #removeElement(Player, ItemStack, String, Object)} with no holder. @since 1.31.0 */
+    default boolean removeElement(ItemStack item, String tagId, Object value) {
+        return removeElement(null, item, tagId, value);
+    }
+
+    /**
+     * Takes a value off an array tag for a while, like {@code /si tag reduce <tag> <value> <time>}:
+     * it is put back at the end once the time has passed.
+     *
+     * @param time how long, as staff type it, such as {@code 24h} or {@code 1d12h}
+     * @return whether the array had the value; nothing is put back later when it didn't
+     * @throws IllegalArgumentException as {@link #removeElement(Player, ItemStack, String, Object)}
+     *                                  does, or when the time isn't one
+     * @since 1.31.0
+     */
+    boolean removeElementFor(@Nullable Player holder, ItemStack item, String tagId, Object value, String time);
+
+    /** Same as {@link #removeElementFor(Player, ItemStack, String, Object, String)} with no holder. @since 1.31.0 */
+    default boolean removeElementFor(ItemStack item, String tagId, Object value, String time) {
+        return removeElementFor(null, item, tagId, value, time);
+    }
+
+    /**
+     * Takes the value at an index off an array tag on the item, like {@code /si tag reduce <tag> #n},
+     * where {@code #1} is index 0.
+     *
+     * @param index the value's index, from 0
+     * @return whether the array had a value there
+     * @throws IllegalArgumentException as {@link #addElement(Player, ItemStack, String, Object)} does
+     * @since 1.31.0
+     */
+    boolean removeElementAt(@Nullable Player holder, ItemStack item, String tagId, int index);
+
+    /** Same as {@link #removeElementAt(Player, ItemStack, String, int)} with no holder. @since 1.31.0 */
+    default boolean removeElementAt(ItemStack item, String tagId, int index) {
+        return removeElementAt(null, item, tagId, index);
+    }
+
+    /**
      * Takes a tag off the item, like {@code /si tag remove}.
      *
      * @param holder the player holding the item, named in the change event; may be null
@@ -159,6 +267,14 @@ public interface ItemTags {
 
     /** The type of the tag with this id, empty when there is no such tag. */
     Optional<TagType> type(String tagId);
+
+    /**
+     * Whether the tag with this id is an array that holds each value only once, like
+     * {@code distinct: true} in config.yml. False for other tags and unknown ids.
+     *
+     * @since 1.31.0
+     */
+    boolean isDistinct(String tagId);
 
     /**
      * Whether the tag with this id stays on an item when it transforms, as config.yml or the

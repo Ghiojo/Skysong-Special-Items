@@ -60,7 +60,24 @@ public final class SkysongItemsRegisterEvent extends Event {
      */
     public boolean registerTag(@NotNull Plugin owner, @NotNull String tagId, @NotNull TagType type,
                                @NotNull OnTransform onTransform) {
-        return registrar.registerTag(owner, tagId, type, onTransform);
+        return registerTag(owner, tagId, type, onTransform, false);
+    }
+
+    /**
+     * Registers an item tag, the same as one in the {@code tags} section of config.yml with
+     * {@code keep_on_transform} and {@code distinct} set. A distinct array tag never holds the
+     * same value twice: adding one it already has is refused. When config.yml already defines
+     * the tag, its own settings are used.
+     *
+     * @param onTransform whether the tag stays on its item when the item transforms
+     * @param distinct    for an array tag, whether each value may be in it only once; ignored
+     *                    for other types
+     * @return whether the tag was registered
+     * @since 1.31.0
+     */
+    public boolean registerTag(@NotNull Plugin owner, @NotNull String tagId, @NotNull TagType type,
+                               @NotNull OnTransform onTransform, boolean distinct) {
+        return registrar.registerTag(owner, tagId, type, onTransform, distinct);
     }
 
     /**
@@ -125,7 +142,7 @@ public final class SkysongItemsRegisterEvent extends Event {
     @ApiStatus.Internal
     public interface Registrar {
         boolean registerTag(@NotNull Plugin owner, @NotNull String tagId, @NotNull TagType type,
-                            @NotNull OnTransform onTransform);
+                            @NotNull OnTransform onTransform, boolean distinct);
 
         boolean registerTrait(@NotNull Plugin owner, @NotNull TraitDefinition trait);
 

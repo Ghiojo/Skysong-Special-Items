@@ -3,6 +3,7 @@ package org.skysongdev.skysongitems.registration;
 import org.bukkit.NamespacedKey;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
+import org.skysongdev.skysongitems.api.ArrayLayout;
 import org.skysongdev.skysongitems.api.OnTransform;
 import org.skysongdev.skysongitems.api.TagType;
 import org.skysongdev.skysongitems.api.TraitDefinition;
@@ -11,6 +12,7 @@ import org.skysongdev.skysongitems.timer.CounterClock;
 import org.skysongdev.skysongitems.timer.RealTimeClock;
 import org.skysongdev.skysongitems.timer.TimeSpan;
 import org.skysongdev.skysongitems.timer.TimerClocks;
+import org.skysongdev.skysongitems.utils.ArrayLore;
 import org.skysongdev.skysongitems.utils.ItemKeys;
 import org.skysongdev.skysongitems.utils.LoreSpacing;
 import org.skysongdev.skysongitems.utils.PrintableTrait;
@@ -70,7 +72,7 @@ final class PluginRegistrar implements SkysongItemsRegisterEvent.Registrar {
 
     @Override
     public boolean registerTag(@NotNull Plugin owner, @NotNull String tagId, @NotNull TagType type,
-                               @NotNull OnTransform onTransform) {
+                               @NotNull OnTransform onTransform, boolean distinct) {
         Objects.requireNonNull(owner, "owner");
         Objects.requireNonNull(type, "type");
         Objects.requireNonNull(onTransform, "onTransform");
@@ -88,7 +90,7 @@ final class PluginRegistrar implements SkysongItemsRegisterEvent.Registrar {
         if (tags.contains(key)) {
             return acceptConfiguredTag(owner, tagId, key, type);
         }
-        tags.register(key, type, owner.getName(), onTransform == OnTransform.KEEP);
+        tags.register(key, type, owner.getName(), OnTransform.KEEP.equals(onTransform), distinct && type.isArray());
         return true;
     }
 
@@ -137,11 +139,31 @@ final class PluginRegistrar implements SkysongItemsRegisterEvent.Registrar {
 
     private static Trait toTrait(TraitDefinition definition) {
         Trait trait = newTrait(definition);
-        trait.setKeptOnTransform(definition.onTransform() == OnTransform.KEEP);
+        trait.setKeptOnTransform(OnTransform.KEEP.equals(definition.onTransform()));
         trait.setHidden(definition.isHidden());
         trait.setValueTags(definition.valueTags());
         trait.setListEntry(definition.listEntry());
+        trait.setListArrays(definition.listArrays().map(PluginRegistrar::arrayMode).orElse(null));
+        trait.setListSubentry(definition.listSubentry().orElse(null));
+        if (trait instanceof PrintableTrait printable) {
+            printable.setPlacement(placement(definition));
+            printable.setArrays(arrayLore(definition));
+        }
         return trait;
+    }
+
+    private static ArrayLore.Mode arrayMode(ArrayLayout layout) {
+        return ArrayLore.Mode.valueOf(layout.name());
+    }
+
+    private static ArrayLore arrayLore(TraitDefinition definition) {
+        return new ArrayLore(arrayMode(definition.arrays()), definition.arraySeparator(), definition.subentry());
+    }
+
+    private static TraitListTrait.Placement placement(TraitDefinition definition) {
+        return new TraitListTrait.Placement(definition.position(),
+                LoreSpacing.of(definition.isJoined(), definition.isSameLine()), definition.listSeparator(),
+                definition.weight());
     }
 
     private static Trait newTrait(TraitDefinition definition) {
@@ -161,11 +183,8 @@ final class PluginRegistrar implements SkysongItemsRegisterEvent.Registrar {
 
     private static TraitListTrait.Spec traitListSpec(TraitDefinition definition) {
         TraitListFormat format = new TraitListFormat(definition.header(), definition.prefix(), definition.entry(),
-                definition.isInline(), definition.separator());
-        TraitListTrait.Placement placement = new TraitListTrait.Placement(definition.position(),
-                LoreSpacing.of(definition.isJoined(), definition.isSameLine()), definition.listSeparator(),
-                definition.weight());
-        return new TraitListTrait.Spec(definition.categories(), placement, format);
+                definition.isInline(), definition.separator(), arrayLore(definition));
+        return new TraitListTrait.Spec(definition.categories(), placement(definition), format);
     }
 
     private boolean isValidId(Plugin owner, String kind, String id) {

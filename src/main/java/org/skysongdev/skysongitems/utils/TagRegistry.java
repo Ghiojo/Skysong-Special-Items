@@ -101,16 +101,27 @@ public class TagRegistry {
      * @param keptOnTransform whether the tag stays on an item when it transforms
      */
     public void register(NamespacedKey key, TagType type, String owner, boolean keptOnTransform) {
+        register(key, type, owner, keptOnTransform, false);
+    }
+
+    /**
+     * Adds a tag registered by another plugin; a distinct array tag never holds one value twice.
+     */
+    public void register(NamespacedKey key, TagType type, String owner, boolean keptOnTransform, boolean distinctValues) {
         Snapshot current = snapshot;
         Map<NamespacedKey, PersistentDataType<?, ?>> types = new LinkedHashMap<>(current.types());
         Map<NamespacedKey, String> owners = new HashMap<>(current.owners());
         Set<NamespacedKey> kept = new HashSet<>(current.kept());
+        Set<NamespacedKey> distinct = new HashSet<>(current.distinct());
         types.put(key, TagTypes.dataType(type));
         owners.put(key, owner);
         if (keptOnTransform) {
             kept.add(key);
         }
-        swapIn(types, current.builtIn(), owners, kept, current.distinct());
+        if (distinctValues) {
+            distinct.add(key);
+        }
+        swapIn(types, current.builtIn(), owners, kept, distinct);
     }
 
     /** Adds a tag registered by another plugin that is dropped when its item transforms. */

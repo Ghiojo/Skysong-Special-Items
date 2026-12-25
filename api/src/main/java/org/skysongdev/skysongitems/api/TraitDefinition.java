@@ -5,6 +5,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * A trait another plugin registers through {@link org.skysongdev.skysongitems.api.event.SkysongItemsRegisterEvent},
@@ -44,6 +45,20 @@ public final class TraitDefinition {
      */
     public static final String DEFAULT_LIST_SEPARATOR = " | ";
 
+    /**
+     * What goes between an array's values when they are joined, when not given.
+     *
+     * @since 1.31.0
+     */
+    public static final String DEFAULT_ARRAY_SEPARATOR = ", ";
+    /**
+     * Each sub-line of an array shown as a {@link ArrayLayout#SUBLIST sub-list}, when not given;
+     * {@code $value} stands for the value.
+     *
+     * @since 1.31.0
+     */
+    public static final String DEFAULT_SUBENTRY = "  - $value";
+
     private final Kind kind;
     private final String id;
     private final String template;
@@ -55,7 +70,7 @@ public final class TraitDefinition {
     private int weight;
     private OnTransform onTransform = OnTransform.DROP;
     private List<String> categories = List.of();
-    private ExtraLorePosition position = ExtraLorePosition.afterTraits();
+    private ExtraLorePosition position;
     private String header = "";
     private String prefix = "";
     private String listEntry = "";
@@ -66,6 +81,11 @@ public final class TraitDefinition {
     private boolean sameLine;
     private String listSeparator = DEFAULT_LIST_SEPARATOR;
     private boolean hidden;
+    private ArrayLayout arrays = ArrayLayout.JOINED;
+    private String arraySeparator = DEFAULT_ARRAY_SEPARATOR;
+    private String subentry = DEFAULT_SUBENTRY;
+    private ArrayLayout listArrays;
+    private String listSubentry;
 
     private TraitDefinition(Kind kind, String id, String template, List<String> valueTags) {
         this.kind = kind;
@@ -191,9 +211,9 @@ public final class TraitDefinition {
     }
 
     /**
-     * For trait lists, draws the list right against its lore section, with no blank line
-     * between them, so it reads as part of the section. Without it the list is a paragraph
-     * of its own.
+     * For trait lists, and since 1.31.0 printable traits, draws the lines right against
+     * their lore section, with no blank line between them, so they read as part of the
+     * section. Without it they are a paragraph of their own.
      *
      * @since 1.19.0
      */
@@ -203,7 +223,7 @@ public final class TraitDefinition {
     }
 
     /**
-     * For trait lists, like {@code spacing: sameline}: {@link #sameLine(String)} with
+     * For trait lists and, since 1.31.0, printable traits, like {@code spacing: sameline}: {@link #sameLine(String)} with
      * {@link #DEFAULT_LIST_SEPARATOR}.
      *
      * @since 1.24.0
@@ -213,7 +233,7 @@ public final class TraitDefinition {
     }
 
     /**
-     * For trait lists, puts the list on the same line as the text it meets, with
+     * For trait lists and, since 1.31.0, printable traits, puts the list on the same line as the text it meets, with
      * {@code separator} between them, like {@code spacing: sameline} and
      * {@code listseparator} in config.yml. Below a section or after the traits the list goes
      * on from the last line of the section or the list before it; above a section it goes on
@@ -226,6 +246,75 @@ public final class TraitDefinition {
     public @NotNull TraitDefinition sameLine(@NotNull String separator) {
         this.listSeparator = Objects.requireNonNull(separator, "separator");
         this.sameLine = true;
+        return this;
+    }
+
+    /**
+     * Where a printable trait's lines or a trait list go, like {@code position} in config.yml.
+     * A printable trait goes right {@link ExtraLorePosition#afterLore() after the lore} and a
+     * trait list after the traits when not set.
+     *
+     * @since 1.31.0
+     */
+    public @NotNull TraitDefinition position(@NotNull ExtraLorePosition position) {
+        this.position = Objects.requireNonNull(position, "position");
+        return this;
+    }
+
+    /**
+     * For printable traits and trait lists, how the values of array tags are shown, like
+     * {@code arrays} in config.yml; {@link ArrayLayout#JOINED joined} when not set. An inline
+     * trait list shows a sub-list as entries.
+     *
+     * @since 1.31.0
+     */
+    public @NotNull TraitDefinition arrays(@NotNull ArrayLayout arrays) {
+        this.arrays = Objects.requireNonNull(arrays, "arrays");
+        return this;
+    }
+
+    /**
+     * For printable traits and trait lists, what goes between an array's joined values, like
+     * {@code arrayseparator}; {@link #DEFAULT_ARRAY_SEPARATOR} when not set.
+     *
+     * @since 1.31.0
+     */
+    public @NotNull TraitDefinition arraySeparator(@NotNull String arraySeparator) {
+        this.arraySeparator = Objects.requireNonNull(arraySeparator, "arraySeparator");
+        return this;
+    }
+
+    /**
+     * For printable traits and trait lists, each sub-line of an array shown as a sub-list,
+     * MiniMessage with {@code $value} for the value, like {@code subentry};
+     * {@link #DEFAULT_SUBENTRY} when not set.
+     *
+     * @since 1.31.0
+     */
+    public @NotNull TraitDefinition subentry(@NotNull String subentry) {
+        this.subentry = Objects.requireNonNull(subentry, "subentry");
+        return this;
+    }
+
+    /**
+     * How trait lists show this trait's array values, in place of the list's own
+     * {@link #arrays(ArrayLayout)}, like {@code listarrays}; the list's when not set.
+     *
+     * @since 1.31.0
+     */
+    public @NotNull TraitDefinition listArrays(@NotNull ArrayLayout listArrays) {
+        this.listArrays = Objects.requireNonNull(listArrays, "listArrays");
+        return this;
+    }
+
+    /**
+     * The sub-line trait lists use for this trait's array values, in place of the list's own
+     * {@link #subentry(String)}, like {@code listsubentry}; the list's when not set.
+     *
+     * @since 1.31.0
+     */
+    public @NotNull TraitDefinition listSubentry(@NotNull String listSubentry) {
+        this.listSubentry = Objects.requireNonNull(listSubentry, "listSubentry");
         return this;
     }
 
@@ -341,12 +430,16 @@ public final class TraitDefinition {
     }
 
     /**
-     * Where a trait list goes; after the traits for the other kinds.
+     * Where a trait list or a printable trait's lines go: as {@link #position(ExtraLorePosition)}
+     * set it, or else after the lore for a printable trait and after the traits for the others.
      *
      * @since 1.19.0
      */
     public @NotNull ExtraLorePosition position() {
-        return position;
+        if (position != null) {
+            return position;
+        }
+        return Kind.PRINTABLE.equals(kind) ? ExtraLorePosition.afterLore() : ExtraLorePosition.afterTraits();
     }
 
     /**
@@ -437,5 +530,50 @@ public final class TraitDefinition {
      */
     public boolean isHidden() {
         return hidden;
+    }
+
+    /**
+     * How a printable trait or trait list shows array values.
+     *
+     * @since 1.31.0
+     */
+    public @NotNull ArrayLayout arrays() {
+        return arrays;
+    }
+
+    /**
+     * What goes between an array's joined values.
+     *
+     * @since 1.31.0
+     */
+    public @NotNull String arraySeparator() {
+        return arraySeparator;
+    }
+
+    /**
+     * Each sub-line of an array shown as a sub-list.
+     *
+     * @since 1.31.0
+     */
+    public @NotNull String subentry() {
+        return subentry;
+    }
+
+    /**
+     * How trait lists show this trait's array values; empty when they use their own way.
+     *
+     * @since 1.31.0
+     */
+    public @NotNull Optional<ArrayLayout> listArrays() {
+        return Optional.ofNullable(listArrays);
+    }
+
+    /**
+     * The sub-line trait lists use for this trait's array values; empty when they use their own.
+     *
+     * @since 1.31.0
+     */
+    public @NotNull Optional<String> listSubentry() {
+        return Optional.ofNullable(listSubentry);
     }
 }

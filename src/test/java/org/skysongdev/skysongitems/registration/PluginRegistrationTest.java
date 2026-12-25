@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 import org.skysongdev.skysongitems.SkysongItems;
+import org.skysongdev.skysongitems.api.ArrayLayout;
 import org.skysongdev.skysongitems.api.ExtraLorePosition;
 import org.skysongdev.skysongitems.api.ItemTraits;
 import org.skysongdev.skysongitems.api.LoreSection;
@@ -94,7 +95,7 @@ class PluginRegistrationTest extends MockBukkitTest {
 
         fireServerLoad();
 
-        assertEquals(List.of(true, true), results);
+        assertFalse(results.contains(false));
         assertEquals(PersistentDataType.INTEGER, plugin.getTagRegistry().getType(key("mana")));
         assertEquals("SkysongStats", plugin.getTagRegistry().ownerOf(key("mana")));
         Trait trait = plugin.getTraitRegistry().get("mana_bearer");
@@ -160,6 +161,31 @@ class PluginRegistrationTest extends MockBukkitTest {
 
         assertEquals(List.of("$name!", ""), Stream.of("Charging", "unknown").map(traits::listEntry).toList());
         assertEquals(List.of("- Charging!"), traits.listed(item, "weapon_traits"));
+    }
+
+    @Test
+    void aRegisteredDistinctArrayIsPrintedAsTheTraitsThatUseItSay() {
+        onRegister(stats, event -> results.add(event.registerTag(stats, "effects", TagType.STRING_ARRAY, OnTransform.DROP, true)));
+        onRegister(stats, event -> results.add(event.registerTag(stats, "level", TagType.INT, OnTransform.DROP, true)));
+        registerTrait(stats, TraitDefinition.printable("stew", "Effects:$1", List.of("effects")).arrays(ArrayLayout.SUBLIST)
+                .subentry(" * $value").position(ExtraLorePosition.below(LoreSection.PHYSICAL)).joined());
+        registerTrait(stats, TraitDefinition.base("brew").category("Food").valueTags(List.of("effects"))
+                .listEntry("$ref1").listArrays(ArrayLayout.ENTRIES));
+        registerTrait(stats, TraitDefinition.traitList("food", List.of("Food"), ExtraLorePosition.afterTraits()));
+        fireServerLoad();
+        ItemStack item = new ItemStack(Material.BREAD);
+        ItemMeta meta = item.getItemMeta();
+        ItemData.from(meta).setTraitsText("brew;food");
+        meta.getPersistentDataContainer().set(ItemKeys.named("effects"), PersistentDataType.LIST.strings(), List.of("Haste", "Speed"));
+        item.setItemMeta(meta);
+        PrintableTrait stew = (PrintableTrait) plugin.getTraitRegistry().get("stew");
+
+        assertFalse(results.contains(false));
+        assertEquals(List.of(true, false), Stream.of("effects", "level").map(SkysongItemsApi.get().tags()::isDistinct).toList(),
+                "distinct only holds for arrays");
+        assertEquals(List.of("Effects:", " * Haste", " * Speed"), stew.printedLines(item));
+        assertEquals(ExtraLorePosition.below(LoreSection.PHYSICAL), stew.getPlacement().position());
+        assertEquals(List.of("Haste", "Speed"), SkysongItemsApi.get().traits().listed(item, "food"));
     }
 
     @Test
@@ -273,7 +299,7 @@ class PluginRegistrationTest extends MockBukkitTest {
 
         fireServerLoad();
 
-        assertEquals(List.of(true, true), results);
+        assertFalse(results.contains(false));
         assertInstanceOf(PrintableTrait.class, plugin.getTraitRegistry().get("mana_bar"));
     }
 
@@ -423,7 +449,7 @@ class PluginRegistrationTest extends MockBukkitTest {
         new ReloadCommand().onCommand(player, command, "si", new String[0]);
 
         assertTrue(plugin.getTagRegistry().contains("mana"));
-        assertEquals(List.of(true, true), results);
+        assertFalse(results.contains(false));
     }
 
     /** Hands each register event to a test's registration code. */

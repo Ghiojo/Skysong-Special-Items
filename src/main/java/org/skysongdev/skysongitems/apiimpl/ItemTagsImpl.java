@@ -20,6 +20,7 @@ import org.skysongdev.skysongitems.utils.TagRegistry.RegisteredTag;
 import org.skysongdev.skysongitems.utils.TagText;
 
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalInt;
@@ -122,20 +123,98 @@ final class ItemTagsImpl implements ItemTags {
         return tag;
     }
 
+    @Override
+    public boolean addElement(Player holder, ItemStack item, String tagId, Object value) {
+        return addElementText(holder, item, tagId, value).isPresent();
+    }
+
+    @Override
+    public boolean addElementFor(Player holder, ItemStack item, String tagId, Object value, String time) {
+        Timing timing = timed.timing(time);
+        Optional<String> added = addElementText(holder, item, tagId, value);
+        added.ifPresent(text -> timed.undoLater(item, timing, BuiltInTimerActions.REMOVE_ELEMENT.id(), tagId, text));
+        return added.isPresent();
+    }
+
+    /** Adds the value to the array, and returns it in text form, or empty when a distinct array has it. */
+    private Optional<String> addElementText(Player holder, ItemStack item, String tagId, Object value) {
+        check.require(item);
+        String text = elementText(arrayTag(tagId), value, tagId);
+        ItemEditor.Result result = editor.editedBy(holder, ItemChangeCause.API).addElement(item, tagId, text);
+        if (ItemEditor.Result.ALREADY_PRESENT.equals(result)) {
+            return Optional.empty();
+        }
+        ItemWrites.requireDone(result, "tag " + tagId);
+        return Optional.of(text);
+    }
+
+    @Override
+    public boolean removeElement(Player holder, ItemStack item, String tagId, Object value) {
+        check.require(item);
+        return removeElementText(holder, item, tagId, elementText(arrayTag(tagId), value, tagId)).isPresent();
+    }
+
+    @Override
+    public boolean removeElementFor(Player holder, ItemStack item, String tagId, Object value, String time) {
+        Timing timing = timed.timing(time);
+        check.require(item);
+        Optional<String> removed = removeElementText(holder, item, tagId, elementText(arrayTag(tagId), value, tagId));
+        removed.ifPresent(text -> timed.undoLater(item, timing, BuiltInTimerActions.ADD_ELEMENT.id(), tagId, text));
+        return removed.isPresent();
+    }
+
+    @Override
+    public boolean removeElementAt(Player holder, ItemStack item, String tagId, int index) {
+        check.require(item);
+        arrayTag(tagId);
+        return index >= 0 && removeElementText(holder, item, tagId, "#" + (index + 1)).isPresent();
+    }
+
+    /** Takes the value off the array, and returns what it took off in text form, or empty when it had none. */
+    private Optional<String> removeElementText(Player holder, ItemStack item, String tagId, String text) {
+        Optional<String> removed = ItemEditor.removedElement(item, registry.find(tagId), text);
+        ItemEditor.Result result = editor.editedBy(holder, ItemChangeCause.API).removeElement(item, tagId, text);
+        if (ItemEditor.Result.MISSING.equals(result)) {
+            return Optional.empty();
+        }
+        ItemWrites.requireDone(result, "tag " + tagId);
+        return removed;
+    }
+
+    /** The type of the array tag with this id, when it exists, holds an array and the API may write it. */
+    private TagType arrayTag(String tagId) {
+        TagType type = TagTypes.of(writableTag(tagId).type());
+        if (type == null || !type.isArray()) {
+            throw new IllegalArgumentException("The " + tagId + " tag holds " + type + " values, not an array");
+        }
+        return type;
+    }
+
+    /** One value of this array type in the text form {@code /si tag add} takes. */
+    private static String elementText(TagType arrayType, Object value, String tagId) {
+        return TagText.ofArray(List.of(plainText(arrayType.elementType(), value, tagId)));
+    }
+
     /**
      * The value as the text {@code /si tag set} takes, once it is checked to be the
-     * Java type the tag's type stores.
+     * Java type the tag's type stores: a list of its element type for an array tag.
      */
     private static String asText(TagType type, Object value, String tagId) {
+        if (type != null && type.isArray() && value instanceof List<?> values) {
+            return TagText.ofArray(values.stream().map(element -> plainText(type.elementType(), element, tagId)).toList());
+        }
+        String text = plainText(type, value, tagId);
+        return TagType.STRING.equals(type) ? TagText.quote(text) : text;
+    }
+
+    /** A value of a type that isn't an array as plain text, once it is checked to fit the type. */
+    private static String plainText(TagType type, Object value, String tagId) {
         Class<?> expected = type == null ? null : VALUE_CLASSES.get(type);
         if (expected == null || !expected.isInstance(value)) {
             throw new IllegalArgumentException("The " + tagId + " tag holds " + type + " values and can't hold " + value);
         }
         if (TagType.FLOAT.equals(type)) {
             return Float.toString(((Number) value).floatValue());
-        }
-        if (TagType.STRING.equals(type)) {
-            return TagText.quote((String) value);
         }
         return value.toString();
     }
@@ -159,6 +238,33 @@ final class ItemTagsImpl implements ItemTags {
     @Override
     public Optional<String> getString(ItemStack item, String tagId) {
         return Optional.ofNullable(read(item, tagId, PersistentDataType.STRING));
+    }
+
+    @Override
+    public Optional<List<Integer>> getIntArray(ItemStack item, String tagId) {
+        return readArray(item, tagId, TagType.INT_ARRAY);
+    }
+
+    @Override
+    public Optional<List<Float>> getFloatArray(ItemStack item, String tagId) {
+        return readArray(item, tagId, TagType.FLOAT_ARRAY);
+    }
+
+    @Override
+    public Optional<List<Boolean>> getBoolArray(ItemStack item, String tagId) {
+        return readArray(item, tagId, TagType.BOOL_ARRAY);
+    }
+
+    @Override
+    public Optional<List<String>> getStringArray(ItemStack item, String tagId) {
+        return readArray(item, tagId, TagType.STRING_ARRAY);
+    }
+
+    /** The array tag's values on the item, when it holds this array type. */
+    @SuppressWarnings("unchecked")
+    private <E> Optional<List<E>> readArray(ItemStack item, String tagId, TagType type) {
+        Object values = read(item, tagId, TagTypes.dataType(type));
+        return Optional.ofNullable((List<E>) values).map(List::copyOf);
     }
 
     @Override
@@ -196,6 +302,12 @@ final class ItemTagsImpl implements ItemTags {
     public Optional<TagType> type(String tagId) {
         RegisteredTag tag = registry.find(tagId);
         return tag == null ? Optional.empty() : Optional.ofNullable(TagTypes.of(tag.type()));
+    }
+
+    @Override
+    public boolean isDistinct(String tagId) {
+        RegisteredTag tag = registry.find(tagId);
+        return tag != null && registry.isDistinct(tag.key());
     }
 
     @Override
