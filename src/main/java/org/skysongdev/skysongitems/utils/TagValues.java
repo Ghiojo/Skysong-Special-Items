@@ -13,10 +13,12 @@ final class TagValues {
     }
 
     /**
-     * Parses the value as the tag's type and writes it. Nothing is written when
-     * the value doesn't parse, or when the type isn't one of the four.
+     * Parses the value, in the {@link TagText text form} {@code /si tag set} takes, as the
+     * tag's type and writes it. Nothing is written when the value doesn't parse, or when the
+     * type isn't one of the four.
      */
-    static ItemEditor.Result write(PersistentDataContainer container, NamespacedKey key, PersistentDataType<?, ?> type, String value) {
+    static ItemEditor.Result write(PersistentDataContainer container, NamespacedKey key, PersistentDataType<?, ?> type, String text) {
+        String value = TagText.unquote(text);
         if (PersistentDataType.INTEGER.equals(type)) {
             return writeInt(container, key, value);
         }
