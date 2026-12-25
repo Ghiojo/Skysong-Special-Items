@@ -30,10 +30,11 @@ public class SetTag implements TabExecutor {
             return true;
         }
         Player player = (Player) commandSender;
-        String[] strings = arguments(player, typed);
-        if (strings == null) {
+        Optional<String[]> arguments = arguments(player, typed);
+        if (arguments.isEmpty()) {
             return true;
         }
+        String[] strings = arguments.get();
         TimingArgs timing = TimingArgs.readOrRefuse(player, strings, 2, false);
         if (timing == null) {
             return true;
@@ -69,20 +70,18 @@ public class SetTag implements TabExecutor {
 
 
     /**
-     * The arguments split where a space falls outside quotes, or null after telling the player
+     * The arguments split where a space falls outside quotes, or empty after telling the player
      * a quote is left open or the tag or value is missing.
      */
-    private static String[] arguments(Player player, String[] typed) {
+    private static Optional<String[]> arguments(Player player, String[] typed) {
         Optional<String[]> tokens = TagText.tokens(typed);
         if (tokens.isEmpty()) {
             getPlugin().getMessages().send(player, "set-tag-open-quote");
-            return null;
-        }
-        if (tokens.get().length < 2) {
+        } else if (tokens.get().length < 2) {
             getPlugin().getMessages().send(player, "set-tag-usage");
-            return null;
+            return Optional.empty();
         }
-        return tokens.get();
+        return tokens;
     }
 
     /** The key of the message telling the player why the tag couldn't be set. */
