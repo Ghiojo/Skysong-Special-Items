@@ -12,6 +12,7 @@ import org.skysongdev.skysongitems.api.event.ItemChangeCause;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -94,6 +95,8 @@ public final class ItemEditor {
         NOT_A_BOOLEAN,
         /** The tag is an array and would hold more values than it can. */
         TOO_MANY_VALUES,
+        /** The tag doesn't hold an array, so no value can be added to or taken off it. */
+        NOT_AN_ARRAY,
         /** The tag holds true or false or text, so nothing can be added to it. */
         NOT_NUMERIC,
         /** No trait is registered with this id. */
@@ -400,6 +403,75 @@ public final class ItemEditor {
         }
         ItemMeta meta = item.getItemMeta();
         Result result = TagValues.add(meta.getPersistentDataContainer(), tag.key(), tag.type(), amount, times);
+        if (Result.DONE.equals(result)) {
+            saveTagEdit(item, meta, tag.key());
+        }
+        return result;
+    }
+
+    /**
+     * Adds a value at the end of a registered array tag, like {@code /si tag add} on an array.
+     * A distinct array that already has the value is left alone. The value is in the
+     * {@link TagText text form}.
+     *
+     * @return {@link Result#UNKNOWN_TAG}, {@link Result#NOT_AN_ARRAY}, {@link Result#NOT_A_NUMBER}
+     *         or {@link Result#NOT_A_BOOLEAN} for a value of the wrong type,
+     *         {@link Result#ALREADY_PRESENT}, {@link Result#TOO_MANY_VALUES}, otherwise {@link Result#DONE}
+     */
+    public Result addElement(ItemStack item, String tagId, String value) {
+        return addElement(item, tagId, value, 1);
+    }
+
+    /** Adds the value as many times as given, in one edit, as a repeating timer does for the repeats it missed. */
+    public Result addElement(ItemStack item, String tagId, String value, long times) {
+        return tracked(item, () -> applyArrayEdit(item, tagId,
+                (container, tag) -> ArrayEdits.add(container, tag, value, times, tags.isDistinct(tag.key()))));
+    }
+
+    /**
+     * Takes the last occurrence of a value off a registered array tag, or, for an unquoted
+     * {@code #2}, its second value, like {@code /si tag reduce} on an array.
+     *
+     * @return {@link Result#UNKNOWN_TAG}, {@link Result#NOT_AN_ARRAY}, {@link Result#MISSING} when
+     *         the array doesn't have it, {@link Result#NOT_A_NUMBER} or {@link Result#NOT_A_BOOLEAN}
+     *         for a value of the wrong type, otherwise {@link Result#DONE}
+     */
+    public Result removeElement(ItemStack item, String tagId, String value) {
+        return removeElement(item, tagId, value, 1);
+    }
+
+    /** Takes the value off as many times as given, in one edit. */
+    public Result removeElement(ItemStack item, String tagId, String value, long times) {
+        return tracked(item, () -> applyArrayEdit(item, tagId, (container, tag) -> ArrayEdits.remove(container, tag, value, times)));
+    }
+
+    /**
+     * The value a {@link #removeElement removal} of this text would take off the item's array
+     * tag, in text form; empty when the tag isn't an array or doesn't have it.
+     */
+    public static Optional<String> removedElement(ItemStack item, TagRegistry.RegisteredTag tag, String value) {
+        if (tag == null || !TagTypes.isArray(tag.type())) {
+            return Optional.empty();
+        }
+        return ArrayEdits.removedValue(item.getPersistentDataContainer(), tag, value);
+    }
+
+    /** One change to an array tag's stored values. */
+    @FunctionalInterface
+    private interface ArrayEdit {
+        Result apply(PersistentDataContainer container, TagRegistry.RegisteredTag tag);
+    }
+
+    private Result applyArrayEdit(ItemStack item, String tagId, ArrayEdit edit) {
+        TagRegistry.RegisteredTag tag = tags.find(tagId);
+        if (tag == null) {
+            return Result.UNKNOWN_TAG;
+        }
+        if (!TagTypes.isArray(tag.type())) {
+            return Result.NOT_AN_ARRAY;
+        }
+        ItemMeta meta = item.getItemMeta();
+        Result result = edit.apply(meta.getPersistentDataContainer(), tag);
         if (Result.DONE.equals(result)) {
             saveTagEdit(item, meta, tag.key());
         }

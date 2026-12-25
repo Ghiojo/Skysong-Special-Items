@@ -145,6 +145,16 @@ final class TagValues {
         return ItemEditor.Result.DONE;
     }
 
+    /** One value of an array of this element type read from text, or null when it isn't one. */
+    static Object parseElement(TagType elementType, String text) {
+        return switch (elementType) {
+            case INT -> parseInt(text);
+            case FLOAT -> parseFloat(text);
+            case BOOL -> parseBoolean(text);
+            default -> text;
+        };
+    }
+
     private static Integer parseInt(String text) {
         try {
             return Integer.parseInt(text);
