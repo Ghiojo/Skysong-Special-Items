@@ -329,7 +329,8 @@ set-right-click-book-enabled: '<prefix>Opening Descriptions on right click for t
 set-tag-not-a-number: '<prefix>Invalid value for tag! (Requires a Number)'
 set-tag-not-a-boolean: '<prefix>Invalid value for tag! (Requires True or False)'
 set-tag-tag-set-successfully: '<prefix><green>The tag <tag> set to <value><for_time> successfully!'
-set-tag-usage: '<prefix>Usage: /si tag set <tag> <value> [time | after <time> | every <time>]'
+set-tag-usage: '<prefix>Usage: /si tag set <tag> <value> [time | after <time> | every <time>]. Put a value with spaces in "quotes".'
+set-tag-open-quote: '<prefix>A quote is left open. Close it, or type \" for a quote inside the value.'
 
 # Subcommand router
 subcommand-router-error-too-little-arguments-usage: '<red>[ERROR] Too Little arguments! (Usage: <usage> (subcommand))'

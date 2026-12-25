@@ -84,6 +84,16 @@ class ItemTagWritesTest extends MockBukkitTest {
     }
 
     @Test
+    void aStringIsStoredAsGivenEvenWithSpacesQuotesAndBackslashes() {
+        ItemStack item = skysongItem();
+        String value = "the \"old\" ruins \\ east";
+
+        tags.set(item, "origin", value);
+
+        assertEquals(value, tags.getString(item, "origin").orElseThrow());
+    }
+
+    @Test
     void setFiresATagEventWithTheHolderAndApiCause() {
         PlayerMock player = server.addPlayer();
         ItemStack item = skysongItem();

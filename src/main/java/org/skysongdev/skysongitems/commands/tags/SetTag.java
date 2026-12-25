@@ -14,25 +14,27 @@ import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.timer.ItemTimerScheduler;
 import org.skysongdev.skysongitems.timer.action.BuiltInTimerActions;
 import org.skysongdev.skysongitems.utils.ItemEditor;
+import org.skysongdev.skysongitems.utils.TagText;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
 public class SetTag implements TabExecutor {
     @Override
-    public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] strings) {
+    public boolean onCommand(@NotNull CommandSender commandSender, @NotNull Command command, @NotNull String s, @NotNull String[] typed) {
         if (!(commandSender instanceof Player)) {
             getPlugin().getMessages().send(commandSender, "common-players-only-plain");
             return true;
         }
         Player player = (Player) commandSender;
-
-        if(strings.length < 2){
-            getPlugin().getMessages().send(player, "set-tag-usage");
+        Optional<String[]> arguments = arguments(player, typed);
+        if (arguments.isEmpty()) {
             return true;
         }
+        String[] strings = arguments.get();
         TimingArgs timing = TimingArgs.readOrRefuse(player, strings, 2, false);
         if (timing == null) {
             return true;
@@ -60,12 +62,27 @@ public class SetTag implements TabExecutor {
 
         getPlugin().getMessages().send(player, "set-tag-tag-set-successfully",
                 Placeholder.parsed("tag", strings[0]),
-                Placeholder.parsed("value", strings[1]),
+                Placeholder.parsed("value", TagText.unquote(strings[1])),
                 Placeholder.parsed("for_time", String.valueOf(timing.forText())));
 
         return true;
     }
 
+
+    /**
+     * The arguments split where a space falls outside quotes, or empty after telling the player
+     * a quote is left open or the tag or value is missing.
+     */
+    private static Optional<String[]> arguments(Player player, String[] typed) {
+        Optional<String[]> tokens = TagText.tokens(typed);
+        if (tokens.isEmpty()) {
+            getPlugin().getMessages().send(player, "set-tag-open-quote");
+        } else if (tokens.get().length < 2) {
+            getPlugin().getMessages().send(player, "set-tag-usage");
+            return Optional.empty();
+        }
+        return tokens;
+    }
 
     /** The key of the message telling the player why the tag couldn't be set. */
     private static String failureMessage(ItemEditor.Result result) {

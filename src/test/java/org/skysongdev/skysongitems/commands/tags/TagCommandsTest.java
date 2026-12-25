@@ -88,6 +88,28 @@ class TagCommandsTest extends MockBukkitTest {
     }
 
     @Test
+    void aQuotedValueKeepsItsSpacesAndEscapedQuotesAndCanBeFollowedByATime() {
+        SkysongItems plugin = SkysongItems.getPlugin();
+        plugin.getConfig().set("tags.title.namespace", "title");
+        plugin.getConfig().set("tags.title.type", "string");
+        plugin.getTagRegistry().load(plugin.getConfig(), plugin.getLogger());
+
+        run(new SetTag(), "title", "\"Fire", "Resistance", "\\\"II\\\"\"", "24h");
+
+        assertEquals("Fire Resistance \"II\"", player.getInventory().getItemInMainHand().getItemMeta()
+                .getPersistentDataContainer().get(ItemKeys.named("title"), PersistentDataType.STRING));
+        assertEquals("[SkysongItems] The tag title set to Fire Resistance \"II\" for 24h successfully!", nextMessage());
+    }
+
+    @Test
+    void aValueWithAnOpenQuoteIsRefused() {
+        run(new SetTag(), "arcrot", "\"4");
+
+        assertNull(heldArcrot());
+        assertEquals("[SkysongItems] A quote is left open. Close it, or type \\\" for a quote inside the value.", nextMessage());
+    }
+
+    @Test
     void setTagForATimeSchedulesItsRemovalAndSettingItWithoutOneCancelsIt() {
         run(new SetTag(), "arcrot", "4", "24h");
         assertEquals("[SkysongItems] The tag arcrot set to 4 for 24h successfully!", nextMessage());

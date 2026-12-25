@@ -17,6 +17,7 @@ import org.skysongdev.skysongitems.utils.ItemKeys;
 import org.skysongdev.skysongitems.utils.TagRegistry;
 import org.skysongdev.skysongitems.utils.TagTypes;
 import org.skysongdev.skysongitems.utils.TagRegistry.RegisteredTag;
+import org.skysongdev.skysongitems.utils.TagText;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -132,6 +133,9 @@ final class ItemTagsImpl implements ItemTags {
         }
         if (TagType.FLOAT.equals(type)) {
             return Float.toString(((Number) value).floatValue());
+        }
+        if (TagType.STRING.equals(type)) {
+            return TagText.quote((String) value);
         }
         return value.toString();
     }
