@@ -1,7 +1,6 @@
 package org.skysongdev.skysongitems.registration;
 
 import org.bukkit.NamespacedKey;
-import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 import org.skysongdev.skysongitems.api.OnTransform;
@@ -100,8 +99,7 @@ final class PluginRegistrar implements SkysongItemsRegisterEvent.Registrar {
 
     /** A tag config.yml already defines is kept as it is, as long as the types agree. */
     private boolean acceptConfiguredTag(Plugin owner, String tagId, NamespacedKey key, TagType type) {
-        PersistentDataType<?, ?> configured = tags.getType(key);
-        if (!configured.equals(TagTypes.dataType(type))) {
+        if (!type.equals(TagTypes.of(tags.getType(key)))) {
             return refuse(owner, "tag", tagId, "config.yml already defines it with another type");
         }
         logger.info(owner.getName() + " registered tag " + tagId + ", which config.yml already defines; using the config.yml one.");

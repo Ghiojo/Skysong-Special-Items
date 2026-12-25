@@ -119,6 +119,8 @@ public class SkysongItem {
             if (returnValue instanceof String || returnValue instanceof Integer
                     || returnValue instanceof Float || returnValue instanceof Boolean) {
                 tagValues.put(tag, String.valueOf(returnValue));
+            } else if (returnValue instanceof List<?> values) {
+                tagValues.put(tag, TagText.ofArray(values));
             }
         }
 
@@ -170,13 +172,13 @@ public class SkysongItem {
     /**
      * Pairs the tag ids and values read from an item file by position. Tags
      * that are not configured in config.yml are skipped together with their
-     * value, and a tag without a value is skipped.
+     * value, and a tag without a value, or a null one, is skipped.
      */
     public static LinkedHashMap<NamespacedKey, String> pairTagValues(List<String> tagIds, List<String> values) {
         LinkedHashMap<NamespacedKey, String> pairs = new LinkedHashMap<>();
         for (int i = 0; i < tagIds.size() && i < values.size(); i++) {
             NamespacedKey tag = getPlugin().getTagRegistry().getKey(tagIds.get(i));
-            if (tag != null) {
+            if (tag != null && values.get(i) != null) {
                 pairs.put(tag, values.get(i));
             }
         }

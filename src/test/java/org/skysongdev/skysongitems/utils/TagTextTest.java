@@ -2,6 +2,7 @@ package org.skysongdev.skysongitems.utils;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -35,5 +36,20 @@ class TagTextTest {
             assertEquals(1, TagText.tokens(new String[]{text}).orElseThrow().length, text);
             assertEquals(value, TagText.unquote(text));
         }
+    }
+
+    @Test
+    void elementsSplitOnCommasOutsideQuotesAndBracketsAreNone() {
+        assertEquals(List.of("a", "b c", "d,e", ""), TagText.elements("a,\"b c\",\"d,e\","));
+        assertEquals(List.of(), TagText.elements("[]"));
+    }
+
+    @Test
+    void ofArrayGivesTextWhoseElementsAreTheSameValues() {
+        List<String> values = List.of("plain", "two words", "a,b", "", "[]", "#2", "say \"hi\"");
+
+        assertEquals(values, TagText.elements(TagText.ofArray(values)));
+        assertEquals("[]", TagText.ofArray(List.of()));
+        assertEquals("1,2", TagText.ofArray(List.of(1, 2)));
     }
 }

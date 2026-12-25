@@ -6,6 +6,14 @@ database:
   database_name: "book_descriptions"
 # A tag or trait with keep_on_transform: true stays on an item, with its value, when the
 # item transforms (see transformations.yml). Without it, the new form brings its own.
+# A tag's type is int, float, bool or string, or an array of them: int_array, float_array,
+# bool_array or string_array, holding up to 64 values in order. /si tag set takes an array as
+# values with commas between them, such as regeneration,"fire resistance", and [] for none.
+# An array with distinct: true never holds a value twice. Example, kept commented out:
+#  effects:
+#    namespace: "effects"
+#    type: "string_array"
+#    distinct: true
 tags:
   arcrot:
     namespace: "arcrot"
