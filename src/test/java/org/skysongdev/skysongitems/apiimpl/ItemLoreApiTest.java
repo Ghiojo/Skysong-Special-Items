@@ -84,6 +84,21 @@ class ItemLoreApiTest extends MockBukkitTest {
     }
 
     @Test
+    void linesAfterTheLoreAreDrawnAfterTheChargesAndBeforeLinesAfterTheTraits() {
+        Plugin other = MockBukkit.createMockPlugin("Other");
+        ItemStack item = skysongItem();
+        api.charges().setMax(item, 5);
+        api.lore().setExtra(other, item, ExtraLorePosition.afterTraits(), List.of(Component.text("Last")));
+        api.lore().setExtra(npcs, item, ExtraLorePosition.afterLore(), NPC_LINES);
+
+        api.charges().set(item, 2);
+
+        List<String> lore = plainLore(item);
+        assertEquals(List.of("[Charges: 2/5]", "", "Holds Mira", "Owner: Alex", "", "Last"), lore.subList(lore.size() - 6, lore.size()));
+        assertEquals(Optional.of(ExtraLorePosition.afterLore()), api.lore().getExtraPosition(npcs, item));
+    }
+
+    @Test
     void pluginsAtOnePositionAreDrawnAlphabeticallyAndEachOnlyRemovesItsOwn() {
         Plugin zeta = MockBukkit.createMockPlugin("Zeta");
         Plugin alpha = MockBukkit.createMockPlugin("Alpha");

@@ -150,4 +150,39 @@ class ItemLoreRendererTest extends MockBukkitTest {
 
         assertEquals(List.of("heavy", "also_heavy", "light"), ordered.stream().map(Trait::getId).toList());
     }
+
+    @Test
+    void aPrintableTraitGoesWhereItsPositionSays() {
+        addPrintableTrait("mark", 0);
+        plugin.getConfig().set("traits.mark.position", "below physical");
+        plugin.getConfig().set("traits.mark.spacing", "joined");
+        plugin.getTraitRegistry().load(plugin.getConfig(), plugin.getLogger());
+
+        ItemStack refreshed = ItemLoreRenderer.refresh(itemWithTraits("mark;charges"));
+
+        assertEquals(List.of("physical", "mark", "", "functional", "", "skill", "", "[Charges: 3/5]"), plainLore(refreshed),
+                "charges stay right after the lore lines");
+    }
+
+    @Test
+    void printableLinesAndTraitListsAtOnePositionAreOrderedByWeight() {
+        addPrintableTrait("heavy", 5);
+        FileConfiguration config = plugin.getConfig();
+        config.set("traits.listed.type", "base");
+        config.set("traits.listed.traittype", "Weapon");
+        config.set("traits.listed.item", "STONE");
+        config.set("traits.listed.name", "Listed");
+        config.set("traits.weapon_list.type", "traitlist");
+        config.set("traits.weapon_list.traittype", "Display");
+        config.set("traits.weapon_list.item", "PAPER");
+        config.set("traits.weapon_list.categories", List.of("Weapon"));
+        config.set("traits.weapon_list.position", "after lore");
+        config.set("traits.weapon_list.weight", 1);
+        plugin.getTraitRegistry().load(config, plugin.getLogger());
+
+        ItemStack refreshed = ItemLoreRenderer.refresh(itemWithTraits("charges;heavy;listed;weapon_list"));
+
+        assertEquals(List.of("physical", "", "functional", "", "skill", "", "heavy", "", "Listed", "", "[Charges: 3/5]"),
+                plainLore(refreshed), "the list splits the printable lines into two paragraphs");
+    }
 }

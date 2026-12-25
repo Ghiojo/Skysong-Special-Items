@@ -28,6 +28,7 @@ public final class ExtraLore {
     private static final String POSITION = "position";
     private static final String JOINED = "joined";
     private static final String AFTER_TRAITS = "after_traits";
+    private static final String AFTER_LORE = "after_lore";
     private static final String ABOVE = "above:";
     private static final String BELOW = "below:";
     private static final GsonComponentSerializer JSON = GsonComponentSerializer.gson();
@@ -125,6 +126,9 @@ public final class ExtraLore {
     }
 
     private static String formatPosition(ExtraLorePosition position) {
+        if (position.isAfterLore()) {
+            return AFTER_LORE;
+        }
         if (position.isAfterTraits()) {
             return AFTER_TRAITS;
         }
@@ -134,6 +138,9 @@ public final class ExtraLore {
     private static Optional<ExtraLorePosition> parsePosition(String text) {
         if (AFTER_TRAITS.equals(text)) {
             return Optional.of(ExtraLorePosition.afterTraits());
+        }
+        if (AFTER_LORE.equals(text)) {
+            return Optional.of(ExtraLorePosition.afterLore());
         }
         if (text == null || !(text.startsWith(ABOVE) || text.startsWith(BELOW))) {
             return Optional.empty();

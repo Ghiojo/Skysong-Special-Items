@@ -39,8 +39,8 @@ public class TraitListTrait extends Trait {
         }
     }
 
-    /** A list drawn on an item: its lines and where they go. */
-    record Drawn(ExtraLorePosition position, LoreBlock block) {
+    /** A list drawn on an item: its lines, where they go and its weight there. */
+    record Drawn(ExtraLorePosition position, int weight, LoreBlock block) {
     }
 
     private static final MiniMessage MINI_MESSAGE = MiniMessage.miniMessage();
@@ -97,7 +97,8 @@ public class TraitListTrait extends Trait {
         }
         String color = TextParser.colorOf(spec.placement().position());
         List<Component> lines = rendered(color, spec.format().lines(entries));
-        return Optional.of(new Drawn(spec.placement().position(), block(color, entries, lines)));
+        Placement placement = spec.placement();
+        return Optional.of(new Drawn(placement.position(), placement.weight(), block(color, entries, lines)));
     }
 
     /** The drawn lines as a block; a same-line one also gets the pieces of its shared line. */
