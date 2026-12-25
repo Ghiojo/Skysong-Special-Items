@@ -53,28 +53,40 @@ public class AdjustTag implements TabExecutor {
         if (timing == null) {
             return true;
         }
+        Optional<ItemStack> item = heldItem(player);
+        if (item.isEmpty()) {
+            return true;
+        }
+        if (isArray(args[0])) {
+            editArray(player, item.get(), args, timing);
+        } else {
+            editNumber(player, item.get(), args, timing);
+        }
+        return true;
+    }
+
+    /** The item in the player's main hand, brought up to date, or empty after telling them they hold none. */
+    private static Optional<ItemStack> heldItem(Player player) {
         getPlugin().getUpdater().UpdateItem(player);
         ItemStack item = player.getInventory().getItemInMainHand();
         if (item.getType().isAir()) {
             getPlugin().getMessages().send(player, "common-must-hold-item-main-hand");
-            return true;
+            return Optional.empty();
         }
-        if (isArray(args[0])) {
-            editArray(player, item, args, timing);
-            return true;
-        }
+        return Optional.of(item);
+    }
+
+    /** Adds the amount to the number tag or takes it off, now or later, and confirms it. */
+    private void editNumber(Player player, ItemStack item, String[] args, TimingArgs timing) {
         String amount = reduce ? ItemTimerScheduler.negated(args[1]) : args[1];
         ItemEditor.Result result = timing.isLater()
                 ? LaterEdits.schedule(player, item, timing, BuiltInTimerActions.ADD_TAG, args[0], amount)
                 : getPlugin().getItemEditor().forCommand(player).addTag(item, args[0], amount);
         if (!ItemEditor.Result.DONE.equals(result)) {
             getPlugin().getMessages().send(player, failureMessage(result));
-            return true;
-        }
-        if (!timing.isLater()) {
+        } else if (!timing.isLater()) {
             confirm(player, item, args[0], amount, timing);
         }
-        return true;
     }
 
     /** Tells the player the tag's new value and, for a time on its own, stores the undo. */
