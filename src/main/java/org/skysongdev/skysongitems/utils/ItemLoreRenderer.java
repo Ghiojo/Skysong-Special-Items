@@ -11,6 +11,7 @@ import org.skysongdev.skysongitems.api.ExtraLorePosition;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import static org.skysongdev.skysongitems.SkysongItems.getPlugin;
 
@@ -105,16 +106,11 @@ public final class ItemLoreRenderer {
         return TraitListTrait.drawAll(traitIds, getPlugin().getTraitRegistry(), values);
     }
 
-    /** The line of each printable trait, heaviest first, with where it goes. */
+    /** The lines of each printable trait, heaviest first, with where they go. */
     private static List<PrintedLine> printedLines(ItemStack item, List<String> traitIds) {
         List<PrintedLine> lines = new ArrayList<>();
         for (PrintableTrait trait : printableTraitsByWeight(traitIds)) {
-            Component line = trait instanceof BreweryPrintableTrait brewTrait ? brewedPrinting(item, brewTrait)
-                    : getPlugin().getMiniMessage().deserialize(trait.getParsedPrinting(item))
-                            .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.byBoolean(false));
-            if (line != null) {
-                lines.add(new PrintedLine(trait.getPlacement(), line));
-            }
+            printed(item, trait).forEach(line -> lines.add(new PrintedLine(trait.getPlacement(), line)));
         }
         return lines;
     }
@@ -131,12 +127,15 @@ public final class ItemLoreRenderer {
         return printable;
     }
 
-    /** The brew score line, or null without TheBrewingProject or when the brew matches no recipe. */
-    private static Component brewedPrinting(ItemStack item, BreweryPrintableTrait trait) {
-        if (getPlugin().getBrewingProject().isEmpty()) {
-            return null;
+    /** The lines a printable trait prints on the item; a brew score line needs TheBrewingProject
+     * and a brew that matches a recipe. */
+    private static List<Component> printed(ItemStack item, PrintableTrait trait) {
+        if (trait instanceof BreweryPrintableTrait brewTrait) {
+            return getPlugin().getBrewingProject().isEmpty() ? List.of()
+                    : Optional.ofNullable(brewTrait.getBrewedPrinting(item)).stream().toList();
         }
-        return trait.getBrewedPrinting(item);
+        return trait.printedLines(item).stream().map(text -> getPlugin().getMiniMessage().deserialize(text)
+                .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.byBoolean(false))).toList();
     }
 
     /** Rebuilds the display name from the stored name, prefixed by the tag of each rename trait. */

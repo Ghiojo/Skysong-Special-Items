@@ -4,6 +4,7 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
+import java.util.Optional;
 
 public class Trait {
     private String id;
@@ -15,6 +16,8 @@ public class Trait {
     private boolean hidden;
     private List<String> valueTags = List.of();
     private String listEntry = "";
+    private ArrayLore.Mode listArrays;
+    private String listSubentry;
 
     public Trait(String id, String type, String item, String name, String description) {
         this.id = id;
@@ -93,5 +96,26 @@ public class Trait {
 
     public void setListEntry(String listEntry) {
         this.listEntry = listEntry == null ? "" : listEntry;
+    }
+
+    /**
+     * How trait lists show this trait's array values, {@code listarrays} in config.yml, in
+     * place of the list's own {@code arrays}; empty when the trait uses the list's.
+     */
+    public Optional<ArrayLore.Mode> getListArrays() {
+        return Optional.ofNullable(listArrays);
+    }
+
+    public void setListArrays(ArrayLore.Mode listArrays) {
+        this.listArrays = listArrays;
+    }
+
+    /** The sub-line trait lists use for this trait, {@code listsubentry}, or null for the list's own. */
+    public String getListSubentry() {
+        return listSubentry;
+    }
+
+    public void setListSubentry(String listSubentry) {
+        this.listSubentry = listSubentry;
     }
 }
