@@ -54,8 +54,10 @@ public class TagCommand implements TabExecutor {
                     return setTag.onTabComplete(commandSender, command, s, subArgs);
                 case "remove":
                     return removeTag.onTabComplete(commandSender, command, s, subArgs);
-                case "add", "reduce":
+                case "add":
                     return addTag.onTabComplete(commandSender, command, s, subArgs);
+                case "reduce":
+                    return reduceTag.onTabComplete(commandSender, command, s, subArgs);
                 default:
                     return null;
             }

@@ -157,4 +157,28 @@ class ArrayTagsTest extends MockBukkitTest {
 
         assertEquals(Map.of(DOSES, "4,5"), ItemTemplateRepository.load(file).getTagValues());
     }
+
+    @Test
+    void aRepeatingTimersCatchUpAddsAndRemovesTheValueOncePerMissedStep() {
+        ItemStack item = skysongItem();
+
+        editor.addElement(item, "doses", "2", 3);
+        editor.removeElement(item, "doses", "2", 2);
+
+        assertEquals(List.of(2), item.getPersistentDataContainer().get(DOSES, PersistentDataType.LIST.integers()));
+    }
+
+    @Test
+    void anArrayValueIsComparedAsTheArrayStoresIt() {
+        FileConfiguration config = plugin.getConfig();
+        config.set("tags.weights.namespace", "weights");
+        config.set("tags.weights.type", "float_array");
+        plugin.getTagRegistry().load(config, plugin.getLogger());
+        ItemStack item = skysongItem();
+        editor.setTag(item, "weights", "1.5,2");
+
+        assertEquals(ItemEditor.Result.DONE, editor.removeElement(item, "weights", "1.50"));
+        assertEquals(ItemEditor.Result.NOT_A_NUMBER, editor.addElement(item, "weights", "heavy"));
+        assertEquals(ItemEditor.Result.NOT_AN_ARRAY, editor.addElement(item, "arcrot", "1"));
+    }
 }

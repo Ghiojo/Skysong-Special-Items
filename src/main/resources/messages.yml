@@ -92,10 +92,12 @@ add-trait-valid-traits: '<prefix>Valid traits: <traits>'
 
 # Adjust tag
 adjust-tag-invalid-tag: '<prefix><red>Invalid Tag!'
-adjust-tag-not-numeric: '<prefix><red>This tag doesn''t hold numbers.'
+adjust-tag-not-numeric: '<prefix><red>This tag doesn''t hold numbers or an array.'
+adjust-tag-value-missing: '<prefix><red>The array doesn''t have that value.'
+adjust-tag-already-has: '<prefix><red>The array already has that value.'
 adjust-tag-not-a-number: '<prefix><red>Invalid amount for this tag! (Requires a number of the tag''s kind)'
 adjust-tag-tag-now: '<prefix><green>The tag <tag> is now <value>.'
-adjust-tag-usage: '<prefix>Usage: /si tag <name> <tag> <amount> [time | after <time> | every <time>]'
+adjust-tag-usage: '<prefix>Usage: /si tag <name> <tag> <amount | value | #position> [time | after <time> | every <time>]'
 
 # Bind book
 bind-book-book-with-id-bound-successfully: '<prefix><green>Book with id <id> bound successfully!'

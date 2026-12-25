@@ -27,6 +27,18 @@ public final class BuiltInTimerActions {
      */
     public static final EditorTimerAction ADD_TAG = new EditorTimerAction("add_tag", "tag add",
             (editor, item, timer, times) -> editor.addTag(item, timer.target(), timer.value(), times));
+    /**
+     * Adds the timer's value at the end of an array tag, as {@code /si tag add} on an array,
+     * once for every time the timer came due.
+     */
+    public static final EditorTimerAction ADD_ELEMENT = new EditorTimerAction("add_element", "tag add",
+            (editor, item, timer, times) -> editor.addElement(item, timer.target(), timer.value(), times));
+    /**
+     * Takes the timer's value off an array tag, as {@code /si tag reduce} on an array, once for
+     * every time the timer came due.
+     */
+    public static final EditorTimerAction REMOVE_ELEMENT = new EditorTimerAction("remove_element", "tag reduce",
+            (editor, item, timer, times) -> editor.removeElement(item, timer.target(), timer.value(), times));
     /** Adds a trait, as {@code /si trait add}. */
     public static final EditorTimerAction ADD_TRAIT = new EditorTimerAction("add_trait", "trait add",
             (editor, item, timer, times) -> editor.addTrait(item, timer.target()));
@@ -77,7 +89,7 @@ public final class BuiltInTimerActions {
 
     /** Registers every built-in action. */
     public static void registerAll(TimerActions actions) {
-        List.of(SET_TAG, REMOVE_TAG, ADD_TAG, ADD_TRAIT, REMOVE_TRAIT, SET_HP, SET_MAX_HP, ADD_HP, REMOVE_HP,
+        List.of(SET_TAG, REMOVE_TAG, ADD_TAG, ADD_ELEMENT, REMOVE_ELEMENT, ADD_TRAIT, REMOVE_TRAIT, SET_HP, SET_MAX_HP, ADD_HP, REMOVE_HP,
                 SET_CHARGES, SET_MAX_CHARGES, ADD_CHARGES, REMOVE_CHARGES).forEach(actions::register);
     }
 

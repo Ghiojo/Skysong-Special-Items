@@ -229,6 +229,70 @@ class TagCommandsTest extends MockBukkitTest {
         assertEquals("[SkysongItems] This item does not have this tag.", nextMessage());
     }
 
+    /** Configures the effects string array, distinct or not, for the array tests. */
+    private static void configureEffects(boolean distinct) {
+        SkysongItems plugin = SkysongItems.getPlugin();
+        plugin.getConfig().set("tags.effects.namespace", "effects");
+        plugin.getConfig().set("tags.effects.type", "string_array");
+        plugin.getConfig().set("tags.effects.distinct", distinct);
+        plugin.getTagRegistry().load(plugin.getConfig(), plugin.getLogger());
+    }
+
+    private List<String> heldEffects() {
+        return player.getInventory().getItemInMainHand().getPersistentDataContainer()
+                .get(ItemKeys.named("effects"), PersistentDataType.LIST.strings());
+    }
+
+    @Test
+    void onAnArrayAddPutsAValueAtTheEndAndReduceTakesOffItsLastOccurrenceOrAPosition() {
+        configureEffects(false);
+        run(new SetTag(), "effects", "haste,regeneration,haste");
+        nextMessage();
+
+        run(new AdjustTag(true), "effects", "haste");
+        run(new AdjustTag(false), "effects", "\"fire", "resistance\"");
+        run(new AdjustTag(true), "effects", "#1");
+
+        assertEquals(List.of("regeneration", "fire resistance"), heldEffects());
+        assertEquals("[SkysongItems] The tag effects is now haste, regeneration.", nextMessage());
+    }
+
+    @Test
+    void aDistinctArrayRefusesAValueItHasAndReduceReportsOneItDoesNotHave() {
+        configureEffects(true);
+        run(new SetTag(), "effects", "haste");
+        nextMessage();
+
+        run(new AdjustTag(false), "effects", "haste");
+        assertEquals("[SkysongItems] The array already has that value.", nextMessage());
+        run(new AdjustTag(true), "effects", "speed");
+        assertEquals("[SkysongItems] The array doesn't have that value.", nextMessage());
+        assertEquals(List.of("haste"), heldEffects());
+    }
+
+    @Test
+    void forATimeAnAddedValueIsTakenOffLaterAndAReducedPositionIsPutBack() {
+        configureEffects(false);
+        run(new SetTag(), "effects", "haste,speed");
+
+        run(new AdjustTag(false), "effects", "regeneration", "24h");
+        run(new AdjustTag(true), "effects", "#1", "1h");
+
+        assertEquals(List.of("speed", "regeneration"), heldEffects());
+        List<ItemTimer> timers = ItemTimerStore.read(player.getInventory().getItemInMainHand().getPersistentDataContainer());
+        assertEquals(List.of("remove_element regeneration", "add_element haste"),
+                timers.stream().map(timer -> timer.action() + " " + timer.value()).toList());
+    }
+
+    @Test
+    void reduceSuggestsTheHeldArraysValues() {
+        configureEffects(false);
+        run(new SetTag(), "effects", "haste,\"fire resistance\",haste");
+
+        assertEquals(List.of("haste", "\"fire resistance\""),
+                new AdjustTag(true).onTabComplete(player, new StubCommand(), "si", new String[]{"effects", ""}));
+    }
+
     /** The commands never look at the command object, so any instance will do. */
     private static final class StubCommand extends Command {
         private StubCommand() {
