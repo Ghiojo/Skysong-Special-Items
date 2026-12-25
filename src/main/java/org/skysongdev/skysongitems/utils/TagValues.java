@@ -1,15 +1,30 @@
 package org.skysongdev.skysongitems.utils;
 
 import org.bukkit.NamespacedKey;
+import org.bukkit.persistence.ListPersistentDataType;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
+import org.skysongdev.skysongitems.api.TagType;
+
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
 
 /**
- * Writes tag values of the four types a tag can have: int, float, bool and
- * string. Used by {@link ItemEditor}.
+ * Writes tag values of the types a tag can have: int, float, bool, string, and arrays of
+ * each. Used by {@link ItemEditor}.
  */
 final class TagValues {
+    /** The most values an array tag holds. */
+    static final int MAX_ELEMENTS = 64;
+
     private TagValues() {
+    }
+
+    /** Reads one value of an array from text; null when the text isn't one. */
+    @FunctionalInterface
+    private interface ElementParser<T> {
+        T parse(String text);
     }
 
     /**
@@ -18,6 +33,18 @@ final class TagValues {
      * type isn't one of the four.
      */
     static ItemEditor.Result write(PersistentDataContainer container, NamespacedKey key, PersistentDataType<?, ?> type, String text) {
+        return write(container, key, type, text, false);
+    }
+
+    /**
+     * Same as {@link #write(PersistentDataContainer, NamespacedKey, PersistentDataType, String)};
+     * an array that is {@code distinct} keeps only the first of values given twice.
+     */
+    static ItemEditor.Result write(PersistentDataContainer container, NamespacedKey key, PersistentDataType<?, ?> type,
+                                   String text, boolean distinct) {
+        if (TagTypes.isArray(type)) {
+            return writeArray(container, key, TagTypes.of(type), TagText.elements(text), distinct);
+        }
         String value = TagText.unquote(text);
         if (PersistentDataType.INTEGER.equals(type)) {
             return writeInt(container, key, value);
@@ -81,9 +108,74 @@ final class TagValues {
         }
     }
 
-    /** Writes the type's empty value: 0, 0.0, false or an empty text. Does nothing for any other type. */
+    /**
+     * Writes these values as the array tag's, parsed as its element type, at most
+     * {@link #MAX_ELEMENTS} of them. Nothing is written when one doesn't parse.
+     */
+    static ItemEditor.Result writeArray(PersistentDataContainer container, NamespacedKey key, TagType type,
+                                        List<String> elements, boolean distinct) {
+        List<String> values = distinct ? List.copyOf(new LinkedHashSet<>(elements)) : elements;
+        if (values.size() > MAX_ELEMENTS) {
+            return ItemEditor.Result.TOO_MANY_VALUES;
+        }
+        return switch (type) {
+            case INT_ARRAY -> writeList(container, key, PersistentDataType.LIST.integers(), values,
+                    TagValues::parseInt, ItemEditor.Result.NOT_A_NUMBER);
+            case FLOAT_ARRAY -> writeList(container, key, PersistentDataType.LIST.floats(), values,
+                    TagValues::parseFloat, ItemEditor.Result.NOT_A_NUMBER);
+            case BOOL_ARRAY -> writeList(container, key, PersistentDataType.LIST.booleans(), values,
+                    TagValues::parseBoolean, ItemEditor.Result.NOT_A_BOOLEAN);
+            default -> writeList(container, key, PersistentDataType.LIST.strings(), values,
+                    text -> text, ItemEditor.Result.DONE);
+        };
+    }
+
+    private static <T> ItemEditor.Result writeList(PersistentDataContainer container, NamespacedKey key,
+                                                   ListPersistentDataType<?, T> type, List<String> values,
+                                                   ElementParser<T> parser, ItemEditor.Result invalid) {
+        List<T> parsed = new ArrayList<>();
+        for (String value : values) {
+            T element = parser.parse(value);
+            if (element == null) {
+                return invalid;
+            }
+            parsed.add(element);
+        }
+        container.set(key, type, parsed);
+        return ItemEditor.Result.DONE;
+    }
+
+    private static Integer parseInt(String text) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static Float parseFloat(String text) {
+        try {
+            return Float.parseFloat(text);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static Boolean parseBoolean(String text) {
+        if ("true".equalsIgnoreCase(text)) {
+            return Boolean.TRUE;
+        }
+        return "false".equalsIgnoreCase(text) ? Boolean.FALSE : null;
+    }
+
+    /**
+     * Writes the type's empty value: 0, 0.0, false, an empty text or an empty array. Does
+     * nothing for any other type.
+     */
     static void writeEmpty(PersistentDataContainer container, NamespacedKey key, PersistentDataType<?, ?> type) {
-        if (PersistentDataType.STRING.equals(type)) {
+        if (TagTypes.isArray(type)) {
+            writeArray(container, key, TagTypes.of(type), List.of(), false);
+        } else if (PersistentDataType.STRING.equals(type)) {
             container.set(key, PersistentDataType.STRING, "");
         } else if (PersistentDataType.INTEGER.equals(type)) {
             container.set(key, PersistentDataType.INTEGER, 0);

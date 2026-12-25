@@ -92,6 +92,8 @@ public final class ItemEditor {
         NOT_A_NUMBER,
         /** The tag holds true or false and the value is neither. */
         NOT_A_BOOLEAN,
+        /** The tag is an array and would hold more values than it can. */
+        TOO_MANY_VALUES,
         /** The tag holds true or false or text, so nothing can be added to it. */
         NOT_NUMERIC,
         /** No trait is registered with this id. */
@@ -363,7 +365,7 @@ public final class ItemEditor {
             return Result.UNKNOWN_TAG;
         }
         ItemMeta meta = item.getItemMeta();
-        Result result = TagValues.write(meta.getPersistentDataContainer(), tag.key(), tag.type(), value);
+        Result result = TagValues.write(meta.getPersistentDataContainer(), tag.key(), tag.type(), value, tags.isDistinct(tag.key()));
         if (Result.DONE.equals(result)) {
             saveTagEdit(item, meta, tag.key());
         }

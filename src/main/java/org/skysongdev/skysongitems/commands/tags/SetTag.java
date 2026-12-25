@@ -14,6 +14,7 @@ import org.skysongdev.skysongitems.commands.timer.TimingArgs;
 import org.skysongdev.skysongitems.timer.ItemTimerScheduler;
 import org.skysongdev.skysongitems.timer.action.BuiltInTimerActions;
 import org.skysongdev.skysongitems.utils.ItemEditor;
+import org.skysongdev.skysongitems.utils.TagRegistry;
 import org.skysongdev.skysongitems.utils.TagText;
 
 import java.util.ArrayList;
@@ -68,7 +69,7 @@ public class SetTag implements TabExecutor {
 
         getPlugin().getMessages().send(player, "set-tag-tag-set-successfully",
                 Placeholder.parsed("tag", strings[0]),
-                Placeholder.parsed("value", TagText.unquote(strings[1])),
+                Placeholder.parsed("value", storedValue(itemInMainHand, strings[0])),
                 Placeholder.parsed("for_time", String.valueOf(timing.forText())));
 
         return true;
@@ -80,8 +81,15 @@ public class SetTag implements TabExecutor {
         return switch (result) {
             case NOT_A_NUMBER -> "set-tag-not-a-number";
             case NOT_A_BOOLEAN -> "set-tag-not-a-boolean";
+            case TOO_MANY_VALUES -> "set-tag-too-many-values";
             default -> "remove-tag-invalid-tag";
         };
+    }
+
+    /** The tag's value on the item as players read it, an array's values with commas between them. */
+    private static String storedValue(ItemStack item, String tagId) {
+        TagRegistry.RegisteredTag tag = getPlugin().getTagRegistry().find(tagId);
+        return TagText.display(item.getPersistentDataContainer().get(tag.key(), tag.type()));
     }
 
     @Override

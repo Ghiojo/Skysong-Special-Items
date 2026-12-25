@@ -236,7 +236,7 @@ public final class ItemTemplateRepository {
         yaml.set("deleted", item.getDeleted());
         yaml.set("traits", item.getTraits());
         yaml.set("tags", item.getTagsAsStrings());
-        yaml.set("values", item.getValues());
+        yaml.set("values", fileValues(item));
 
         if(item instanceof SkysongSkullItem skullItem) {
             yaml.set("id", skullItem.getId());
@@ -309,13 +309,42 @@ public final class ItemTemplateRepository {
         }
     }
 
+    /** The item's tag values as the file stores them: text, or a list for an array tag. */
+    private static List<Object> fileValues(SkysongItem item) {
+        TagRegistry tags = getPlugin().getTagRegistry();
+        List<Object> values = new ArrayList<>();
+        item.getTagValues().forEach((key, text) ->
+                values.add(TagTypes.isArray(tags.getType(key)) ? TagText.elements(text) : text));
+        return values;
+    }
+
+    /**
+     * The file's tag values as text, by position. A list is an array's values; one given for
+     * a tag that isn't an array is left out with a warning, keeping the others in place.
+     */
     private static LinkedHashMap<NamespacedKey, String> readTagValues(YamlConfiguration yaml, File file) {
         List<String> tagIds = yaml.getStringList("tags");
-        List<String> values = yaml.getStringList("values");
+        List<String> values = new ArrayList<>();
+        for (Object value : yaml.getList("values", List.of())) {
+            values.add(fileValue(value, tagIds.size() > values.size() ? tagIds.get(values.size()) : null, file));
+        }
         if (tagIds.size() != values.size()) {
             getPlugin().getLogger().warning("Item file " + file.getName() + " has " + tagIds.size()
                     + " tags but " + values.size() + " values; tags without a value are ignored.");
         }
         return SkysongItem.pairTagValues(tagIds, values);
+    }
+
+    private static String fileValue(Object value, String tagId, File file) {
+        if (!(value instanceof List<?> elements)) {
+            return value == null ? null : String.valueOf(value);
+        }
+        NamespacedKey key = tagId == null ? null : getPlugin().getTagRegistry().getKey(tagId);
+        if (key != null && !TagTypes.isArray(getPlugin().getTagRegistry().getType(key))) {
+            getPlugin().getLogger().warning("Item file " + file.getName() + " gives tag " + tagId
+                    + " a list of values, but it isn't an array tag; the value is ignored.");
+            return null;
+        }
+        return TagText.ofArray(elements);
     }
 }

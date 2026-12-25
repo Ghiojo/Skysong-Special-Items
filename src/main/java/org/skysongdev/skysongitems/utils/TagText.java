@@ -9,10 +9,17 @@ import java.util.Optional;
  * Double quotes group text that holds spaces, and inside or outside them {@code \"} stands
  * for a quote and {@code \\} for a backslash; any other backslash is kept as it is. So
  * {@code "Fire Resistance"} is one value, and {@code \"hi\"} is the text {@code "hi"}.
+ *
+ * <p>An array is its values with commas between them, such as
+ * {@code regeneration,"fire resistance"}; a value that holds a comma is quoted, and
+ * {@code []} is an empty array.
  */
 public final class TagText {
     private static final char QUOTE = '"';
     private static final char ESCAPE = '\\';
+    private static final char COMMA = ',';
+    /** The text of an empty array. */
+    public static final String EMPTY_ARRAY = "[]";
 
     private TagText() {
     }
@@ -71,6 +78,59 @@ public final class TagText {
             escaped.append(letter);
         }
         return escaped.toString();
+    }
+
+    /** The values of an array in text form, each unquoted; none for {@link #EMPTY_ARRAY}. */
+    public static List<String> elements(String text) {
+        if (EMPTY_ARRAY.equals(text.trim())) {
+            return List.of();
+        }
+        List<String> elements = new ArrayList<>();
+        int start = 0;
+        boolean quoted = false;
+        for (int index = 0; index < text.length(); index++) {
+            char letter = text.charAt(index);
+            if (isEscape(text, index)) {
+                index++;
+            } else if (letter == COMMA && !quoted) {
+                elements.add(unquote(text.substring(start, index)));
+                start = index + 1;
+            } else {
+                quoted ^= letter == QUOTE;
+            }
+        }
+        elements.add(unquote(text.substring(start)));
+        return elements;
+    }
+
+    /** The text form of an array holding these values, in order. */
+    public static String ofArray(List<?> values) {
+        if (values.isEmpty()) {
+            return EMPTY_ARRAY;
+        }
+        StringBuilder text = new StringBuilder();
+        for (Object value : values) {
+            if (!text.isEmpty()) {
+                text.append(COMMA);
+            }
+            text.append(quoteElement(String.valueOf(value)));
+        }
+        return text.toString();
+    }
+
+    /** A stored value as players read it: an array's values with ", " between them. */
+    public static String display(Object value) {
+        if (value instanceof List<?> values) {
+            return String.join(", ", values.stream().map(String::valueOf).toList());
+        }
+        return String.valueOf(value);
+    }
+
+    /** One value of an array, quoted when it could otherwise be read as more or other than itself. */
+    private static String quoteElement(String value) {
+        boolean plain = !value.isEmpty() && value.chars().noneMatch(letter -> Character.isWhitespace(letter) || letter == COMMA)
+                && !EMPTY_ARRAY.equals(value) && value.charAt(0) != '#';
+        return plain ? escapeAll(value) : QUOTE + escapeAll(value) + QUOTE;
     }
 
     /** Whether a backslash at this index escapes the quote or backslash after it. */

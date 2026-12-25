@@ -183,7 +183,9 @@ public final class ItemFactory {
     private static void applyTag(PersistentDataContainer container, TagRegistry tagRegistry, String tagId, String value) {
         NamespacedKey key = tagRegistry.getKey(tagId);
         PersistentDataType<?, ?> type = tagRegistry.getType(key);
-        if (PersistentDataType.BOOLEAN.equals(type)) {
+        if (TagTypes.isArray(type)) {
+            TagValues.writeArray(container, key, TagTypes.of(type), TagText.elements(value), tagRegistry.isDistinct(key));
+        } else if (PersistentDataType.BOOLEAN.equals(type)) {
             container.set(key, PersistentDataType.BOOLEAN, Boolean.valueOf(value));
         } else if (PersistentDataType.INTEGER.equals(type)) {
             container.set(key, PersistentDataType.INTEGER, Integer.valueOf(value));

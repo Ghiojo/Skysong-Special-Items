@@ -30,16 +30,20 @@ import java.util.logging.Logger;
  * lookup however many tags are configured.
  */
 public class TagRegistry {
+    /** The config.yml key that makes {@code /si tag add} skip a value an array already has. */
+    public static final String DISTINCT_KEY = "distinct";
+
     private volatile Snapshot snapshot = new Snapshot(Collections.emptyMap(), Collections.emptyMap(),
-            Collections.emptySet(), Collections.emptyMap(), Collections.emptySet());
+            Collections.emptySet(), Collections.emptyMap(), Collections.emptySet(), Collections.emptySet());
 
     /**
      * The registered tags and their id index, published together, with the built-in keys,
      * the plugin that registered each tag (config.yml and built-in tags have none) and the
-     * tags that stay on an item when it transforms.
+     * tags that stay on an item when it transforms, and the arrays that never hold a value twice.
      */
     private record Snapshot(Map<NamespacedKey, PersistentDataType<?, ?>> types, Map<String, NamespacedKey> keysById,
-                            Set<NamespacedKey> builtIn, Map<NamespacedKey, String> owners, Set<NamespacedKey> kept) {
+                            Set<NamespacedKey> builtIn, Map<NamespacedKey, String> owners, Set<NamespacedKey> kept,
+                            Set<NamespacedKey> distinct) {
     }
 
     /**
@@ -53,20 +57,25 @@ public class TagRegistry {
         registerBuiltInTags(loaded);
         Set<NamespacedKey> builtIn = new HashSet<>(loaded.keySet());
         Set<NamespacedKey> kept = new HashSet<>();
+        Set<NamespacedKey> distinct = new HashSet<>();
         for (String id : ids) {
             String typeName = config.getString("tags." + id + ".type");
-            PersistentDataType<?, ?> type = parseType(typeName);
+            TagType type = TagTypes.parse(typeName);
             if (type == null) {
-                logger.warning("Skipping tag " + id + ": unknown type '" + typeName + "' (use int, string, float or bool).");
+                logger.warning("Skipping tag " + id + ": unknown type '" + typeName + "' (use int, string, float, bool,"
+                        + " or int_array, string_array, float_array, bool_array).");
                 continue;
             }
             NamespacedKey key = ItemKeys.named(config.getString("tags." + id + ".namespace"));
-            loaded.put(key, type);
+            loaded.put(key, TagTypes.dataType(type));
             if (config.getBoolean("tags." + id + "." + TraitRegistry.KEEP_ON_TRANSFORM_KEY)) {
                 kept.add(key);
             }
+            if (type.isArray() && config.getBoolean("tags." + id + "." + DISTINCT_KEY)) {
+                distinct.add(key);
+            }
         }
-        swapIn(loaded, builtIn, new HashMap<>(), kept);
+        swapIn(loaded, builtIn, new HashMap<>(), kept, distinct);
     }
 
     /**
@@ -75,14 +84,14 @@ public class TagRegistry {
      * wins over a configured one.
      */
     private void swapIn(Map<NamespacedKey, PersistentDataType<?, ?>> loaded, Set<NamespacedKey> builtIn,
-                        Map<NamespacedKey, String> owners, Set<NamespacedKey> kept) {
+                        Map<NamespacedKey, String> owners, Set<NamespacedKey> kept, Set<NamespacedKey> distinct) {
         Map<String, NamespacedKey> index = new HashMap<>();
         for (NamespacedKey key : loaded.keySet()) {
             index.putIfAbsent(normalise(key.getKey()), key);
         }
         snapshot = new Snapshot(Collections.unmodifiableMap(loaded), Collections.unmodifiableMap(index),
                 Collections.unmodifiableSet(builtIn), Collections.unmodifiableMap(owners),
-                Collections.unmodifiableSet(kept));
+                Collections.unmodifiableSet(kept), Collections.unmodifiableSet(distinct));
     }
 
     /**
@@ -101,7 +110,7 @@ public class TagRegistry {
         if (keptOnTransform) {
             kept.add(key);
         }
-        swapIn(types, current.builtIn(), owners, kept);
+        swapIn(types, current.builtIn(), owners, kept, current.distinct());
     }
 
     /** Adds a tag registered by another plugin that is dropped when its item transforms. */
@@ -118,15 +127,17 @@ public class TagRegistry {
         Map<NamespacedKey, PersistentDataType<?, ?>> types = new LinkedHashMap<>(current.types());
         Map<NamespacedKey, String> owners = new HashMap<>(current.owners());
         Set<NamespacedKey> kept = new HashSet<>(current.kept());
+        Set<NamespacedKey> distinct = new HashSet<>(current.distinct());
         owners.entrySet().removeIf(entry -> {
             boolean owned = entry.getValue().equals(owner);
             if (owned) {
                 types.remove(entry.getKey());
                 kept.remove(entry.getKey());
+                distinct.remove(entry.getKey());
             }
             return owned;
         });
-        swapIn(types, current.builtIn(), owners, kept);
+        swapIn(types, current.builtIn(), owners, kept, distinct);
     }
 
     /**
@@ -145,6 +156,11 @@ public class TagRegistry {
     /** Whether the tag stays on an item when the item transforms, as config.yml or its plugin set it. */
     public boolean isKeptOnTransform(NamespacedKey key) {
         return snapshot.kept().contains(key);
+    }
+
+    /** Whether the tag is an array that {@code /si tag add} never gives a value it already has. */
+    public boolean isDistinct(NamespacedKey key) {
+        return snapshot.distinct().contains(key);
     }
 
     /** The name of the plugin that registered the tag, or null for a built-in, configured or unknown tag. */
@@ -173,20 +189,6 @@ public class TagRegistry {
         builtIn.put(ItemKeys.MATERIAL_ID, PersistentDataType.STRING);
         builtIn.put(ItemKeys.ON_CONSUMPTION, PersistentDataType.STRING);
         builtIn.put(ItemKeys.DYE_COLOR, PersistentDataType.INTEGER);
-    }
-
-    /** The data type for a config type name; a missing or unknown name gives null. */
-    private static PersistentDataType<?, ?> parseType(String typeName) {
-        if (typeName == null) {
-            return null;
-        }
-        return switch (typeName.toLowerCase()) {
-            case "int" -> PersistentDataType.INTEGER;
-            case "string" -> PersistentDataType.STRING;
-            case "float" -> PersistentDataType.FLOAT;
-            case "bool" -> PersistentDataType.BOOLEAN;
-            default -> null;
-        };
     }
 
     /** Whether a tag's key matches this id, ignoring case and namespace. */
