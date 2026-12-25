@@ -34,6 +34,8 @@ public class TraitRegistry {
     /** Leaves a trait out of /si trait view and /si details; trait lists default to true. */
     public static final String HIDDEN_KEY = "hidden";
     public static final String LIST_ENTRY_KEY = "listentry";
+    public static final String LIST_ARRAYS_KEY = "listarrays";
+    public static final String LIST_SUBENTRY_KEY = "listsubentry";
     /**
      * Traits the plugin needs that were added after servers had their config.yml.
      * When the file lacks one, it is loaded from the bundled config.yml instead.
@@ -204,8 +206,11 @@ public class TraitRegistry {
         trait.setHidden(config.getBoolean(HIDDEN_KEY, trait.isHidden()));
         trait.setValueTags(valueTags);
         trait.setListEntry(config.getString(LIST_ENTRY_KEY));
+        trait.setListArrays(ArrayLore.mode(config, LIST_ARRAYS_KEY, id).orElse(null));
+        trait.setListSubentry(config.getString(LIST_SUBENTRY_KEY));
         if (trait instanceof PrintableTrait printableTrait) {
             printableTrait.setPlacement(TraitListConfig.placement(config, id, ExtraLorePosition.afterLore()));
+            printableTrait.setArrays(ArrayLore.read(config, id));
         }
         return trait;
     }

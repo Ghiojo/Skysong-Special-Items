@@ -22,6 +22,9 @@ import java.util.Optional;
  * entry: "$name $ref1{, $ref2}" # $name, $description, $ref1..$ref9; a trait's listentry wins
  * layout: "lines"               # lines (one per trait) or inline
  * separator: ", "               # between entries on one line
+ * arrays: "joined"              # array tags: joined, entries or sublist (inline: as entries)
+ * arrayseparator: ", "          # joined only: between an array's values
+ * subentry: "  - $value"        # sublist only: the line under the entry for each value
  * </pre>
  * {@code before} and {@code after} may stand for above and below, and a section may be
  * named like its command: physdesc, funcdesc, skilldesc. Below a section or after the
@@ -44,7 +47,8 @@ final class TraitListConfig {
 
     static TraitListTrait.Spec spec(ConfigurationSection config, String id) {
         TraitListFormat format = new TraitListFormat(config.getString("header"), config.getString("prefix"),
-                config.getString("entry"), "inline".equalsIgnoreCase(config.getString("layout")), config.getString("separator"));
+                config.getString("entry"), "inline".equalsIgnoreCase(config.getString("layout")), config.getString("separator"),
+                ArrayLore.read(config, id));
         return new TraitListTrait.Spec(config.getStringList("categories"), placement(config, id, DEFAULT_POSITION), format);
     }
 

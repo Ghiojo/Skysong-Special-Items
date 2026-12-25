@@ -84,9 +84,12 @@ public class TraitListTrait extends Trait {
         return itemTraitIds.stream().anyMatch(id -> id.equalsIgnoreCase(trait.getId()));
     }
 
-    /** The text of each listed trait's entry on this item, placeholders filled in. */
+    /**
+     * The text of each listed trait's entry on this item, placeholders filled in: one entry
+     * per listed trait, or for an array shown as entries or a sub-list, one per line it takes.
+     */
     public List<String> entries(List<String> itemTraitIds, TraitRegistry registry, TagValueReader values) {
-        return listed(itemTraitIds, registry).stream().map(trait -> spec.format().entryFor(trait, values)).toList();
+        return listed(itemTraitIds, registry).stream().flatMap(trait -> spec.format().entriesFor(trait, values).stream()).toList();
     }
 
     /** This list as drawn on an item, or empty when the item has nothing for it to list. */
@@ -137,11 +140,11 @@ public class TraitListTrait extends Trait {
         return drawn;
     }
 
-    /** Reads an item's tag values as text, for {@code $ref} placeholders. */
+    /** Reads an item's tag values, for {@code $ref} placeholders. */
     @FunctionalInterface
     public interface TagValueReader {
-        /** The value of the tag on the item as text, or empty when it has none. */
-        Optional<String> read(String tagId);
+        /** The value of the tag on the item as stored, a list for an array tag, or empty when it has none. */
+        Optional<Object> read(String tagId);
 
         /** Reads from this item data through the tags registered in this registry. */
         static TagValueReader of(PersistentDataContainerView data, TagRegistry tags) {
@@ -150,7 +153,7 @@ public class TraitListTrait extends Trait {
                 if (tag == null || tag.type() == null || !data.has(tag.key(), tag.type())) {
                     return Optional.empty();
                 }
-                return Optional.ofNullable(data.get(tag.key(), tag.type())).map(Object::toString);
+                return Optional.ofNullable(data.get(tag.key(), tag.type()));
             };
         }
     }

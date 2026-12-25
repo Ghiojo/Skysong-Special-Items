@@ -31,6 +31,13 @@ tags:
 # A printable trait's line goes right after the lore lines unless it sets position, spacing,
 # listseparator and weight the same way a trait list does (see the trait list example below).
 # Printable lines next to each other share one paragraph, heaviest first.
+# Array tags: a printable trait prints an array's values joined by arrayseparator (", "),
+# or with arrays: "entries" its line once per value, or with arrays: "sublist" its line
+# without the array and then a subentry line per value (subentry: "  - $value"). A trait
+# list takes the same keys, and a listed trait's listarrays and listsubentry win over them.
+# An empty array counts as no value; a printable trait with one prints nothing. Food example:
+#   printable: "Effects:$1"
+#   arrays: "sublist"        ->  "Effects:", "  - Haste", "  - Fire resistance"
 traits:
   test:
     type: "base"
@@ -92,6 +99,8 @@ traits:
   #   # Entries with commas read better inline with separator: "; "
   #   layout: "inline"               # lines (one per trait) or inline (joined, wrapped at 45 letters)
   #   separator: ", "                # inline only
+  #   arrays: "joined"               # array tags: joined, entries (one entry per value) or
+  #   # sublist (the entry, then a subentry line per value); inline lists take sublist as entries
   spell:
     type: "rename"
     traittype: "Magic"
