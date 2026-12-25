@@ -13,7 +13,7 @@ import java.util.Optional;
  * Reads the settings of a {@code type: traitlist} entry in config.yml:
  * <pre>
  * categories: [Weapon]          # traittype values to list, case ignored
- * position: "above functional"  # above/below physical|functional|skill, or after traits
+ * position: "above functional"  # above/below physical|functional|skill, after lore or after traits
  * spacing: "paragraph"          # paragraph, joined or sameline (see below)
  * listseparator: " | "          # sameline only: between the list and the text it continues
  * weight: 0                     # among trait lists at one position, highest first
@@ -45,24 +45,32 @@ final class TraitListConfig {
     static TraitListTrait.Spec spec(ConfigurationSection config, String id) {
         TraitListFormat format = new TraitListFormat(config.getString("header"), config.getString("prefix"),
                 config.getString("entry"), "inline".equalsIgnoreCase(config.getString("layout")), config.getString("separator"));
-        TraitListTrait.Placement placement = new TraitListTrait.Placement(position(config.getString("position"), id),
-                LoreSpacing.parse(config.getString("spacing")), config.getString("listseparator"), config.getInt("weight"));
-        return new TraitListTrait.Spec(config.getStringList("categories"), placement, format);
+        return new TraitListTrait.Spec(config.getStringList("categories"), placement(config, id, DEFAULT_POSITION), format);
     }
 
-    private static ExtraLorePosition position(String text, String id) {
+    /**
+     * Where a trait's lines go and how they meet what is next to them: the {@code position},
+     * {@code spacing}, {@code listseparator} and {@code weight} keys that trait lists and
+     * printable traits share. A missing or unknown position gives the default one.
+     */
+    static TraitListTrait.Placement placement(ConfigurationSection config, String id, ExtraLorePosition defaultPosition) {
+        return new TraitListTrait.Placement(position(config.getString("position"), id, defaultPosition),
+                LoreSpacing.parse(config.getString("spacing")), config.getString("listseparator"), config.getInt("weight"));
+    }
+
+    private static ExtraLorePosition position(String text, String id, ExtraLorePosition defaultPosition) {
         if (text == null) {
-            return DEFAULT_POSITION;
+            return defaultPosition;
         }
         Optional<ExtraLorePosition> parsed = parsePosition(text);
         if (parsed.isEmpty()) {
-            Bukkit.getLogger().warning("Trait list " + id + " has an unknown position '" + text
-                    + "'; drawing it after the traits. Use above/below physical, functional or skill, or after traits.");
+            Bukkit.getLogger().warning("Trait " + id + " has an unknown position '" + text + "'; drawing it "
+                    + defaultPosition + ". Use above/below physical, functional or skill, after lore or after traits.");
         }
-        return parsed.orElse(DEFAULT_POSITION);
+        return parsed.orElse(defaultPosition);
     }
 
-    /** The position this text names, such as "above functional" or "after traits". */
+    /** The position this text names, such as "above functional", "after lore" or "after traits". */
     static Optional<ExtraLorePosition> parsePosition(String text) {
         String[] words = text.trim().toLowerCase(Locale.ROOT).split("\\s+");
         if (words.length != 2) {
@@ -70,6 +78,9 @@ final class TraitListConfig {
         }
         if ("after".equals(words[0]) && "traits".equals(words[1])) {
             return Optional.of(ExtraLorePosition.afterTraits());
+        }
+        if ("after".equals(words[0]) && "lore".equals(words[1])) {
+            return Optional.of(ExtraLorePosition.afterLore());
         }
         Boolean above = SIDES.get(words[0]);
         LoreSection section = SECTION_NAMES.get(words[1]);

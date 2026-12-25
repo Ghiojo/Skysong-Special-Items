@@ -6,6 +6,7 @@ import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataType;
+import org.skysongdev.skysongitems.api.ExtraLorePosition;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -38,11 +39,11 @@ public final class ItemLoreRenderer {
         ExtraLore extras = ExtraLore.read(meta.getPersistentDataContainer());
         if (data.hasTraits()) {
             List<String> traitIds = data.getTraits();
-            LoreInserts inserts = LoreInserts.of(traitLists(meta, traitIds), extras);
+            LoreInserts inserts = LoreInserts.of(traitLists(meta, traitIds), printedLines(item, traitIds), extras);
             List<Component> lore = sectionLines(meta, data.getLoreSections(), inserts);
             lore.add(getPlugin().getMiniMessage().deserialize(""));
-            addPrintableTraits(lore, item, traitIds);
-            LoreLayout.appendAfterTraits(lore, inserts);
+            LoreLayout.appendAt(lore, inserts, ExtraLorePosition.afterLore());
+            LoreLayout.appendAt(lore, inserts, ExtraLorePosition.afterTraits());
             applyRenameTraits(meta, item, traitIds);
             meta.lore(lore);
         } else if (!extras.isEmpty()) {
@@ -87,7 +88,8 @@ public final class ItemLoreRenderer {
     public static void renderSections(ItemMeta meta, List<String> sections) {
         LoreInserts inserts = LoreInserts.extrasOnly(ExtraLore.read(meta.getPersistentDataContainer()));
         List<Component> lore = sectionLines(meta, sections, inserts);
-        LoreLayout.appendAfterTraits(lore, inserts);
+        LoreLayout.appendAt(lore, inserts, ExtraLorePosition.afterLore());
+        LoreLayout.appendAt(lore, inserts, ExtraLorePosition.afterTraits());
         meta.lore(lore);
     }
 
@@ -103,16 +105,18 @@ public final class ItemLoreRenderer {
         return TraitListTrait.drawAll(traitIds, getPlugin().getTraitRegistry(), values);
     }
 
-    /** Adds one lore line per printable trait, heaviest first. */
-    private static void addPrintableTraits(List<Component> lore, ItemStack item, List<String> traitIds) {
+    /** The line of each printable trait, heaviest first, with where it goes. */
+    private static List<PrintedLine> printedLines(ItemStack item, List<String> traitIds) {
+        List<PrintedLine> lines = new ArrayList<>();
         for (PrintableTrait trait : printableTraitsByWeight(traitIds)) {
-            if (trait instanceof BreweryPrintableTrait brewTrait) {
-                addBrewedPrinting(lore, item, brewTrait);
-            } else {
-                lore.add(getPlugin().getMiniMessage().deserialize(trait.getParsedPrinting(item))
-                        .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.byBoolean(false)));
+            Component line = trait instanceof BreweryPrintableTrait brewTrait ? brewedPrinting(item, brewTrait)
+                    : getPlugin().getMiniMessage().deserialize(trait.getParsedPrinting(item))
+                            .decorationIfAbsent(TextDecoration.ITALIC, TextDecoration.State.byBoolean(false));
+            if (line != null) {
+                lines.add(new PrintedLine(trait.getPlacement(), line));
             }
         }
+        return lines;
     }
 
     /** The item's printable traits, heaviest first; traits of equal weight keep their order. */
@@ -127,16 +131,12 @@ public final class ItemLoreRenderer {
         return printable;
     }
 
-    private static void addBrewedPrinting(List<Component> lore, ItemStack item, BreweryPrintableTrait trait) {
-        // Brew scores come from TheBrewingProject; without it there is nothing to print.
+    /** The brew score line, or null without TheBrewingProject or when the brew matches no recipe. */
+    private static Component brewedPrinting(ItemStack item, BreweryPrintableTrait trait) {
         if (getPlugin().getBrewingProject().isEmpty()) {
-            return;
+            return null;
         }
-        // Null when the brew matches no recipe: there is no score to print.
-        Component printing = trait.getBrewedPrinting(item);
-        if (printing != null) {
-            lore.add(printing);
-        }
+        return trait.getBrewedPrinting(item);
     }
 
     /** Rebuilds the display name from the stored name, prefixed by the tag of each rename trait. */

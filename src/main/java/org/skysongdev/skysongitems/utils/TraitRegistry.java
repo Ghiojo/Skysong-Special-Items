@@ -2,6 +2,7 @@ package org.skysongdev.skysongitems.utils;
 
 import org.bukkit.configuration.Configuration;
 import org.bukkit.configuration.ConfigurationSection;
+import org.skysongdev.skysongitems.api.ExtraLorePosition;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -203,6 +204,9 @@ public class TraitRegistry {
         trait.setHidden(config.getBoolean(HIDDEN_KEY, trait.isHidden()));
         trait.setValueTags(valueTags);
         trait.setListEntry(config.getString(LIST_ENTRY_KEY));
+        if (trait instanceof PrintableTrait printableTrait) {
+            printableTrait.setPlacement(TraitListConfig.placement(config, id, ExtraLorePosition.afterLore()));
+        }
         return trait;
     }
 

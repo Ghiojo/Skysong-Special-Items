@@ -133,11 +133,12 @@ final class LoreLayout {
     }
 
     /**
-     * Adds the blocks that go after the traits at the end, each a paragraph of its own
-     * unless it is joined to the lines before it or goes on from their last line.
+     * Adds the blocks at a position after the sections, after the lore or after the traits,
+     * at the end: each a paragraph of its own unless it is joined to the lines before it or
+     * goes on from their last line.
      */
-    static void appendAfterTraits(List<Component> lore, LoreInserts inserts) {
-        for (LoreBlock block : inserts.at(ExtraLorePosition.afterTraits())) {
+    static void appendAt(List<Component> lore, LoreInserts inserts, ExtraLorePosition position) {
+        for (LoreBlock block : inserts.at(position)) {
             if (block.isSameLine()) {
                 SharedLine.append(lore, block.separator(), block.units(), block.rest());
                 continue;

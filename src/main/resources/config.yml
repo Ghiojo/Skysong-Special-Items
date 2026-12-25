@@ -20,6 +20,9 @@ tags:
 # them as $1, $2...; any other trait only references them. Adding a trait to an item gives
 # those tags an empty value unless the item already has one. A trait with hidden: true is left out of /si trait view and
 # /si details, but still prints its lore; trait lists are hidden unless hidden: false.
+# A printable trait's line goes right after the lore lines unless it sets position, spacing,
+# listseparator and weight the same way a trait list does (see the trait list example below).
+# Printable lines next to each other share one paragraph, heaviest first.
 traits:
   test:
     type: "base"
@@ -35,6 +38,7 @@ traits:
     name: "Charges"
     description: "This item has a series of charges that can be used in order to make the item do something. Some items can regain charges under certain conditions, listed in their lore"
     printable: "<#9C7D2C>[<#E1BD32>Charges: <#E1BD32>$1/$2<#9C7D2C>]"
+    position: "after lore"
     weight: 0
     valuetags:
       - charges
@@ -48,6 +52,7 @@ traits:
     name: "Item HP"
     description: "This item has hit points. It loses them as it takes damage, and only staff can restore them"
     printable: "<#9C2C2C>[<#E13232>HP: <#E13232>$1/$2<#9C2C2C>]"
+    position: "after lore"
     weight: -1
     valuetags:
       - item_hp
@@ -62,7 +67,7 @@ traits:
   #   description: "Lists the item's weapon traits in its lore"
   #   categories:            # traittype values to list, case ignored
   #     - Weapon
-  #   position: "above functional"   # above/below physical|functional|skill, or after traits
+  #   position: "above functional"   # above/below physical|functional|skill, after lore or after traits
   #   spacing: "paragraph"           # paragraph, joined or sameline, on the list's section side:
   #   # below a section or after traits: a blank line before the list (paragraph), the next line
   #   # (joined), or going on from the last line of the section or list before it (sameline);
