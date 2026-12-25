@@ -136,4 +136,14 @@ class ArrayLoreTest extends MockBukkitTest {
 
         assertEquals(List.of("", "", "Haste, Fire resistance"), lore("stew;contents", List.of("Haste", "Fire resistance")));
     }
+
+    @Test
+    void longPrintedLinesWrapBetweenWordsAtTheLoresLetterLimit() {
+        trait("stew", "printable", Map.of("printable", "Effects: $1", "arrays", "sublist"));
+
+        assertEquals(List.of("", "", "Effects:", "  - Resistance to fire, frost, poison and",
+                        "lightning", "  - Haste"),
+                lore("stew", List.of("Resistance to fire, frost, poison and lightning", "Haste")),
+                "each line stays within 45 letters and its own line");
+    }
 }
