@@ -32,6 +32,9 @@ public class TextParser {
 
     public static final int MAX_CHARACTERS = 45;
 
+    private static final Pattern STYLE_CODE = Pattern.compile("&#[A-Fa-f0-9]{6}|&[A-Fa-fK-Ok-o0-9]");
+    private static final String FORMAT_CODES = "klmnoKLMNO";
+
     /**
      * The MiniMessage colour of the lore section at this position; the physical section's
      * colour after the traits, where there is no section.
@@ -121,17 +124,13 @@ public class TextParser {
         List<String> splitLore = Arrays.asList(startingList.get(blockIndex).split("\n"));
         String buffer = (mode == 1) ? splitLore.getLast() : "";
         int wordCount = (mode == 1) ? stripColor(buffer).length() : 0;
-        String colorBuffer = null;
+        // The colour and formats the text is in where the last word ended, so a wrapped line goes on in them.
+        String carriedStyle = "";
         final Pattern clearPattern = Pattern.compile("&-");
 
         for(String word : inputLore){
             if(clearPattern.matcher(word).find()){
                 word = word.replaceAll("&-", "<reset>" + PRE_COLOR_MAP.get(blockIndex));
-            }
-            if(CheckForColor(word) != null){
-                colorBuffer = CheckForColor(word);
-                colorBuffer = translateHexColorCodes("&#", "", colorBuffer);
-                colorBuffer = translateColorCodes(colorBuffer);
             }
             String hexedWord = TextParser.translateHexColorCodes("&#", "", word);
             hexedWord = translateColorCodes(hexedWord);
@@ -140,10 +139,7 @@ public class TextParser {
             //Checks if this is the first word or if the sum of the current line and the word is greater than 45
             if((wordCount + stripColor(wordcopy).length() + 1) > 45 || buffer.isEmpty()){
                 //It's greater or the first word, so we add a new line
-                buffer = buffer.concat("\n" + COLOR_MAP.get(blockIndex));
-                if(colorBuffer != null){
-                    buffer = buffer.concat(colorBuffer);
-                }
+                buffer = buffer.concat("\n" + COLOR_MAP.get(blockIndex) + carriedStyle);
                 wordCount = 0;
             } else{
                 //It's not, so we add a space
@@ -154,6 +150,7 @@ public class TextParser {
             //Either way you are about to add the word to the buffer
             buffer = buffer.concat(translateColorCodes(hexedWord));
             wordCount += stripColor(wordcopy).length();
+            carriedStyle = styleAfter(word, carriedStyle);
         }
 
         switch(mode){
@@ -295,18 +292,20 @@ public class TextParser {
         return count;
     }
 
-    public static String CheckForColor(String word) {
-        final Pattern colorPattern = Pattern.compile("(&#([A-Fa-f0-9]{6})|&([A-Fa-fK-Rk-r0-9]))(&([K-Rk-r]))?");
-
-        if (colorPattern.matcher(word).find()) {
-            Matcher matcher = colorPattern.matcher(word);
-            String group = null;
-            while (matcher.find()) {
-                group = matcher.group();
-            }
-            return group;
+    /**
+     * The colour and formats text is in after this word, given the ones it was in before it,
+     * as MiniMessage tags. A colour code (&c, &#rrggbb, or the section colour &- leaves)
+     * replaces what came before; a format code (&l, &o...) adds to the colour it follows.
+     */
+    public static String styleAfter(String word, String styleBefore) {
+        Matcher matcher = STYLE_CODE.matcher(word);
+        String style = styleBefore;
+        while (matcher.find()) {
+            String code = matcher.group();
+            String tag = translateColorCodes(translateHexColorCodes("&#", "", code));
+            style = FORMAT_CODES.indexOf(code.charAt(1)) >= 0 ? style + tag : tag;
         }
-        return null;
+        return style;
     }
 
     public static String revertColor(String string){

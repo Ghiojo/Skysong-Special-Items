@@ -1,5 +1,8 @@
 package org.skysongdev.skysongitems.utils;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;
@@ -63,6 +66,11 @@ class ArrayLoreTest extends MockBukkitTest {
 
     /** The lore drawn on an item with these traits, these effects and a potency of 2. */
     private static List<String> lore(String traits, List<String> effects) {
+        return loreLines(traits, effects).stream()
+                .map(line -> PlainTextComponentSerializer.plainText().serialize(line)).toList();
+    }
+
+    private static List<Component> loreLines(String traits, List<String> effects) {
         ItemStack item = new ItemStack(Material.BREAD);
         ItemMeta meta = item.getItemMeta();
         ItemData data = ItemData.from(meta);
@@ -71,8 +79,7 @@ class ArrayLoreTest extends MockBukkitTest {
         meta.getPersistentDataContainer().set(ItemKeys.named("effects"), PersistentDataType.LIST.strings(), effects);
         meta.getPersistentDataContainer().set(ItemKeys.named("potency"), PersistentDataType.INTEGER, 2);
         item.setItemMeta(meta);
-        return ItemLoreRenderer.refresh(item).getItemMeta().lore().stream()
-                .map(line -> PlainTextComponentSerializer.plainText().serialize(line)).toList();
+        return ItemLoreRenderer.refresh(item).getItemMeta().lore();
     }
 
     @Test
@@ -145,5 +152,22 @@ class ArrayLoreTest extends MockBukkitTest {
                         "lightning", "  - Haste"),
                 lore("stew", List.of("Resistance to fire, frost, poison and lightning", "Haste")),
                 "each line stays within 45 letters and its own line");
+    }
+
+    @Test
+    void aWrappedPrintedLineKeepsItsColourOnTheNextLine() {
+        trait("stew", "printable", Map.of("printable", "<red>Effects: $1"));
+
+        List<Component> lines = loreLines("stew", List.of("Resistance to fire, frost, poison and lightning"));
+
+        assertEquals("and lightning", PlainTextComponentSerializer.plainText().serialize(lines.getLast()));
+        assertEquals(List.of(NamedTextColor.RED), colours(lines.getLast()));
+    }
+
+    /** The colour of every piece of text on this line. */
+    private static List<TextColor> colours(Component line) {
+        return SharedLine.words(line).stream()
+                .flatMap(word -> word.children().stream())
+                .map(piece -> piece.style().color()).distinct().toList();
     }
 }

@@ -6,13 +6,14 @@ import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import net.md_5.bungee.api.ChatColor;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Characterisation tests for {@link TextParser}. They record how the parser
@@ -69,20 +70,20 @@ class TextParserTest {
     }
 
     @Nested
-    class CheckForColor {
+    class StyleAfter {
         @Test
-        void returnsNullWhenTheWordHasNoColour() {
-            assertNull(TextParser.CheckForColor("plain"));
+        void keepsTheStyleBeforeAWordWithNoCodes() {
+            assertEquals("<red>", TextParser.styleAfter("plain", "<red>"));
         }
 
         @Test
-        void returnsTheLastColourInTheWord() {
-            assertEquals("&c", TextParser.CheckForColor("&6a&cb"));
+        void aColourReplacesTheColourBeforeIt() {
+            assertEquals("<red>", TextParser.styleAfter("&6a&cb", "<blue>"));
         }
 
         @Test
-        void keepsAFormatCodeThatFollowsAHexColour() {
-            assertEquals("&#123456&l", TextParser.CheckForColor("&#123456&lword"));
+        void aFormatAddsToTheColourBeforeIt() {
+            assertEquals("<#123456><bold>", TextParser.styleAfter("&#123456&lword", ""));
         }
     }
 
@@ -155,7 +156,32 @@ class TextParserTest {
 
             List<String> result = TextParser.manipulateSection(unsetBlocks(), words, 0, REPLACE);
 
-            assertEquals("<gray><gray><red><red>red aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n<gray><red>next", result.get(0));
+            assertEquals("<gray><gray><red>red aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n<gray><red>next", result.get(0));
+        }
+
+        /** The /fd set text that lost its colour: "Cloth" wraps onto a new line and must stay &7. */
+        @Test
+        void aColourGoesOnOntoTheNextLineUntilItIsCleared() {
+            String[] words = ("Flax is used on a variety of things, but primarily its fibers are used to make "
+                    + "&7Linen Cloth&-. It is sometimes also used in animal feed and even food.").split(" ");
+
+            List<String> lines = List.of(TextParser.manipulateSection(unsetBlocks(), words, 1, REPLACE).get(1).split("\n"));
+
+            assertEquals("<#424242>primarily its fibers are used to make <gray>Linen", lines.get(1));
+            assertEquals("<#424242><gray>Cloth<reset><#424242>. It is sometimes also used in animal", lines.get(2));
+            assertEquals("<#424242><#424242>feed and even food.", lines.get(3));
+        }
+
+        @ParameterizedTest
+        @ValueSource(ints = {0, 1, 2})
+        void everySectionCarriesTheColourAndFormatsOfAWrappedWord(int section) {
+            String[] words = {"&c&lred", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "still&-", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "plain"};
+            String sectionColor = unsetBlocks().get(section).replace("[Not Set]", "");
+
+            List<String> lines = List.of(TextParser.manipulateSection(unsetBlocks(), words, section, REPLACE).get(section).split("\n"));
+
+            assertEquals((sectionColor + "<red><bold>still<reset>" + sectionColor).toLowerCase(), lines.get(1).toLowerCase());
+            assertEquals((sectionColor + sectionColor + "plain").toLowerCase(), lines.get(3).toLowerCase());
         }
 
         @Test
