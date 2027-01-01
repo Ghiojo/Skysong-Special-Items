@@ -45,7 +45,7 @@ final class SharedLine {
             line = Component.empty().append(line).append(before).append(trimmed);
             length += width(before) + width(trimmed);
             String text = PLAIN.serialize(unit);
-            before = Component.text(text.substring(text.stripTrailing().length()));
+            before = Component.text(text.substring(text.stripTrailing().length()), lastStyle(unit));
         }
         lines.add(line);
         lines.addAll(rest);
@@ -89,6 +89,12 @@ final class SharedLine {
         for (Component child : component.children()) {
             flatten(child, style, runs);
         }
+    }
+
+    /** The style the last piece of this word shows in, so the space after it goes on in it. */
+    private static Style lastStyle(Component unit) {
+        List<Component> pieces = unit.children();
+        return pieces.isEmpty() ? unit.style() : pieces.getLast().style();
     }
 
     private static int width(Component component) {
